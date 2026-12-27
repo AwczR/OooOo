@@ -19,7 +19,7 @@ const TAU = Math.PI * 2, G = 22, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 // 小东西：from 从哪出来，shape 长什么样（画法在 draw.js）
 export const EMIT = {
   snow: { shape: 'flake', from: 'sky', speed: 1.5, size: [.08, .19], life: 9, spin: 1.2, sway: .4 }, firework: { from: 'launch' },
-  rain: { from: 'rain', speed: 7.5, size: [.018, .03], life: 2 }, mini: { from: 'mini', size: [.27, .36], life: 7 }, pop: { shape: 'streak', from: 'right', speed: 4.5, drag: 5, size: .04, life: [.28, .4], lag: .09 },
+  rain: { from: 'rain', speed: 7.5, size: [.018, .03], life: 2 }, mini: { from: 'hand', size: [.3, .36] }, pop: { shape: 'streak', from: 'right', speed: 4.5, drag: 5, size: .04, life: [.28, .4], lag: .09 },
   drop: { shape: 'drop', from: 'rim', speed: 4, gravity: 9, size: [.035, .075], life: 1.4 }, gust: { shape: 'gust', from: 'mouth', speed: 1.1, drag: 2, size: [.72, .8], life: [.62, .7] },
   dust: { shape: 'cloud', from: 'feet', speed: 1.5, gravity: -.1, drag: 3.5, size: [.1, .17], life: [.4, .6] }, z: { shape: 'z', from: 'head', speed: .6, gravity: -.35, drag: .3, size: [.16, .26], life: 2.4 }, heart: { shape: 'heart', from: 'head', speed: 1, gravity: -.6, drag: .8, size: [.14, .24], life: 1.8 },
   note: { shape: 'note', from: 'head', speed: 1.1, gravity: -.5, drag: .8, size: [.18, .26], life: 1.8 }, bang: { shape: 'bang', from: 'head', speed: 0, size: .34, life: .9 }, ask: { shape: 'ask', from: 'head', speed: 0, size: .4, life: 1.5, tilt: .2 },
@@ -184,7 +184,7 @@ export class Ooo {
     if ((this.nextBlink -= dt) < 0) { this.lid.t = 1; if (this.nextBlink < -.09) { this.lid.t = 0; this.nextBlink = this.rnd() < .2 ? .22 : 1.8 + this.rnd() * 3.5; } } this.lid.step(dt);
     this.mouth.step(dt, k); this.dark.v.step(dt); const S = this.S = this.shape(), held = p => p.def.on === 'left' || p.def.on === 'right';
     for (const [n, p] of this.props) { p.show.step(dt); for (const q of ['x', 'y', 'tilt', 'size', 'sx']) p[q].step(dt, k); if (p.rate) { p.v += p.rate * dt; if ((p.goal - p.v) * p.rate <= 0) { p.v = p.goal; p.rate = 0; } } if (p.show.t === 0 && p.show.v < .01 && !this.now?.props?.[n]) this.props.delete(n); else if (!held(p)) this.place(p, S); }
-    for (const h of this.hands) { h.size.step(dt, k); h.attach.step(dt); h.size.t = h.to.size;
+    for (const h of this.hands) { h.size.t = h.to.size; if (h.gone > 0) { h.gone -= dt; h.size.v = h.size.d = 0; if (h.gone <= 0) { h.q = [S.x + h.side * S.rx * .8, S.y - S.ry * .3]; h.qv = [0, 0]; h.re = true; } } h.size.step(dt, k); h.attach.step(dt);
       const g = this.goal(h, S); if (h.re || !h.tq) { // 换了目标：位置和速度都接着现在的，路上走一道弧
         h.e = [h.q[0] - g[0], h.q[1] - g[1]]; const d = Math.hypot(...h.e), c = h.kick * Math.min(h.hz * k * 1.5, 10 / (d || 1)); h.ev = [h.qv[0], h.qv[1]]; if (d > .5) { h.ev[0] += h.side * Math.abs(h.e[1]) * c * .5; h.ev[1] += Math.abs(h.e[0]) * c * .5; } h.tq = g; h.tv = null; h.lv = [0, 0]; h.re = false; h.kick = 0; }
       const tv = [(g[0] - h.tq[0]) / dt, (g[1] - h.tq[1]) / dt], w = TAU * h.hz * k * Math.min(1, 6 / (h.hz * Math.hypot(...h.e) || 1)), lag = clamp(1 - h.attach.v, 0, 1);
@@ -200,7 +200,7 @@ export class Ooo {
   spawn(e, i = 0) {
     const r = this.rnd, S = this.S || this.shape(); if (e.from === 'launch') return this.launch(this.num(e.at?.[0] ?? [-2, 2]), this.num(e.at?.[1] ?? [1.8, 2.4]));
     const size = this.num(e.size); if (e.from === 'rain') return this.put({ shape: 'streak', x: ((this.flakes = ((this.flakes ?? r()) + .618) % 1) * 2 - 1) * (this.signals.edge + .6) + .5, y: 3.4, vx: -.9, vy: -this.num(e.speed) * (.9 + .2 * r()), r: size, lag: .075, life: 2, rain: true });
-    if (e.from === 'mini') { const s = (this.side = -(this.side || -1)); return this.put({ shape: 'mini', x: S.x + s * 1.05, y: -.6, vx: s * (1.7 + .9 * r()), vy: 4.2, g: 15, r: size, life: 7, hopper: true }); }
+    if (e.from === 'hand') { const h = this.hands[e.hand === 'left' ? 0 : 1]; if (h.gone > 0) return; this.put({ shape: 'mini', x: h.q[0], y: h.q[1], r: size, r0: h.size.v, side: h.side, wake: .8, life: 8, hopper: true }); h.gone = .95; return; } // 手自己变成一个小的它；过一会儿身体边上再长出一只新手
     const sp = this.num(e.speed) * (.6 + .8 * r()), a = r() * TAU; let x, y, vx, vy;
     if (e.from === 'sky') { this.flakes = ((this.flakes ?? r()) + .618) % 1; x = (this.flakes * 2 - 1 + (r() - .5) * .12) * 3.6; y = 3.3; vx = (r() - .5) * .3; vy = -this.num(e.speed) * (.55 + size * 3); } else if (e.from === 'head') { x = S.x + S.rx * (e.x ?? .55) + (r() - .5) * .2; y = S.y + S.ry * (e.y ?? 1.25); vx = sp * (.3 + r() * .4); vy = sp; }
     else if (e.from === 'feet') { const s = i % 2 ? -1 : 1; x = S.x + s * .55; y = -1 + size * .5; vx = s * sp * (.8 + r() * .5); vy = 0; } else if (e.from === 'mouth') { x = S.x + S.rx * .9; y = S.y - S.ry * .2 + (i % 3 - 1) * .16; vx = sp * (1 + r() * .6); vy = ((i % 3 - 1) * .22 - S.tilt * .3) * sp; if (e.shape === 'gust') { vx = this.num(e.speed); vy = 0; x += i % 3 === 1 ? .12 : 0; y = S.y - S.ry * .22 + (1 - i % 3) * .2; } }
@@ -241,6 +241,7 @@ export class Ooo {
       p.age += dt; p.a += p.spin * dt; p.vy -= p.g * dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy *= d; p.x += (p.vx + (p.sway ? p.sway * Math.sin(p.age * 1.7 + p.seed * TAU) : 0)) * dt; p.y += p.vy * dt;
       if (p.lag) { p.trail ||= [p.x, p.y, p.x, p.y]; const q = p.trail, c = dt / (p.lag * .5); q[0] += (p.x - q[0]) * c; q[1] += (p.y - q[1]) * c; q[2] += (q[0] - q[2]) * c; q[3] += (q[1] - q[3]) * c; }
       if (p.sway) { const u = p.x - S.x, v = p.y - S.y, a = Math.atan2(u / S.rx, v / S.ry) - S.tilt, i = (a / WIDE + 1) / 2 * (HEAD - 1); if (i > 0 && i < HEAD - 1 && Math.hypot(u / S.rx, v / S.ry) < 1 + H[Math.round(i)] + p.r * .4) { this.pile(H, i, p.r * .45, 5, j => .02 + .3 * Math.cos((j / (HEAD - 1) * 2 - 1) * 1.55) ** 1.4); return false; } }
+      if (p.wake > 0) { p.x -= p.vx * dt; p.y -= p.vy * dt; p.vx = p.vy = 0; if ((p.wake -= dt) <= 0) { p.vx = p.side * (1.9 + .7 * this.rnd()); p.vy = 3.4; p.g = 15; } return true; }
       if (p.hopper) { if (p.y < -1 + p.r && p.vy < 0) { p.y = -1 + p.r; p.vy = 2.7 + 1.1 * this.rnd(); } return p.age < p.life && Math.abs(p.x) < this.signals.edge + 1; }
       if (p.rain && this.wet(p, S)) return false;
       if (p.y < -1 + p.r * .5 && p.vy < 0 && p.g >= 0 && p.shape !== 'streak') { if (p.shape === 'flake' || p.shape === 'clump') { this.drift(p.x, p.r * (p.shape === 'clump' ? .5 : .3)); return false; } if (p.shape === 'drop') { p.shape = 'splash'; p.y = -1; p.vx = p.vy = p.g = 0; p.age = 0; p.life = .28; } else p.vy = 0; }
@@ -253,9 +254,9 @@ export class Ooo {
     return { body: { x: S.x, y: S.y, rx: S.rx, ry: S.ry, tilt: S.tilt },
       eyes: this.eyes.map(e => { let u = e.x.v * e.side + lx * .34, v = e.y.v + ly * .3; const r = Math.hypot(u, v); if (r > .7) { u *= .7 / r; v *= .7 / r; } const far = 1 - .28 * clamp(Math.abs(u) / .7, 0, 1) ** 3, q = clamp(e.squash.v, -.5, .9), z = Math.max(.01, e.size.v) * S.size;
         u *= S.rx; v *= S.ry; return { x: S.x + u * c + v * n, y: S.y - u * n + v * c, size: z * far, rx: z * far * (q > 0 ? 1 + q * .2 : 1 + q * .3), ry: z * (1 - q) * (1 - lid * (1 - Math.min(1, Math.abs(e.curve.v)))), tilt: e.tilt.v * e.side + S.tilt, curve: clamp(e.curve.v, -1, 1) }; }),
-      hands: this.hands.map(h => { const r = Math.max(.02, h.size.v + this.w((h.side < 0 ? 'left' : 'right') + '.size')); return { x: h.q[0], y: Math.max(h.q[1], -1 + r), rx: r, ry: r, tilt: 0 }; }),
+      hands: this.hands.map(h => { const r = h.gone > 0 ? 0 : Math.max(.02, h.size.v + this.w((h.side < 0 ? 'left' : 'right') + '.size')); return { x: h.q[0], y: Math.max(h.q[1], -1 + r), rx: r, ry: r, tilt: 0 }; }),
       mouth: (m => { const u = lx * .3 * S.rx, v = (-.24 + ly * .26) * S.ry; return { x: S.x + u * c + v * n, y: S.y - u * n + v * c, rx: m * .85 * S.size, ry: m * S.size, tilt: S.tilt }; })(Math.max(0, this.mouth.v)), dark: { x: this.dark.x, y: this.dark.y, v: clamp(this.dark.v.v, 0, 1) },
-      props: [...this.props.values()].map(p => ({ x: p.X, y: p.Y, a: p.A, s: Math.max(0, p.show.v * p.size.v), sx: p.sx.v, v: p.v, shapes: p.def.shapes })), parts: this.parts.map(({ shape, x, y, r, a, seed, kind, age, life, vx, vy, trail }) => ({ shape, x, y, r, a, seed, kind, t: age / life, left: life - age, age, vx, vy, trail })),
+      props: [...this.props.values()].map(p => ({ x: p.X, y: p.Y, a: p.A, s: Math.max(0, p.show.v * p.size.v), sx: p.sx.v, v: p.v, shapes: p.def.shapes })), parts: this.parts.map(({ shape, x, y, r, a, seed, kind, age, life, vx, vy, trail, r0, side, wake }) => ({ shape, x, y, r, a, seed, kind, t: age / life, left: life - age, age, vx, vy, trail, r0, side, wake })),
       snow: { head: Array.from(this.snow.head, (h, i) => { const a = (i / (HEAD - 1) * 2 - 1) * WIDE, u = S.rx * Math.sin(a), v = S.ry * Math.cos(a), l = Math.hypot(u, v); return [S.x + u * c + v * n, S.y - u * n + v * c, (u * c + v * n) / l, (v * c - u * n) / l, h]; }), ground: Array.from(this.snow.ground, (h, i) => [(i / (FLOOR - 1) * 2 - 1) * SPAN, -1, 0, 1, h]) } };
   }
 }
