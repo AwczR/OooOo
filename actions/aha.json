@@ -2,11 +2,11 @@
   "ooo": 1,
   "name": "aha",
   "title": "想到了",
-  "about": "突然睁大眼跳起来",
+  "about": "突然睁大眼跳起来，竖起一只手",
   "when": {"events": ["idea"]},
   "steps": [
-    {"for": 0.12, "body": {"squash": 0.15}, "hands": "eyes", "feel": "quick"},
-    {"for": 0.4, "hop": 0.35, "hands": "wide", "look": [0, 0.4], "emit": {"bang": {"burst": 1, "x": 1.0, "y": 1.45}}, "feel": "quick"},
-    {"for": 0.6, "hands": "wide", "look": [0, 0.2]}
+    {"for": 0.12, "body": {"squash": 0.15}, "eyes": "open", "feel": "quick"},
+    {"for": 0.45, "hop": 0.35, "body": {"squash": -0.12}, "eyes": "wide", "right": {"on": "side", "x": 1.05, "y": 1.05, "size": 0.25}, "look": [0, 0.3], "emit": {"bang": {"burst": 1, "x": 0, "y": 1.55}}, "feel": "quick"},
+    {"for": 0.7, "body": {"squash": 0}, "eyes": "wide", "look": [0, 0.1]}
   ]
 }

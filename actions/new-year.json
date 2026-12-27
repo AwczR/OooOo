@@ -6,10 +6,10 @@
   "when": {"dates": ["12-31..01-02"], "events": ["festival"]},
   "tags": ["festival"],
   "steps": [
-    {"for": 0.6, "hands": "wide", "look": [-0.925, 0.8], "emit": {"spark": {"burst": 26, "group": true, "at": [[-2.1, -1.6], [2.0, 2.4]]}}, "feel": "bouncy"},
-    {"for": 0.6, "hands": "wide", "look": [0.925, 0.8], "emit": {"spark": {"burst": 26, "group": true, "at": [[1.6, 2.1], [1.9, 2.4]]}}, "feel": "bouncy"},
-    {"until": "landed", "hop": 0.7, "hands": "up", "emit": {"spark": {"burst": 34, "group": true, "at": [[-0.3, 0.3], 2.4]}}, "hold": true},
-    {"for": 0.6, "hands": "wide", "look": [0.0, 0.8], "emit": {"spark": {"burst": 26, "group": true, "at": [[-1.9, 1.9], [2, 2.3]]}}, "feel": "bouncy"},
-    {"for": 0.6, "hands": "happy", "body": {"squash": -0.04}}
+    {"for": 0.65, "eyes": "wide", "look": [-0.925, 0.8], "emit": {"spark": {"burst": 26, "group": true, "at": [[-2.1, -1.6], [2.0, 2.4]]}}, "feel": "bouncy"},
+    {"for": 0.65, "eyes": "wide", "look": [0.925, 0.8], "emit": {"spark": {"burst": 26, "group": true, "at": [[1.6, 2.1], [1.9, 2.4]]}}, "feel": "bouncy", "hands": "cheeks"},
+    {"until": "landed", "hop": 0.7, "hands": "up", "eyes": "happy", "look": [0, 0.4], "emit": {"spark": {"burst": 34, "group": true, "at": [[-0.3, 0.3], 2.4]}}, "hold": true},
+    {"for": 0.65, "eyes": "wide", "look": [0.0, 0.8], "emit": {"spark": {"burst": 26, "group": true, "at": [[-1.9, 1.9], [2, 2.3]]}}, "feel": "bouncy", "hands": "up"},
+    {"for": 0.7, "hands": "rest", "eyes": "happy", "look": [0, 0]}
   ]
 }

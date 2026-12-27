@@ -6,6 +6,6 @@
   "when": {"events": ["music"]},
   "tags": ["social"],
   "steps": [
-    {"repeat": [2, 3], "steps": [{"for": 1.1, "hands": "happy", "wave": {"body.squash": {"amp": 0.13, "hz": 1, "sync": "beat"}, "body.tilt": {"amp": 0.2, "hz": 0.5, "sync": "beat"}}, "emit": {"note": {"rate": 1.4}}, "feel": "bouncy"}, {"for": 1.1, "hands": "up", "wave": {"body.squash": {"amp": 0.13, "hz": 1, "sync": "beat"}, "body.tilt": {"amp": 0.22, "hz": 0.5, "sync": "beat"}, "hands.y": {"amp": 0.2, "hz": 1, "sync": "beat", "alt": true}}, "feel": "bouncy"}]}
+    {"repeat": [2, 3], "steps": [{"for": 1.1, "hands": "out", "eyes": "happy", "wave": {"body.squash": {"amp": 0.13, "hz": 1, "sync": "beat"}, "body.tilt": {"amp": 0.2, "hz": 0.5, "sync": "beat"}, "hands.y": {"amp": 0.25, "hz": 0.5, "sync": "beat", "alt": true}}, "emit": {"note": {"rate": 1.4}}, "feel": "bouncy"}, {"for": 1.1, "hands": "up", "eyes": "happy", "wave": {"body.squash": {"amp": 0.13, "hz": 1, "sync": "beat"}, "body.tilt": {"amp": 0.2, "hz": 0.5, "sync": "beat"}, "hands.y": {"amp": 0.2, "hz": 1, "sync": "beat", "alt": true}}, "feel": "bouncy"}]}
   ]
 }

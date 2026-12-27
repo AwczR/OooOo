@@ -5,6 +5,6 @@
   "about": "眼睛和身体跟着指针走",
   "when": {"events": ["pointer"]},
   "steps": [
-    {"for": 4, "body": {"tilt": "$px*0.22", "x": "$px*0.25"}, "hands": "wide", "look": "$pointer", "feel": "easy"}
+    {"for": 4, "body": {"tilt": "$px*0.18", "x": "$px*0.25"}, "eyes": "wide", "look": "$pointer"}
   ]
 }

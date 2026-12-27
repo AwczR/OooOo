@@ -6,7 +6,7 @@
   "when": {"events": ["fail"]},
   "tags": ["social"],
   "steps": [
-    {"for": 1.0, "hands": {"pose": "eyes", "squash": 0.3}, "look": [0, 0], "wave": {"body.tilt": {"amp": 0.12, "hz": 2.2}, "hands.x": {"amp": 0}, "left.x": {"amp": -0.3, "hz": 2.2}, "right.x": {"amp": 0.3, "hz": 2.2}}, "feel": "quick"},
-    {"for": 0.4, "hands": "sad", "look": [0, -0.3]}
+    {"for": 1.0, "eyes": "squint", "look": [0, 0], "wave": {"body.tilt": {"amp": 0.1, "hz": 2.2}, "look.x": {"amp": 0.7, "hz": 2.2}}, "feel": "quick"},
+    {"for": 0.6, "eyes": "sad", "body": {"squash": 0.08}, "look": [0, -0.3]}
   ]
 }

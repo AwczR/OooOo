@@ -4,6 +4,6 @@
   "title": "发呆",
   "about": "站着呼吸，眨眼，东张西望",
   "steps": [
-    {"for": [2.5, 5], "hands": "eyes", "look": "free"}
+    {"for": [2.5, 5], "eyes": "open", "hands": "rest", "look": "free"}
   ]
 }

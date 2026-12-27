@@ -6,8 +6,8 @@
   "when": {"dates": ["12-20..12-26"], "events": ["snow"]},
   "tags": ["weather", "festival"],
   "steps": [
-    {"for": 1.6, "hands": "wide", "look": [0, 0.9], "emit": {"snow": {"rate": 9}}, "feel": "soft"},
-    {"for": 2.2, "body": {"tilt": 0.08}, "left": {"on": "face", "x": -0.02, "y": 0.2, "size": 0.2}, "right": {"on": "side", "x": 1.5, "y": 0.25, "size": 0.28, "squash": 0.3}, "look": [0.8, 0.5], "emit": {"snow": {"rate": 12}}, "feel": "soft"},
-    {"for": 1.6, "hands": "happy", "body": {"squash": 0.05}, "look": [0, 0.2], "emit": {"snow": {"rate": 10}}}
+    {"for": 1.6, "eyes": "wide", "look": [0, 0.8], "emit": {"snow": {"rate": 9}}, "feel": "soft"},
+    {"for": 2.2, "body": {"tilt": 0.08}, "right": {"on": "side", "x": 1.5, "y": 0.15, "size": 0.27, "squash": 0.3}, "eyes": "wide", "look": [0.8, 0.3], "emit": {"snow": {"rate": 12}}, "feel": "soft"},
+    {"for": 1.6, "body": {"squash": 0.05, "tilt": 0}, "hands": "rest", "eyes": "happy", "look": [0, 0.2], "emit": {"snow": {"rate": 10}}}
   ]
 }

@@ -6,7 +6,7 @@
   "when": {"events": ["ok"]},
   "tags": ["social"],
   "steps": [
-    {"repeat": 2, "steps": [{"for": 0.17, "body": {"squash": 0.16}, "hands": "eyes", "look": [0, -0.9], "feel": "quick"}, {"for": 0.19, "body": {"squash": -0.03}, "hands": "eyes", "look": [0, 0.25], "feel": "quick"}]},
-    {"for": 0.3, "hands": "happy"}
+    {"repeat": 2, "steps": [{"for": 0.17, "body": {"squash": 0.16}, "eyes": "open", "look": [0, -0.8], "feel": "quick"}, {"for": 0.19, "body": {"squash": -0.03}, "look": [0, 0.25], "feel": "quick"}]},
+    {"for": 0.45, "eyes": "happy", "look": [0, 0]}
   ]
 }

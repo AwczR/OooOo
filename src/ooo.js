@@ -2,19 +2,19 @@
 // 坐标：大圆点半径 = 1，站立时圆心在 (0,0)，地面 y = -1，y 向上，tilt 正数往右倒。
 
 export const FEEL = { limp: [1.1, .9], soft: [1.9, .85], easy: [2.8, .72], quick: [5, .65], bouncy: [3, .32], stiff: [9, .95] };
-export const POSES = {
-  eyes: { hands: { on: 'face', x: .31, y: .12, size: .16 } },
-  wide: { hands: { on: 'face', x: .34, y: .16, size: .23 } },
-  happy: { hands: { on: 'face', x: .36, y: .14, size: .2, squash: .62 } },
-  sleepy: { hands: { on: 'face', x: .31, y: 0, size: .17, squash: .86 } },
-  sad: { hands: { on: 'face', x: .33, y: -.06, size: .17, squash: .35, tilt: .5 } },
-  angry: { hands: { on: 'face', x: .3, y: .1, size: .19, squash: .4, tilt: -.5 } },
-  sides: { hands: { on: 'side', x: 1.3, y: -.35, size: .28 } },
-  up: { hands: { on: 'side', x: 1.0, y: 1.2, size: .28 } },
-  out: { hands: { on: 'side', x: 1.65, y: .1, size: .28 } },
-  tuck: { hands: { on: 'side', x: 1.0, y: -.72, size: .24 } },
+export const EYES = {
+  open: { x: .3, y: .16, size: .15, squash: -.22 }, wide: { x: .33, y: .2, size: .2, squash: -.18 }, happy: { x: .34, y: .16, size: .19, curve: .75 }, shut: { x: .33, y: .06, size: .17, curve: -.8 },
+  sleepy: { x: .31, y: .04, size: .17, squash: .6 }, squint: { x: .32, y: .14, size: .17, squash: .72 }, sad: { x: .33, y: .02, size: .16, squash: .15, tilt: .45, curve: .15 }, angry: { x: .3, y: .12, size: .18, squash: .3, tilt: -.5 },
 };
-const BODY = { x: 0, y: 0, size: 1, squash: 0, tilt: 0 }, HAND = { on: 'side', x: 1.3, y: -.35, size: .28, squash: 0, tilt: 0 };
+export const POSES = {
+  rest: { hands: { on: 'side', x: 1.2, y: -.48, size: .24 } },
+  out: { hands: { on: 'side', x: 1.6, y: .05, size: .26 } },
+  up: { hands: { on: 'side', x: 1.02, y: 1.12, size: .26 } },
+  tuck: { hands: { on: 'face', x: .5, y: -.52, size: .22 } },
+  cover: { hands: { on: 'face', x: .33, y: -.7, size: .29 } },
+  cheeks: { hands: { on: 'face', x: .86, y: -.22, size: .27 } },
+};
+const BODY = { x: 0, y: 0, size: 1, squash: 0, tilt: 0 }, HAND = { on: 'side', x: 1.2, y: -.48, size: .24, squash: 0, tilt: 0 }, EYE = { x: .3, y: .16, size: .15, squash: 0, tilt: 0, curve: 0 };
 const TAU = Math.PI * 2, G = 22, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 export const EMIT = { snow: { from: 'sky', speed: 1.3, gravity: 1.7, drag: 1.3, size: [.05, .1], life: 7, stick: true }, drop: { from: 'rim', speed: 4, gravity: 9, size: [.04, .1], life: 1.2 }, spark: { from: 'point', speed: 5, gravity: 4, drag: 1.6, size: [.05, .11], life: 1.1 }, dust: { from: 'feet', speed: 1.6, gravity: -.3, drag: 3, size: [.05, .12], life: .5 }, z: { from: 'head', speed: .6, gravity: -.35, drag: .3, size: [.16, .26], life: 2.4, shape: 'z' }, heart: { from: 'head', speed: 1, gravity: -.6, drag: .8, size: [.14, .24], life: 1.8, shape: 'heart' }, note: { from: 'head', speed: 1.1, gravity: -.5, drag: .8, size: [.18, .26], life: 1.8, shape: 'note' }, bang: { from: 'head', speed: 0, gravity: 0, size: .34, life: .9, shape: 'bang' }, ask: { from: 'head', speed: 0, gravity: 0, size: .36, life: 1.4, shape: 'ask' } };
 
@@ -29,7 +29,8 @@ export class Ooo {
     this.autonomy = o.autonomy ?? true; this.energy = o.energy ?? 1; this.signals = {}; this.time = 0; this.listeners = [];
     this.body = {}; for (const k in BODY) this.body[k] = new Spring(BODY[k]);
     this.look = { x: new Spring(0, 4, .8), y: new Spring(0, 4, .8), free: true, next: 1 };
-    this.hands = [-1, 1].map(side => ({ side, to: { ...HAND, ...POSES.eyes.hands }, q: [side * .31, .12], qv: [0, 0], e: [0, 0], ev: [0, 0], re: true, tq: null, tv: [0, 0], lv: [0, 0], size: new Spring(.16, 4), squash: new Spring(0, 5), tilt: new Spring(0, 4), attach: new Spring(1, 4, .9), hz: 3, z: .72 }));
+    this.hands = [-1, 1].map(side => ({ side, to: { ...HAND, mirror: true }, q: [side * 1.2, -.48], qv: [0, 0], e: [0, 0], ev: [0, 0], re: true, tq: null, tv: [0, 0], lv: [0, 0], size: new Spring(.24, 4), squash: new Spring(0, 5), tilt: new Spring(0, 4), attach: new Spring(.35, 4, .9), hz: 3, z: .72 }));
+    this.eyes = [-1, 1].map(side => { const e = { side }; for (const k in EYE) e[k] = new Spring({ ...EYE, ...EYES.open }[k], 5, .75); return e; });
     this.lid = new Spring(0, 11, .8); this.nextBlink = 2; this.waves = new Map(); this.parts = []; this.props = new Map(); this.emitters = [];
     this.air = { h: 0, v: 0, on: false, wind: 0, hop: 0 }; this.crouch = new Spring(0, 3.2, .4); this.strain = new Spring(0, 7, 1); this.queue = []; this.now = null; this.recent = []; this.beat = 0;
   }
@@ -70,7 +71,7 @@ export class Ooo {
   begin(a) {
     this.now = a; this.iter = this.walk(a.steps); this.binds = []; this.step = null; this.left = 0; this.recent = [a.name, ...this.recent].slice(0, 6);
     for (const k in BODY) this.body[k].t = BODY[k]; this.look.free = true; this.look.next = .4;
-    this.wave({}); this.emitters = []; this.pose({ hands: 'eyes' }, FEEL.easy);
+    this.wave({}); this.emitters = []; this.pose({ hands: 'rest' }, FEEL.easy); this.gaze('open', FEEL.easy);
     for (const [n, p] of this.props) if (!(a.props?.[n])) p.show.t = 0;
     for (const n in a.props || {}) { const old = this.props.get(n), d = a.props[n]; this.props.set(n, { def: d, show: old?.show || new Spring(0, 3, .55), x: d.at?.[0] ?? 0, y: d.at?.[1] ?? -1 }); this.props.get(n).show.t = 1; }
     for (const f of this.listeners) f({ type: 'action', name: a.name, title: a.title });
@@ -84,6 +85,11 @@ export class Ooo {
       for (const k of ['size', 'squash', 'tilt']) { h[k].hz = Math.max(3, feel[0]); h[k].z = Math.max(.6, feel[1]); }
       h.attach.t = n.on === 'side' ? .35 : 1; h.kick = from !== n.on ? 1 : .35; });
   }
+  /** 眼睛：表情名，或 {pose, x, y, size, squash, tilt, curve, left: {…}, right: {…}} */
+  gaze(v, feel) {
+    if (v == null) return; const o = typeof v === 'string' ? { pose: v } : v; if (o.pose && !EYES[o.pose]) throw new Error('没有这个眼神：' + o.pose); const { left, right, pose, ...rest } = o;
+    this.eyes.forEach((e, i) => { const own = [left, right][i], t = { ...EYE, ...EYES[pose || 'open'], ...rest, ...(own?.pose ? EYES[own.pose] : {}), ...own }; for (const k in EYE) { e[k].hz = Math.max(4, feel[0]); e[k].z = Math.max(.62, feel[1]); this.bind(t[k], v => { e[k].t = v; }); } });
+  }
   wave(w) {
     for (const v of this.waves.values()) v.amp.t = 0;
     for (const k in w || {}) for (const key of k.startsWith('hands.') ? ['left' + k.slice(5), 'right' + k.slice(5)] : [k]) {
@@ -95,7 +101,7 @@ export class Ooo {
   enter(s) {
     this.step = s; this.binds = []; this.left = s.for != null ? this.num(s.for) / (.75 + .25 * this.energy) : s.until ? 6 : 0; const f = typeof s.feel === 'string' ? FEEL[s.feel] : s.feel || FEEL.easy;
     for (const k in this.body) { this.body[k].hz = f[0]; this.body[k].z = f[1]; if (s.body && s.body[k] != null) this.bind(s.body[k], v => { this.body[k].t = v; }); }
-    this.pose(s, f); this.wave(s.wave);
+    this.pose(s, f); this.gaze(s.eyes, f); this.wave(s.wave);
     if (s.look === 'free') this.look.free = true; else if (s.look) { this.look.free = false; if (s.look === '$pointer') this.binds.push(['$', () => { this.look.x.t = clamp(this.signals.px ?? 0, -1, 1); this.look.y.t = clamp(this.signals.py ?? 0, -1, 1); }]); else { this.bind(s.look[0], v => { this.look.x.t = v; }); this.bind(s.look[1], v => { this.look.y.t = v; }); } }
     this.emitters = []; for (const k in s.emit || {}) { const e = { ...EMIT[s.emit[k].like || k], ...s.emit[k], acc: 0 }; if (e.burst) for (let i = 0, n = Math.round(this.num(e.burst)); i < n; i++) this.spawn(e); if (e.rate) this.emitters.push(e); }
     for (const n of s.hide || []) { const p = this.props.get(n); if (p) p.show.t = 0; }
@@ -130,8 +136,7 @@ export class Ooo {
   goal(h, S) {
     const t = h.to, n = h.side < 0 ? 'left' : 'right', m = t.mirror ? h.side : 1, x = t.x * m + this.w(n + '.x'), y = t.y + this.w(n + '.y');
     if (t.on === 'world') return [x, y]; if (t.on !== 'side' && t.on !== 'face') { const p = this.props.get(t.on); if (p) return [p.x + x, p.y + y]; }
-    let u = x, v = y; if (t.on === 'face') { u += this.look.x.v * .36; v += this.look.y.v * .32; const r = Math.hypot(u, v); if (r > .72) { u *= .72 / r; v *= .72 / r; } }
-    u *= S.rx; v *= S.ry; const c = Math.cos(S.tilt), s = Math.sin(S.tilt); return [S.x + u * c + v * s, S.y - u * s + v * c];
+    let u = x, v = y; u *= S.rx; v *= S.ry; const c = Math.cos(S.tilt), s = Math.sin(S.tilt); return [S.x + u * c + v * s, S.y - u * s + v * c];
   }
 
   // —— 推进时间 ——
@@ -146,8 +151,8 @@ export class Ooo {
     // 跳：先蹲、再起、受重力落下、落地压扁；换了动作也照样落地
     const A = this.air; if (A.wind > 0) { this.crouch.t = .3; A.wind -= dt; if (A.wind <= 0) { A.wind = 0; this.crouch.t = 0; if (!A.on) { A.on = true; A.v = Math.sqrt(2 * G * A.hop); } } }
     if (A.on) { A.v -= G * dt; A.h += A.v * dt; if (A.h <= 0 && A.v < 0) { A.h = 0; A.on = false; this.crouch.d += Math.min(9, -A.v * 1.1); for (const f of this.listeners) f({ type: 'land' }); } } this.crouch.step(dt); this.strain.t = A.on ? Math.min(.22, Math.abs(A.v) * .03) : 0; this.strain.step(dt);
-    // 眼神：没人管时自己东张西望；两只手都在脸上才眨眼
-    const L = this.look; if (L.free && (L.next -= dt) < 0) { const c = this.rnd() < .45; L.x.t = c ? 0 : (this.rnd() * 2 - 1) * .8; L.y.t = c ? 0 : (this.rnd() * 2 - 1) * .5; L.next = .7 + this.rnd() * 2.6; } L.x.step(dt); L.y.step(dt);
+    // 眼神：没人管时自己东张西望，隔一会儿眨眼
+    const L = this.look; if (L.free && (L.next -= dt) < 0) { const c = this.rnd() < .45; L.x.t = c ? 0 : (this.rnd() * 2 - 1) * .8; L.y.t = c ? 0 : (this.rnd() * 2 - 1) * .5; L.next = .7 + this.rnd() * 2.6; } L.x.step(dt); L.y.step(dt); for (const e of this.eyes) for (const n in EYE) e[n].step(dt, k);
     if ((this.nextBlink -= dt) < 0) { this.lid.t = 1; if (this.nextBlink < -.09) { this.lid.t = 0; this.nextBlink = this.rnd() < .2 ? .22 : 1.8 + this.rnd() * 3.5; } } this.lid.step(dt);
     const S = this.S = this.shape();
     for (const h of this.hands) { for (const s of [h.size, h.squash, h.tilt]) s.step(dt, k); h.attach.step(dt); h.size.t = h.to.size; h.squash.t = h.to.squash; h.tilt.t = h.to.tilt * (h.to.mirror ? h.side : 1);
@@ -180,11 +185,14 @@ export class Ooo {
       if (p.y < -1 + p.r && p.vy < 0 && p.g > 0) { p.y = -1 + p.r; p.vy = 0; p.vx *= .9; p.life = Math.min(p.life, p.age + .35); }
       return p.age < p.life; });
   }
-  /** 这一刻要画的东西，全是同一种墨；重叠处翻转 */
+  /** 这一刻要画的东西。从后往前：颗粒、身体（挖出眼睛）、道具、手 */
   frame() {
-    const S = this.S || this.shape(), face = this.hands.every(h => h.to.on === 'face');
-    return { body: { x: S.x, y: S.y, rx: S.rx, ry: S.ry, tilt: S.tilt }, hands: this.hands.map(h => { const sq = clamp(h.squash.v, -.5, .9), on = clamp((h.attach.v - .35) / .65, 0, 1) * (h.to.on === 'face' ? 1 : 0), lid = face ? clamp(this.lid.v, 0, 1) * .88 : 0, r = Math.max(.02, h.size.v + this.w((h.side < 0 ? 'left' : 'right') + '.size')), k = 1 - Math.max(sq, lid), v = Math.hypot(...h.qv), st = on || h.to.on !== 'side' ? 0 : Math.min(.35, v * .025);
-      return { x: h.q[0], y: h.q[1], rx: r * (sq > 0 ? 1 + sq * .25 : 1) * (1 + st), ry: r * k * (1 - st * .7), tilt: st > .04 ? -Math.atan2(h.qv[1], h.qv[0]) : h.tilt.v + S.tilt * on }; }),
+    const S = this.S || this.shape(), c = Math.cos(S.tilt), n = Math.sin(S.tilt), lx = this.look.x.v + this.w('look.x'), ly = this.look.y.v + this.w('look.y'), lid = clamp(this.lid.v, 0, 1) * .9;
+    return { body: { x: S.x, y: S.y, rx: S.rx, ry: S.ry, tilt: S.tilt },
+      eyes: this.eyes.map(e => { let u = e.x.v * e.side + lx * .34, v = e.y.v + ly * .3; const r = Math.hypot(u, v); if (r > .7) { u *= .7 / r; v *= .7 / r; } const far = 1 - .28 * clamp(Math.abs(u) / .7, 0, 1) ** 3, q = clamp(e.squash.v, -.5, .9), z = Math.max(.01, e.size.v) * S.size;
+        u *= S.rx; v *= S.ry; return { x: S.x + u * c + v * n, y: S.y - u * n + v * c, rx: z * far * (q > 0 ? 1 + q * .2 : 1 + q * .3), ry: z * (1 - q) * (1 - lid * (1 - Math.min(1, Math.abs(e.curve.v)))), tilt: e.tilt.v * e.side + S.tilt, curve: clamp(e.curve.v, -1, 1) }; }),
+      hands: this.hands.map(h => { const q = clamp(h.squash.v, -.5, .8), r = Math.max(.02, h.size.v + this.w((h.side < 0 ? 'left' : 'right') + '.size')), v = Math.hypot(...h.qv), st = h.to.on === 'side' ? Math.min(.35, v * .025) : 0;
+        return { x: h.q[0], y: Math.max(h.q[1], -1 + r * .8), rx: r * (1 + Math.max(0, q) * .25) * (1 + st), ry: r * (1 - q) * (1 - st * .7), tilt: st > .04 ? -Math.atan2(h.qv[1], h.qv[0]) : h.tilt.v }; }),
       props: [...this.props.values()].map(p => ({ x: p.x, y: p.y, s: Math.max(0, p.show.v), shapes: p.def.shapes, grow: p.def.grow })), parts: this.parts.map(p => ({ x: p.x, y: p.y, r: p.stuck != null ? p.r : p.r * Math.min(1, (p.life - p.age) * 5, p.age * 12 + .2), shape: p.shape })) };
   }
 }

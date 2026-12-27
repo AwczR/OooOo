@@ -5,9 +5,9 @@
   "about": "先睁开一条缝，再睁大，伸个懒腰",
   "when": {"events": ["wake"], "hours": [6, 8]},
   "steps": [
-    {"for": 0.7, "body": {"squash": 0.22}, "hands": "sleepy", "feel": "soft"},
-    {"for": 0.5, "hands": "eyes", "look": [0.5, 0.1], "blink": true},
-    {"for": 0.9, "body": {"squash": -0.2}, "hands": "up", "feel": "soft"},
-    {"for": 0.5, "body": {"squash": 0.08}, "hands": "wide", "feel": "bouncy"}
+    {"for": 0.7, "body": {"squash": 0.22}, "eyes": "shut", "feel": "soft"},
+    {"for": 0.5, "eyes": "sleepy", "look": [0.3, 0], "feel": "soft"},
+    {"for": 0.9, "body": {"squash": -0.2}, "hands": "up", "eyes": "shut", "feel": "soft"},
+    {"for": 0.6, "body": {"squash": 0.05}, "hands": "rest", "eyes": "wide", "look": [0, 0], "feel": "bouncy", "blink": true}
   ]
 }

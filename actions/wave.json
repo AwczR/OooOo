@@ -2,12 +2,12 @@
   "ooo": 1,
   "name": "wave",
   "title": "打招呼",
-  "about": "一只手留在脸上当眼睛，另一只手举起来挥",
+  "about": "举起一只手挥一挥",
   "when": {"events": ["greet"]},
   "tags": ["social"],
   "steps": [
-    {"for": 0.25, "body": {"tilt": -0.12, "squash": 0.08}, "hands": "eyes", "look": [0.3, 0.2]},
-    {"for": [1.1, 1.5], "body": {"tilt": 0.14, "squash": -0.05}, "left": {"on": "face", "x": -0.06, "y": 0.16, "size": 0.2}, "right": {"on": "side", "x": 1.25, "y": 1.0, "size": 0.3}, "look": [0.2, 0.1], "wave": {"right.x": {"amp": 0.28, "hz": 2.6}}, "feel": "bouncy"},
-    {"for": 0.3, "hands": "happy"}
+    {"for": 0.22, "body": {"tilt": -0.1, "squash": 0.08}, "eyes": "wide", "look": [0.2, 0.1]},
+    {"for": [1.1, 1.5], "body": {"tilt": 0.13, "squash": -0.05}, "right": {"on": "side", "x": 1.3, "y": 0.85, "size": 0.28}, "eyes": "happy", "look": [0.1, 0.1], "wave": {"right.x": {"amp": 0.28, "hz": 2.6}, "right.y": {"amp": 0.06, "hz": 5.2}}, "feel": "bouncy"},
+    {"for": 0.4, "hands": "rest", "body": {"tilt": 0, "squash": 0}, "eyes": "open"}
   ]
 }

@@ -6,8 +6,8 @@
   "when": {"events": ["notify"]},
   "tags": ["social"],
   "steps": [
-    {"for": 0.35, "body": {"size": 1.22, "tilt": 0.08}, "hands": "wide", "look": [0, 0]},
-    {"repeat": 2, "steps": [{"for": 0.42, "body": {"size": 1.22, "tilt": 0.08}, "left": {"on": "face", "x": 0.12, "y": 0.18, "size": 0.2}, "right": {"on": "side", "x": 0.62, "y": -0.1, "size": 0.4}, "wave": {"right.size": {"amp": 0.13, "hz": 4.8}}, "look": [0, 0], "feel": "quick"}, {"for": 0.4, "body": {"size": 1.22, "tilt": 0.04}, "left": {"on": "face", "x": 0.12, "y": 0.18, "size": 0.22}, "right": {"on": "side", "x": 1.1, "y": 0.2, "size": 0.3}, "look": [0, 0]}]},
-    {"for": 0.5, "body": {"size": 1.1}, "hands": "wide"}
+    {"for": 0.35, "body": {"size": 1.22, "tilt": 0.08}, "eyes": "wide", "look": [0, 0.1]},
+    {"repeat": 2, "steps": [{"for": 0.42, "body": {"size": 1.22, "tilt": 0.08}, "right": {"on": "face", "x": 0.84, "y": -0.3, "size": 0.36}, "eyes": "wide", "look": [0.1, 0.1], "wave": {"right.size": {"amp": 0.12, "hz": 4.8}}, "feel": "quick"}, {"for": 0.42, "body": {"size": 1.22, "tilt": 0.03}, "right": {"on": "side", "x": 1.1, "y": -0.05, "size": 0.28}, "eyes": "open", "look": [0, 0.1], "blink": true}]},
+    {"for": 0.6, "body": {"size": 1.08, "tilt": 0}, "hands": "rest", "eyes": "wide", "look": [0, 0]}
   ]
 }
