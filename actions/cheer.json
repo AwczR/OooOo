@@ -6,7 +6,7 @@
   "when": {"events": ["done"]},
   "tags": ["social"],
   "steps": [
-    {"repeat": 3, "steps": [{"until": "landed", "hop": [0.5, 0.8], "hands": "up", "eyes": "happy", "look": [0, 0.2], "emit": {"dust": {"burst": 3}}, "feel": "bouncy", "hold": true}, {"for": 0.08, "hands": "up"}]},
+    {"repeat": 3, "steps": [{"until": "landed", "hop": [0.4, 0.6], "hands": "up", "eyes": "happy", "look": [0, 0.2], "emit": {"dust": {"burst": 2}}, "feel": "bouncy", "hold": true}, {"for": 0.08, "hands": "up"}]},
     {"for": 0.8, "hands": "rest", "eyes": "happy", "body": {"squash": -0.05}, "wave": {"body.tilt": {"amp": 0.09, "hz": 2}}, "feel": "bouncy"}
   ]
 }

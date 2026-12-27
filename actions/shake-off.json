@@ -8,7 +8,7 @@
   "steps": [
     {"for": 0.35, "body": {"squash": 0.2}, "eyes": "shut", "look": [0, -0.2], "feel": "soft"},
     {"for": 0.35, "body": {"squash": 0.14}, "hands": {"on": "side", "x": 1.12, "y": -0.25, "size": 0.23}, "eyes": "squint", "wave": {"body.tilt": {"amp": 0.35, "hz": 3.2}}, "feel": "quick", "hold": true},
-    {"for": [0.75, 1.0], "body": {"squash": 0.06}, "hands": {"on": "side", "x": 1.22, "y": 0.0, "size": 0.23}, "eyes": {"pose": "squint", "squash": 0.8}, "wave": {"body.tilt": {"amp": 0.6, "hz": 4.8}, "body.squash": {"amp": 0.07, "hz": 9.6}, "body.x": {"amp": 0.07, "hz": 4.8, "phase": 0.25}}, "emit": {"drop": {"rate": 55}}, "feel": "stiff", "hold": true},
+    {"for": [0.75, 1.0], "body": {"squash": 0.06}, "hands": {"on": "side", "x": 1.22, "y": 0.0, "size": 0.23}, "eyes": {"pose": "squint", "squash": 0.8}, "wave": {"body.tilt": {"amp": 0.6, "hz": 4.8}, "body.squash": {"amp": 0.07, "hz": 9.6}, "body.x": {"amp": 0.07, "hz": 4.8, "phase": 0.25}}, "emit": {"drop": {"rate": 34}}, "feel": "stiff", "hold": true},
     {"for": 0.3, "body": {"squash": 0.08}, "hands": "rest", "wave": {"body.tilt": {"amp": 0.18, "hz": 6}}, "feel": "easy"},
     {"for": 0.35, "body": {"squash": -0.08}, "eyes": "wide", "look": [0, 0], "blink": true, "shed": 0.8, "feel": "bouncy"},
     {"for": 0.5, "body": {"squash": 0}, "eyes": "happy"}

@@ -2,11 +2,12 @@
   "ooo": 1,
   "name": "nope",
   "title": "摇头",
-  "about": "不行",
+  "about": "像 iOS 输错密码那样整个左右晃，越晃越小",
   "when": {"events": ["fail"]},
   "tags": ["social"],
   "steps": [
-    {"for": 1.0, "eyes": "squint", "look": [0, 0], "wave": {"body.tilt": {"amp": 0.1, "hz": 2.2}, "look.x": {"amp": 0.7, "hz": 2.2}}, "feel": "quick"},
-    {"for": 0.6, "eyes": "sad", "body": {"squash": 0.08}, "look": [0, -0.3]}
+    {"for": 0.08, "eyes": "squint", "look": [0, 0], "feel": "quick"},
+    {"for": 0.75, "hands": {"on": "face", "x": 1.27, "y": -0.5}, "eyes": "squint", "look": [0, 0], "wave": {"body.x": {"amp": 0.42, "hz": 5.2, "fade": true}}, "feel": "stiff", "hold": true},
+    {"for": 0.6, "hands": "rest", "eyes": "sad", "look": [0, -0.2]}
   ]
 }

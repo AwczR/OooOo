@@ -6,7 +6,7 @@
   "tags": ["fidget"],
   "steps": [
     {"for": 0.4, "body": {"squash": 0.18}, "eyes": "sleepy", "feel": "soft"},
-    {"for": 1.0, "body": {"squash": -0.3}, "hands": {"on": "side", "x": 0.62, "y": 1.3, "size": 0.25}, "eyes": "shut", "look": [0, 0.3], "wave": {"body.tilt": {"amp": 0.03, "hz": 7}}, "feel": "soft"},
-    {"for": 0.6, "body": {"squash": 0.05}, "hands": "rest", "eyes": "happy", "look": [0, 0], "feel": "bouncy"}
+    {"for": 1.0, "body": {"squash": -0.3, "size": 1.06}, "hands": {"on": "side", "x": 0.62, "y": 1.3, "size": 0.25}, "eyes": "shut", "look": [0, 0.3], "wave": {"body.tilt": {"amp": 0.03, "hz": 7}}, "feel": "soft"},
+    {"for": 0.6, "body": {"squash": 0.05, "size": 1}, "hands": "rest", "eyes": "happy", "look": [0, 0], "feel": "bouncy"}
   ]
 }

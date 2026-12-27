@@ -6,8 +6,8 @@
   "when": {"events": ["search"]},
   "tags": ["fidget", "work"],
   "steps": [
-    {"for": 0.8, "body": {"tilt": -0.16, "x": -0.12}, "right": {"on": "face", "x": 0.7, "y": 0.7, "size": 0.27, "squash": 0.35, "tilt": -0.5}, "eyes": "squint", "look": [-0.9, 0]},
-    {"for": 0.9, "body": {"tilt": 0.18, "x": 0.12}, "right": {"on": "face", "x": 0.7, "y": 0.7, "size": 0.27, "squash": 0.35, "tilt": -0.5}, "eyes": "open", "look": [0.9, 0]},
+    {"for": 0.8, "body": {"tilt": -0.16, "x": -0.12}, "right": "brow", "eyes": "squint", "look": [-0.9, 0]},
+    {"for": 0.9, "body": {"tilt": 0.18, "x": 0.12}, "right": "brow", "eyes": "open", "look": [0.9, 0]},
     {"for": 0.4, "body": {"tilt": 0, "x": 0}, "hands": "rest", "eyes": "open", "look": [0, 0], "blink": true}
   ]
 }

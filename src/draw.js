@@ -1,17 +1,38 @@
-// 画法：全部用同一种墨，没有描边。眼睛是身体上的洞；前面的东西挡住后面的东西时，中间留一道细缝。
-const SHAPES = {
-  z: [[-.8, .8, .8, .8, -.8, -.8, .8, -.8]], bang: [[0, 1, 0, -.15], [0, -.85, 0, -.86]], ask: [[-.55, .5, -.45, .9, 0, 1.05, .5, .85, .55, .4, .1, .05, 0, -.25], [0, -.85, 0, -.86]],
-};
+// 画法：全部用同一种墨，没有描边。东西叠在一起就连成一片剪影；只有眼睛是身体上的洞。
+const TURN = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, ease = (x, a = 0, b = 1) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, frac = x => x - Math.floor(x);
+const LINES = { z: [[-.8, .8, .8, .8, -.8, -.8, .8, -.8]], bang: [[0, 1, 0, -.15], [0, -.85, 0, -.86]], ask: [[-.55, .5, -.45, .9, 0, 1.05, .5, .85, .55, .4, .1, .05, 0, -.25], [0, -.85, 0, -.86]] };
 let pad;
 function scratch(w, h) { pad ||= typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); if (pad.width < w || pad.height < h) { pad.width = Math.max(pad.width, w); pad.height = Math.max(pad.height, h); } const c = pad.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); return c; }
-function blob(c, e) { c.beginPath(); c.ellipse(e.x, e.y, Math.max(0, e.rx), Math.max(0, e.ry), -e.tilt, 0, Math.PI * 2); c.fill(); }
-function glyph(c, p) {
-  if (!p.shape) { c.beginPath(); c.arc(p.x, p.y, Math.max(0, p.r), 0, Math.PI * 2); return c.fill(); }
-  c.save(); c.translate(p.x, p.y); c.scale(p.r, p.r); c.beginPath();
-  if (p.shape === 'heart') { c.moveTo(0, -.9); c.bezierCurveTo(-1.6, .2, -.9, 1.3, 0, .5); c.bezierCurveTo(.9, 1.3, 1.6, .2, 0, -.9); c.fill(); }
+function blob(c, e) { c.beginPath(); c.ellipse(e.x, e.y, Math.max(0, e.rx), Math.max(0, e.ry), -e.tilt, 0, TURN); c.fill(); }
+
+/** 眼睛是一笔：睁着是椭圆；笑和闭眼是一道两头圆的弧线。中间状态沿着这一笔连续变过去 */
+function eye(c, e) {
+  const bend = ease(Math.abs(e.curve), 0, .6), bar = Math.max(bend, ease(1 - e.ry / e.rx, .25, .7)), L = mix(e.rx, e.size, bend), T = mix(e.ry, e.size * .25, bend), R = Math.min(L, T), b = e.curve * L * .8, N = 22, up = [], dn = [];
+  for (let i = 0; i <= N; i++) { const u = -Math.cos(Math.PI * i / N), x = u * L, in_ = Math.max(0, Math.abs(x) - (L - R)), t = mix(T * Math.sqrt(1 - u * u), Math.sqrt(Math.max(0, R * R - in_ * in_)), bar), y = b * (.5 - u * u), s = -2 * b * u / L, n = Math.hypot(1, s); up.push([x - s / n * t, y + t / n]); dn.unshift([x + s / n * t, y - t / n]); }
+  c.save(); c.translate(e.x, e.y); c.rotate(-e.tilt); c.beginPath(); for (const p of up.concat(dn)) c.lineTo(...p); c.closePath(); c.fill(); c.restore();
+}
+const GUST = Array.from({ length: 41 }, (_, i) => { const s = i / 40; if (s < .55) return [s / .55 * 1.5, .06 * Math.sin(s * 9)]; const q = (s - .55) / .45, a = -Math.PI / 2 + q * 4.6, r = .34 * (1 - .5 * q); return [1.5 + Math.cos(a) * r, .34 + Math.sin(a) * r]; });
+/** 小东西。px 是一个像素有多宽 */
+function thing(c, p, px) {
+  const pop = Math.min(1, p.age * 12 + .2, p.left * 5);
+  if (p.shape === 'streak') { if (!p.trail) return; const [mx, my, tx, ty] = p.trail, w = Math.max(px * .7, p.r * (1 - .6 * p.t * p.t)) * Math.min(1, p.left * 8), dx = p.x - tx, dy = p.y - ty, l = Math.hypot(dx, dy) || 1, nx = -dy / l * w, ny = dx / l * w; c.beginPath(); c.arc(p.x, p.y, w, 0, TURN); c.fill(); c.beginPath(); c.moveTo(p.x + nx, p.y + ny); c.quadraticCurveTo(mx + nx * .6, my + ny * .6, tx, ty); c.quadraticCurveTo(mx - nx * .6, my - ny * .6, p.x - nx, p.y - ny); c.fill(); return; }
+  if (p.shape === 'cloud') { const g = p.r * (.35 + .65 * (1 - (1 - Math.min(1, p.t * 1.6)) ** 3)); for (let i = 0; i < 7; i++) { const s = frac(p.seed * 7.3 + i * .618), a = i / 6 * TURN, far = i === 6 ? 0 : 1, q = (.5 + .28 * s) * (1 - ease(p.t, .25 + .4 * s, .7 + .3 * s)); if (q > .02) { c.beginPath(); c.arc(p.x + Math.cos(a) * g * .85 * far, p.y + Math.sin(a) * g * .5 * far + g * .12 * s, g * q, 0, TURN); c.fill(); } } return; }
+  if (p.shape === 'splash') { const w = p.r * (1 + 2.5 * p.t); c.beginPath(); c.ellipse(p.x, p.y + p.r * .2, w, p.r * .5 * (1 - p.t), 0, 0, TURN); c.fill(); return; }
+  c.save(); c.translate(p.x, p.y); c.rotate(p.shape === 'drop' ? Math.atan2(p.vy, p.vx) : p.a); const z = p.r * (p.shape === 'flake' || p.shape === 'gust' ? 1 : pop); c.scale(z, z); px /= z || 1; c.beginPath();
+  if (p.shape === 'flake') { const rich = p.r > .11; c.lineWidth = Math.max(rich ? .15 : .24, px * 1.1); for (let i = 0; i < 6; i++) { const C = Math.cos(i * TURN / 6), S = Math.sin(i * TURN / 6), at = (x, y) => [x * C - y * S, x * S + y * C]; c.moveTo(0, 0); c.lineTo(...at(1, 0)); if (rich) for (const [o, l] of p.seed < .5 ? [[.5, .34]] : [[.38, .26], [.66, .24]]) { c.moveTo(...at(o + l * .6, l * .8)); c.lineTo(...at(o, 0)); c.lineTo(...at(o + l * .6, -l * .8)); } } c.stroke(); }
+  else if (p.shape === 'clump') { for (let i = 0; i < 9; i++) { const a = i / 9 * TURN, q = .72 + .5 * frac(p.seed * 91 + i * .414 * 3); c.lineTo(Math.cos(a) * q * 1.15, Math.sin(a) * q * .85); } c.closePath(); c.fill(); c.lineWidth = .25; c.stroke(); }
+  else if (p.shape === 'drop') { c.arc(0, 0, 1, -Math.PI * .6, Math.PI * .6); c.quadraticCurveTo(-1.2, .5, -3, 0); c.quadraticCurveTo(-1.2, -.5, Math.cos(Math.PI * .6), -Math.sin(Math.PI * .6)); c.fill(); }
+  else if (p.shape === 'star') { const q = .6 + .4 * Math.sin(p.age * 45 + p.seed * 9); for (let i = 0; i < 8; i++) { const a = i * TURN / 8, l = i % 2 ? .2 : i % 4 ? 1.1 * q : q; c.lineTo(Math.cos(a) * l, Math.sin(a) * l); } c.closePath(); c.fill(); }
+  else if (p.shape === 'gust') { const a = Math.floor(ease(p.t, .35, 1) * 40), b = Math.ceil(ease(p.t, 0, .5) * 40), up = p.kind === 2 ? -1 : 1; c.lineWidth = Math.max(.1 * (1 - .4 * p.t), px); for (let i = a; i <= b; i++) p.kind === 1 ? c.lineTo(i / 40 * 2.1, .05 * Math.sin(i / 7)) : c.lineTo(GUST[i][0], GUST[i][1] * up); if (b > a) c.stroke(); }
+  else if (p.shape === 'heart') { c.moveTo(0, -.9); c.bezierCurveTo(-1.6, .2, -.9, 1.3, 0, .5); c.bezierCurveTo(.9, 1.3, 1.6, .2, 0, -.9); c.fill(); }
   else if (p.shape === 'note') { c.ellipse(-.3, -.7, .42, .32, .3, 0, 7); c.fill(); c.lineWidth = .2; c.beginPath(); c.moveTo(.06, -.65); c.lineTo(.06, .9); c.lineTo(.65, .5); c.stroke(); }
-  else { c.lineWidth = .42; for (const l of SHAPES[p.shape] || []) { c.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) c.lineTo(l[i], l[i + 1]); } c.stroke(); }
+  else { c.lineWidth = .42; for (const l of LINES[p.shape] || []) { c.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) c.lineTo(l[i], l[i + 1]); } c.stroke(); }
   c.restore();
+}
+/** 积雪：贴着头顶或地面的一道厚薄不匀的边；gap 让头上的雪和身体分得开 */
+function mound(c, pts, gap) {
+  const h = p => Math.max(0, p[4] - .012), top = Math.max(...pts.map(h)); if (top <= 0) return; const g = Math.min(gap, top); c.beginPath();
+  for (const p of pts) c.lineTo(p[0] + p[2] * (g + h(p)), p[1] + p[3] * (g + h(p))); for (const p of [...pts].reverse()) c.lineTo(p[0] + p[2] * g, p[1] + p[3] * g); c.closePath(); c.fill();
 }
 function prop(c, p) {
   c.save(); c.translate(p.x, p.y); c.scale(p.grow === 'up' ? 1 : p.s, p.s);
@@ -20,17 +41,13 @@ function prop(c, p) {
     else if (s.poly) { s.poly.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.closePath(); c.fill(); } else if (s.line) { s.line.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.lineWidth = s.w || .1; c.stroke(); } else if (s.ring) { c.arc(s.ring[0], s.ring[1], s.ring[2], 0, 7); c.lineWidth = s.w || .1; c.stroke(); } }
   c.restore();
 }
-/** ctx 是已经按设备像素铺好的画布（没有变换）；view 决定世界怎么放进去；gap 是前后之间那道缝的宽度 */
-export function draw(ctx, W, H, f, { color = '#111', view = [6.6, 5], cx = 0, cy = .55, gap = .075 } = {}) {
-  const k = Math.min(W / view[0], H / view[1]), g = Math.max(gap, 1.2 / k), set = c => { c.setTransform(k, 0, 0, -k, W / 2 - cx * k, H / 2 + cy * k); c.fillStyle = c.strokeStyle = color; c.lineCap = c.lineJoin = 'round'; };
-  const grow = e => ({ ...e, rx: e.rx + g, ry: e.ry + g }), cut = fn => { ctx.globalCompositeOperation = 'destination-out'; fn(); ctx.globalCompositeOperation = 'source-over'; };
+/** ctx 是已经按设备像素铺好的画布（没有变换）；view 决定世界怎么放进去 */
+export function draw(ctx, W, H, f, { color = '#111', view = [6.6, 5], cx = 0, cy = .55 } = {}) {
+  const k = Math.min(W / view[0], H / view[1]), set = c => { c.setTransform(k, 0, 0, -k, W / 2 - cx * k, H / 2 + cy * k); c.fillStyle = c.strokeStyle = color; c.lineCap = c.lineJoin = 'round'; };
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; set(ctx);
-  for (const p of f.parts) glyph(ctx, p);
-  cut(() => blob(ctx, { ...f.body, rx: f.body.rx + g * .5, ry: f.body.ry + g * .5 })); blob(ctx, f.body);
-  // 眼睛：一个洞；curve 把洞盖掉一块，成了弯弯的笑眼或闭着的眼
-  const c = scratch(W, H); set(c); for (const e of f.eyes) { blob(c, e); if (Math.abs(e.curve) > .03) { const a = Math.abs(e.curve), d = Math.sign(e.curve) * e.ry * (2.1 - 1.55 * a), m = { x: e.x - Math.sin(e.tilt) * d, y: e.y - Math.cos(e.tilt) * d, rx: e.rx * (1 + .12 * a), ry: e.ry * 1.05, tilt: e.tilt }; c.globalCompositeOperation = 'destination-out'; blob(c, m); c.globalCompositeOperation = 'source-over'; } }
-  ctx.setTransform(1, 0, 0, 1, 0, 0); cut(() => ctx.drawImage(c.canvas, 0, 0, W, H, 0, 0, W, H)); set(ctx);
-  for (const p of f.props) if (p.s > .01) { const c = scratch(W, H); set(c); prop(c, p); ctx.setTransform(1, 0, 0, 1, 0, 0); cut(() => { for (let i = 0; i < 8; i++) ctx.drawImage(c.canvas, 0, 0, W, H, Math.cos(i * .785) * g * k, Math.sin(i * .785) * g * k, W, H); }); ctx.drawImage(c.canvas, 0, 0, W, H, 0, 0, W, H); set(ctx); }
-  for (const h of f.hands) { cut(() => blob(ctx, grow(h))); blob(ctx, h); }
+  for (const p of f.parts) thing(ctx, p, 1 / k); mound(ctx, f.snow.ground, 0); mound(ctx, f.snow.head, Math.max(.045, 1.2 / k));
+  blob(ctx, f.body); ctx.globalCompositeOperation = 'destination-out'; for (const e of f.eyes) eye(ctx, e); ctx.globalCompositeOperation = 'source-over';
+  for (const p of f.props) if (p.s > .01) { const c = scratch(W, H); set(c); prop(c, p); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c.canvas, 0, 0, W, H, 0, 0, W, H); set(ctx); }
+  for (const h of f.hands) blob(ctx, h);
   ctx.restore();
 }

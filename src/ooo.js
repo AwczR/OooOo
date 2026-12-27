@@ -1,22 +1,29 @@
 // OooOo 的身体：读动作文件，按弹簧和重力算出每一刻的样子。只算不画，浏览器和 node 都能跑。
 // 坐标：大圆点半径 = 1，站立时圆心在 (0,0)，地面 y = -1，y 向上，tilt 正数往右倒。
 
-export const FEEL = { limp: [1.1, .9], soft: [1.9, .85], easy: [2.8, .72], quick: [5, .65], bouncy: [3, .32], stiff: [9, .95] };
+export const FEEL = { limp: [1.1, .9], soft: [1.9, .85], easy: [2.8, .72], quick: [5, .65], bouncy: [2.7, .5], stiff: [9, .95] };
 export const EYES = {
   open: { x: .3, y: .16, size: .15, squash: -.22 }, wide: { x: .33, y: .2, size: .2, squash: -.18 }, happy: { x: .34, y: .16, size: .19, curve: .75 }, shut: { x: .33, y: .06, size: .17, curve: -.8 },
-  sleepy: { x: .31, y: .04, size: .17, squash: .6 }, squint: { x: .32, y: .14, size: .17, squash: .72 }, sad: { x: .33, y: .02, size: .16, squash: .15, tilt: .45, curve: .15 }, angry: { x: .3, y: .12, size: .18, squash: .3, tilt: -.5 },
+  sleepy: { x: .31, y: .04, size: .17, squash: .6 }, squint: { x: .32, y: .14, size: .17, squash: .72 }, sad: { x: .33, y: .04, size: .16, squash: .6, tilt: .4, curve: .2 }, angry: { x: .3, y: .12, size: .17, squash: .55, tilt: -.45 },
 };
 export const POSES = {
-  rest: { hands: { on: 'side', x: 1.2, y: -.48, size: .24 } },
+  rest: { hands: { on: 'side', x: 1.27, y: -.5, size: .24 } },
   out: { hands: { on: 'side', x: 1.6, y: .05, size: .26 } },
   up: { hands: { on: 'side', x: 1.02, y: 1.12, size: .26 } },
-  tuck: { hands: { on: 'face', x: .5, y: -.52, size: .22 } },
-  cover: { hands: { on: 'face', x: .33, y: -.7, size: .29 } },
-  cheeks: { hands: { on: 'face', x: .86, y: -.22, size: .27 } },
+  chin: { hands: { on: 'face', x: .76, y: -.66, size: .27 } },
+  cheeks: { hands: { on: 'face', x: .98, y: -.16, size: .27 } },
+  brow: { hands: { on: 'face', x: .76, y: .72, size: .26 } },
 };
-const BODY = { x: 0, y: 0, size: 1, squash: 0, tilt: 0 }, HAND = { on: 'side', x: 1.2, y: -.48, size: .24, squash: 0, tilt: 0 }, EYE = { x: .3, y: .16, size: .15, squash: 0, tilt: 0, curve: 0 };
+const BODY = { x: 0, y: 0, size: 1, squash: 0, tilt: 0 }, HAND = { on: 'side', x: 1.27, y: -.5, size: .24 }, EYE = { x: .3, y: .16, size: .15, squash: 0, tilt: 0, curve: 0 };
 const TAU = Math.PI * 2, G = 22, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
-export const EMIT = { snow: { from: 'sky', speed: 1.3, gravity: 1.7, drag: 1.3, size: [.05, .1], life: 7, stick: true }, drop: { from: 'rim', speed: 4, gravity: 9, size: [.04, .1], life: 1.2 }, spark: { from: 'point', speed: 5, gravity: 4, drag: 1.6, size: [.05, .11], life: 1.1 }, dust: { from: 'feet', speed: 1.6, gravity: -.3, drag: 3, size: [.05, .12], life: .5 }, z: { from: 'head', speed: .6, gravity: -.35, drag: .3, size: [.16, .26], life: 2.4, shape: 'z' }, heart: { from: 'head', speed: 1, gravity: -.6, drag: .8, size: [.14, .24], life: 1.8, shape: 'heart' }, note: { from: 'head', speed: 1.1, gravity: -.5, drag: .8, size: [.18, .26], life: 1.8, shape: 'note' }, bang: { from: 'head', speed: 0, gravity: 0, size: .34, life: .9, shape: 'bang' }, ask: { from: 'head', speed: 0, gravity: 0, size: .36, life: 1.4, shape: 'ask' } };
+// 小东西：from 从哪出来，shape 长什么样（画法在 draw.js）
+export const EMIT = {
+  snow: { shape: 'flake', from: 'sky', speed: 1.5, size: [.08, .19], life: 9, spin: 1.2, sway: .4 }, firework: { from: 'launch' },
+  drop: { shape: 'drop', from: 'rim', speed: 4, gravity: 9, size: [.035, .075], life: 1.4 }, gust: { shape: 'gust', from: 'mouth', speed: 1.1, drag: 2, size: [.72, .8], life: [.62, .7] },
+  dust: { shape: 'cloud', from: 'feet', speed: 1.5, gravity: -.1, drag: 3.5, size: [.1, .17], life: [.4, .6] }, z: { shape: 'z', from: 'head', speed: .6, gravity: -.35, drag: .3, size: [.16, .26], life: 2.4 }, heart: { shape: 'heart', from: 'head', speed: 1, gravity: -.6, drag: .8, size: [.14, .24], life: 1.8 },
+  note: { shape: 'note', from: 'head', speed: 1.1, gravity: -.5, drag: .8, size: [.18, .26], life: 1.8 }, bang: { shape: 'bang', from: 'head', speed: 0, size: .34, life: .9 }, ask: { shape: 'ask', from: 'head', speed: 0, size: .36, life: 1.4 },
+};
+const HEAD = 45, WIDE = 1.15, FLOOR = 97, SPAN = 4.2; // 雪堆：头顶按角度分 45 格，地面按左右分 97 格
 
 class Spring { constructor(v = 0, hz = 2.8, z = .72) { this.v = this.t = v; this.d = 0; this.hz = hz; this.z = z; }
   step(dt, k = 1) { const w = TAU * this.hz * k; this.d += (w * w * (this.t - this.v) - 2 * this.z * w * this.d) * dt; this.v += this.d * dt; } }
@@ -29,9 +36,9 @@ export class Ooo {
     this.autonomy = o.autonomy ?? true; this.energy = o.energy ?? 1; this.signals = {}; this.time = 0; this.listeners = [];
     this.body = {}; for (const k in BODY) this.body[k] = new Spring(BODY[k]);
     this.look = { x: new Spring(0, 4, .8), y: new Spring(0, 4, .8), free: true, next: 1 };
-    this.hands = [-1, 1].map(side => ({ side, to: { ...HAND, mirror: true }, q: [side * 1.2, -.48], qv: [0, 0], e: [0, 0], ev: [0, 0], re: true, tq: null, tv: [0, 0], lv: [0, 0], size: new Spring(.24, 4), squash: new Spring(0, 5), tilt: new Spring(0, 4), attach: new Spring(.35, 4, .9), hz: 3, z: .72 }));
+    this.hands = [-1, 1].map(side => ({ side, to: { ...HAND, mirror: true }, q: [side * 1.27, -.5], qv: [0, 0], e: [0, 0], ev: [0, 0], re: true, tq: null, tv: [0, 0], lv: [0, 0], size: new Spring(.24, 4), attach: new Spring(.35, 4, .9), hz: 3, z: .72 }));
     this.eyes = [-1, 1].map(side => { const e = { side }; for (const k in EYE) e[k] = new Spring({ ...EYE, ...EYES.open }[k], 5, .75); return e; });
-    this.lid = new Spring(0, 11, .8); this.nextBlink = 2; this.waves = new Map(); this.parts = []; this.props = new Map(); this.emitters = [];
+    this.lid = new Spring(0, 11, .8); this.nextBlink = 2; this.waves = new Map(); this.parts = []; this.born = []; this.snow = { head: new Float32Array(HEAD), ground: new Float32Array(FLOOR) }; this.props = new Map(); this.emitters = [];
     this.air = { h: 0, v: 0, on: false, wind: 0, hop: 0 }; this.crouch = new Spring(0, 3.2, .4); this.strain = new Spring(0, 7, 1); this.queue = []; this.now = null; this.recent = []; this.beat = 0;
   }
 
@@ -81,8 +88,8 @@ export class Ooo {
       const base = v.pose ? POSES[v.pose].hands : {}; for (const i of sides) Object.assign(spec[i], { ...HAND, ...base, ...v }, { mirror: sides.length > 1 || !v.on || v.on === 'face' || v.on === 'side' }); };
     put(s.hands, [0, 1]); put(s.left, [0]); put(s.right, [1]);
     this.hands.forEach((h, i) => { const n = spec[i]; if (!n.on) return; const from = h.to.on, to = { ...n }; h.to = to; h.re = true; [h.hz, h.z] = feel;
-      for (const k of ['x', 'y', 'size', 'squash', 'tilt']) this.bind(n[k], v => { to[k] = v; });
-      for (const k of ['size', 'squash', 'tilt']) { h[k].hz = Math.max(3, feel[0]); h[k].z = Math.max(.6, feel[1]); }
+      for (const k of ['x', 'y', 'size']) this.bind(n[k], v => { to[k] = v; });
+      h.size.hz = Math.max(3, feel[0]); h.size.z = Math.max(.6, feel[1]);
       h.attach.t = n.on === 'side' ? .35 : 1; h.kick = from !== n.on ? 1 : .35; });
   }
   /** 眼睛：表情名，或 {pose, x, y, size, squash, tilt, curve, left: {…}, right: {…}} */
@@ -94,8 +101,8 @@ export class Ooo {
     for (const v of this.waves.values()) v.amp.t = 0;
     for (const k in w || {}) for (const key of k.startsWith('hands.') ? ['left' + k.slice(5), 'right' + k.slice(5)] : [k]) {
       const d = w[k], old = this.waves.get(key), v = old || { amp: new Spring(0, 3.2, .9), ph: 0, jit: 1 };
-      Object.assign(v, { shape: d.shape || 'sine', sign: key.startsWith('left.x') || key.startsWith('left.tilt') ? -1 : 1, off: (d.phase || 0) + (d.alt && key.startsWith('right') ? .5 : 0), sync: d.sync });
-      this.bind(d.amp, a => { v.amp.t = a * (.6 + .4 * this.energy); }); this.bind(d.hz ?? 1, h => { v.hz = h * (.8 + .2 * this.energy); }); this.waves.set(key, v);
+      Object.assign(v, { shape: d.shape || 'sine', sign: key.startsWith('left.x') || key.startsWith('left.tilt') ? -1 : 1, off: (d.phase || 0) + (d.alt && key.startsWith('right') ? .5 : 0), sync: d.sync, fade: d.fade ? this.left : 0, age: 0 });
+      this.bind(d.amp, a => { v.amp.t = a * (.6 + .4 * this.energy); }); if (d.fade && !old) v.amp.v = v.amp.t; this.bind(d.hz ?? 1, h => { v.hz = h * (.8 + .2 * this.energy); }); this.waves.set(key, v);
     }
   }
   enter(s) {
@@ -103,10 +110,10 @@ export class Ooo {
     for (const k in this.body) { this.body[k].hz = f[0]; this.body[k].z = f[1]; if (s.body && s.body[k] != null) this.bind(s.body[k], v => { this.body[k].t = v; }); }
     this.pose(s, f); this.gaze(s.eyes, f); this.wave(s.wave);
     if (s.look === 'free') this.look.free = true; else if (s.look) { this.look.free = false; if (s.look === '$pointer') this.binds.push(['$', () => { this.look.x.t = clamp(this.signals.px ?? 0, -1, 1); this.look.y.t = clamp(this.signals.py ?? 0, -1, 1); }]); else { this.bind(s.look[0], v => { this.look.x.t = v; }); this.bind(s.look[1], v => { this.look.y.t = v; }); } }
-    this.emitters = []; for (const k in s.emit || {}) { const e = { ...EMIT[s.emit[k].like || k], ...s.emit[k], acc: 0 }; if (e.burst) for (let i = 0, n = Math.round(this.num(e.burst)); i < n; i++) this.spawn(e); if (e.rate) this.emitters.push(e); }
+    this.emitters = []; for (const k in s.emit || {}) { const e = { ...EMIT[s.emit[k].like || k], ...s.emit[k], acc: 0 }; if (e.burst) for (let i = 0, n = Math.round(this.num(e.burst)); i < n; i++) this.spawn(e, i); if (e.rate) this.emitters.push(e); }
     for (const n of s.hide || []) { const p = this.props.get(n); if (p) p.show.t = 0; }
     if (s.hop) { this.air.hop = this.num(s.hop); this.air.wind = .15; }
-    if (s.shed) for (const p of this.parts) if (p.stuck != null) this.fling(p, this.num(s.shed));
+    if (s.shed) { const k = this.num(s.shed); for (let i = 0; i < 16; i++) this.chuck(k); this.snow.head.fill(0); }
     if (s.blink) this.lid.v = 1;
   }
   choose(l) { if (!l.length) return null; const w = l.map(a => (a.weight ?? 1) * (this.recent.includes(a.name) ? .15 : 1)); let r = this.rnd() * w.reduce((a, b) => a + b, 0); return l[w.findIndex(x => (r -= x) <= 0)] || l[0]; }
@@ -129,8 +136,9 @@ export class Ooo {
   // —— 身体在这一刻的几何 ——
   w(key) { const v = this.waves.get(key); return v ? v.val : 0; }
   shape() {
-    const b = this.body, tilt = b.tilt.v + this.w('body.tilt'), size = Math.max(.2, b.size.v + this.w('body.size')), breath = .014 * Math.sin(this.time * 1.7);
-    const sq = clamp(b.squash.v + this.w('body.squash') + this.crouch.v + breath - this.strain.v, -.45, .6), sy = 1 - sq, sx = sy ** -.72;
+    const b = this.body, tilt = b.tilt.v + this.w('body.tilt'), size = Math.max(.2, b.size.v + this.w('body.size') + .008 * Math.sin(this.time * 1.7));
+    // 身体始终接近圆：写多大的压扁，看上去最多也就 4%
+    const sq = .04 * Math.tanh((b.squash.v + this.w('body.squash') + this.crouch.v - this.strain.v) / .2), sy = 1 - sq, sx = sy ** -.72;
     return { x: b.x.v + this.w('body.x') + tilt * .4, y: b.y.v + this.w('body.y') + this.air.h - 1 + size * sy, rx: size * sx, ry: size * sy, tilt, size };
   }
   goal(h, S) {
@@ -145,7 +153,7 @@ export class Ooo {
     this.time += dt; this.left -= dt; this.advance(); const k = .75 + .25 * this.energy;
     for (const [v, set] of this.binds || []) set(this.num(v)); this.beat += dt * (this.signals.bpm || 110) / 60;
     for (const [key, v] of this.waves) { v.amp.step(dt); const p0 = v.ph; v.ph += v.hz * dt; const p = (v.sync ? this.beat * v.hz : v.ph) + v.off; if (Math.floor(p0) !== Math.floor(v.ph)) v.jit = .5 + .8 * this.rnd();
-      v.val = v.amp.v * v.sign * (v.shape === 'tap' ? -(Math.max(0, Math.sin(TAU * p)) ** 2) * v.jit : v.shape === 'bob' ? Math.abs(Math.sin(Math.PI * p)) : v.shape === 'noise' ? (Math.sin(TAU * p) + Math.sin(TAU * p * 1.73 + 1) + Math.sin(TAU * p * .61 + 4)) / 2.2 : Math.sin(TAU * p));
+      v.age += dt; v.val = v.amp.v * v.sign * (v.fade ? clamp(1 - v.age / v.fade, 0, 1) : 1) * (v.shape === 'tap' ? -(Math.max(0, Math.sin(TAU * p)) ** 2) * v.jit : v.shape === 'bob' ? Math.abs(Math.sin(Math.PI * p)) : v.shape === 'noise' ? (Math.sin(TAU * p) + Math.sin(TAU * p * 1.73 + 1) + Math.sin(TAU * p * .61 + 4)) / 2.2 : Math.sin(TAU * p));
       if (v.amp.t === 0 && Math.abs(v.amp.v) < .002 && Math.abs(v.amp.d) < .02) this.waves.delete(key); }
     for (const s of Object.values(this.body)) s.step(dt, k);
     // 跳：先蹲、再起、受重力落下、落地压扁；换了动作也照样落地
@@ -155,7 +163,7 @@ export class Ooo {
     const L = this.look; if (L.free && (L.next -= dt) < 0) { const c = this.rnd() < .45; L.x.t = c ? 0 : (this.rnd() * 2 - 1) * .8; L.y.t = c ? 0 : (this.rnd() * 2 - 1) * .5; L.next = .7 + this.rnd() * 2.6; } L.x.step(dt); L.y.step(dt); for (const e of this.eyes) for (const n in EYE) e[n].step(dt, k);
     if ((this.nextBlink -= dt) < 0) { this.lid.t = 1; if (this.nextBlink < -.09) { this.lid.t = 0; this.nextBlink = this.rnd() < .2 ? .22 : 1.8 + this.rnd() * 3.5; } } this.lid.step(dt);
     const S = this.S = this.shape();
-    for (const h of this.hands) { for (const s of [h.size, h.squash, h.tilt]) s.step(dt, k); h.attach.step(dt); h.size.t = h.to.size; h.squash.t = h.to.squash; h.tilt.t = h.to.tilt * (h.to.mirror ? h.side : 1);
+    for (const h of this.hands) { h.size.step(dt, k); h.attach.step(dt); h.size.t = h.to.size;
       const g = this.goal(h, S); if (h.re || !h.tq) { // 换了目标：位置和速度都接着现在的，路上走一道弧
         h.e = [h.q[0] - g[0], h.q[1] - g[1]]; const d = Math.hypot(...h.e), c = h.kick * h.hz * k * 1.5; h.ev = [h.qv[0], h.qv[1]]; if (d > .5) { h.ev[0] += h.side * Math.abs(h.e[1]) * c * .5; h.ev[1] += Math.abs(h.e[0]) * c * .5; } h.tq = g; h.tv = null; h.lv = [0, 0]; h.re = false; h.kick = 0; }
       const tv = [(g[0] - h.tq[0]) / dt, (g[1] - h.tq[1]) / dt], w = TAU * h.hz * k, lag = clamp(1 - h.attach.v, 0, 1);
@@ -166,33 +174,53 @@ export class Ooo {
     this.particles(dt, S);
   }
 
-  // —— 小颗粒：雪会落在身上堆着，抖得够狠才掉 ——
-  spawn(e) {
-    const r = this.rnd, S = this.S || this.shape(), size = this.num(e.size), sp = this.num(e.speed) * (.6 + .8 * r()); let x, y, a = r() * TAU, vx, vy;
-    if (e.from === 'sky') { x = (r() * 2 - 1) * 3.4; y = 3.2; vx = (r() - .5) * .5; vy = -sp; } else if (e.from === 'head') { x = S.x + S.rx * (e.x ?? .55) + (r() - .5) * .2; y = S.y + S.ry * (e.y ?? 1.25); vx = sp * (.3 + r() * .4); vy = sp; }
-    else if (e.from === 'feet') { const s = r() < .5 ? -1 : 1; x = S.x + s * .5; y = -1; vx = s * sp * (.5 + r()); vy = sp * r() * .5; } else if (e.from === 'point') { x = this.num(e.at?.[0] ?? 0); y = this.num(e.at?.[1] ?? 1.5); if (e.group) { e.gx ??= [x, y]; [x, y] = e.gx; } vx = Math.cos(a) * sp; vy = Math.sin(a) * sp; }
-    else if (e.from === 'mouth') { x = S.x + S.rx * .5; y = S.y - S.ry * .15; vx = sp * (1 + r()); vy = (r() - .4) * sp * .7; } else { x = S.x + Math.cos(a) * S.rx; y = S.y + Math.sin(a) * S.ry; vx = Math.cos(a) * sp; vy = Math.sin(a) * sp + 1.5; }
-    if (this.parts.length < 260) this.parts.push({ x, y, vx, vy, r: size, g: this.num(e.gravity), drag: e.drag || 0, life: this.num(e.life), age: 0, shape: e.shape, stick: e.stick, stuck: null, sway: r() * TAU });
+  // —— 小东西 ——
+  put(p) { if (this.parts.length + this.born.length < 420) this.born.push({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, a: 0, spin: 0, seed: this.rnd(), ...p }); }
+  spawn(e, i = 0) {
+    const r = this.rnd, S = this.S || this.shape(); if (e.from === 'launch') return this.launch(this.num(e.at?.[0] ?? [-2, 2]), this.num(e.at?.[1] ?? [1.8, 2.4]));
+    const size = this.num(e.size), sp = this.num(e.speed) * (.6 + .8 * r()), a = r() * TAU; let x, y, vx, vy;
+    if (e.from === 'sky') { this.flakes = ((this.flakes ?? r()) + .618) % 1; x = (this.flakes * 2 - 1 + (r() - .5) * .12) * 3.6; y = 3.3; vx = (r() - .5) * .3; vy = -this.num(e.speed) * (.55 + size * 3); } else if (e.from === 'head') { x = S.x + S.rx * (e.x ?? .55) + (r() - .5) * .2; y = S.y + S.ry * (e.y ?? 1.25); vx = sp * (.3 + r() * .4); vy = sp; }
+    else if (e.from === 'feet') { const s = i % 2 ? -1 : 1; x = S.x + s * .55; y = -1 + size * .5; vx = s * sp * (.8 + r() * .5); vy = 0; } else if (e.from === 'mouth') { x = S.x + S.rx * .9; y = S.y - S.ry * .2 + (i % 3 - 1) * .16; vx = sp * (1 + r() * .6); vy = ((i % 3 - 1) * .22 - S.tilt * .3) * sp; if (e.shape === 'gust') { vx = this.num(e.speed); vy = 0; x += i % 3 === 1 ? .12 : 0; y = S.y - S.ry * .22 + (1 - i % 3) * .2; } }
+    else if (e.from === 'point') { x = this.num(e.at?.[0] ?? 0); y = this.num(e.at?.[1] ?? 1.5); vx = Math.cos(a) * sp; vy = Math.sin(a) * sp; } else { x = S.x + Math.cos(a) * S.rx; y = S.y + Math.sin(a) * S.ry; vx = Math.cos(a) * sp; vy = Math.sin(a) * sp + 1.5; }
+    this.put({ shape: e.shape, x, y, vx, vy, r: size, g: this.num(e.gravity ?? 0), drag: e.drag || 0, life: this.num(e.life), sway: e.sway, kind: i % 3, spin: (r() - .5) * 2 * (e.spin || 0), a: e.spin ? a : 0 });
   }
-  fling(p, k = 1) { const n = p.stuck + this.S.tilt, r = this.rnd; p.stuck = null; p.stick = false; p.vx = Math.sin(n) * (2.5 + 3 * r()) * k + (this.wt || 0) * Math.cos(n) * .5; p.vy = Math.cos(n) * (2 + 2.5 * r()) * k; p.g = 9; p.drag = .3; p.age = 0; p.life = 1.3; }
+  /** 烟花：一颗弹拖着尾巴升到 (x, y)，炸开成一个球，火星拖着尾巴往下坠 */
+  launch(x, y) { const T = .55 + .1 * this.rnd(), x0 = x * .75, h = y + 1.4; this.put({ shape: 'streak', x: x0, y: -1.4, vx: (x - x0) / T, vy: 2 * h / T, g: 2 * h / T / T, r: .05, lag: .09, life: T, shell: true }); }
+  burst(x, y) {
+    const r = this.rnd, willow = r() < .3, n = willow ? 34 : 46, ph = r() * TAU, v = willow ? 2.9 : 3.9, tl = r() * .6;
+    for (let i = 0; i < n; i++) { const z = 1 - 2 * (i + .5) / n, q = Math.sqrt(1 - z * z), t = i * 2.39996 + ph, dx = q * Math.cos(t), k = v * (.92 + .16 * r()); this.put({ shape: 'streak', x, y, vx: (dx * Math.cos(tl) + z * Math.sin(tl)) * k, vy: (z * Math.cos(tl) - dx * Math.sin(tl)) * k + .5, g: willow ? 2.6 : 1.8, drag: willow ? 2 : 3.1, r: .038, lag: willow ? .24 : .13, life: (willow ? 1.35 : .95) * (.8 + .4 * r()), twinkle: r() < .4 }); }
+  }
+  /** 雪落下来就堆在那儿；pos 是第几格（可以是小数） */
+  pile(f, pos, amount, wide, max) { for (let i = Math.max(0, Math.ceil(pos - 3 * wide)); i <= Math.min(f.length - 1, pos + 3 * wide); i++) { const top = max(i); f[i] += amount * Math.exp(-(((i - pos) / wide) ** 2)) * Math.max(0, 1 - f[i] / top); } }
+  drift(x, amount) { this.pile(this.snow.ground, (x / SPAN + 1) / 2 * (FLOOR - 1), amount, 3, () => .16); }
+  /** 从头顶甩下来一块雪 */
+  chuck(k = 1) {
+    const f = this.snow.head, S = this.S, r = this.rnd; let i = -1; for (let t = 0; t < 12 && i < 0; t++) { const j = Math.floor(r() * HEAD); if (f[j] > .02) i = j; } if (i < 0) return;
+    let sum = 0; for (let j = Math.max(0, i - 6); j <= Math.min(HEAD - 1, i + 6); j++) { const d = f[j] * .85 * Math.exp(-(((j - i) / 3) ** 2)); f[j] -= d; sum += d; }
+    const a = (i / (HEAD - 1) * 2 - 1) * WIDE + S.tilt, x = S.x + Math.sin(a) * (S.rx + .1), y = S.y + Math.cos(a) * (S.ry + .1), go = () => ({ x, y, vx: (Math.sin(a) * (2.2 + 2.5 * r()) + (r() - .5) * 1.5) * k + (this.wt || 0) * Math.cos(a) * .3, vy: Math.cos(a) * (1.8 + 2.2 * r()) * k, g: 9, drag: .4, life: 2, spin: (r() - .5) * 14, a: r() * TAU });
+    this.put({ ...go(), shape: 'clump', r: clamp(Math.sqrt(sum) * .17, .05, .15) }); for (let j = 0; j < 2; j++) this.put({ ...go(), shape: 'flake', r: .05 + .04 * r(), g: 5, drag: 1.5 });
+  }
   particles(dt, S) {
     for (const e of this.emitters) { e.acc += this.num(e.rate) * dt; while (e.acc > 1) { e.acc--; this.spawn(e); } }
-    const wt = this.tl == null ? 0 : (S.tilt - this.tl) / dt; this.tl = S.tilt; this.wt = wt;
+    const wt = this.tl == null ? 0 : (S.tilt - this.tl) / dt, H = this.snow.head; this.tl = S.tilt; this.wt = wt;
+    if (Math.abs(wt) > 5 ? this.rnd() < dt * 22 : this.air.on && this.rnd() < dt * 4) this.chuck(.8);
+    if (!this.emitters.some(e => e.from === 'sky')) { const m = Math.exp(-dt / 3.5); for (let i = 0; i < FLOOR; i++) this.snow.ground[i] *= m; } // 雪停了，地上的慢慢化
     this.parts = this.parts.filter(p => {
-      if (p.stuck != null) { const a = p.stuck + S.tilt; p.x = S.x + Math.sin(a) * (S.rx + p.r * .8); p.y = S.y + Math.cos(a) * (S.ry + p.r * .8); if (Math.abs(wt) > 5 && this.rnd() < dt * 9 || this.air.on && this.rnd() < dt * 3) this.fling(p); return true; }
-      p.age += dt; p.vy -= p.g * dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy *= d; p.x += (p.vx + (p.stick ? .35 * Math.sin(p.age * 1.6 + p.sway) : 0)) * dt; p.y += p.vy * dt;
-      if (p.stick) { const u = (p.x - S.x) / (S.rx + p.r * .8), v = (p.y - S.y) / (S.ry + p.r * .8); if (u * u + v * v < 1 && v > .25 && this.parts.filter(q => q.stuck != null).length < 46) { p.stuck = Math.atan2(u, v) - S.tilt; return true; } }
-      if (p.y < -1 + p.r && p.vy < 0 && p.g > 0) { p.y = -1 + p.r; p.vy = 0; p.vx *= .9; p.life = Math.min(p.life, p.age + .35); }
-      return p.age < p.life; });
+      p.age += dt; p.a += p.spin * dt; p.vy -= p.g * dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy *= d; p.x += (p.vx + (p.sway ? p.sway * Math.sin(p.age * 1.7 + p.seed * TAU) : 0)) * dt; p.y += p.vy * dt;
+      if (p.lag) { p.trail ||= [p.x, p.y, p.x, p.y]; const q = p.trail, c = dt / (p.lag * .5); q[0] += (p.x - q[0]) * c; q[1] += (p.y - q[1]) * c; q[2] += (q[0] - q[2]) * c; q[3] += (q[1] - q[3]) * c; }
+      if (p.sway) { const u = p.x - S.x, v = p.y - S.y, a = Math.atan2(u / S.rx, v / S.ry) - S.tilt, i = (a / WIDE + 1) / 2 * (HEAD - 1); if (i > 0 && i < HEAD - 1 && Math.hypot(u / S.rx, v / S.ry) < 1 + H[Math.round(i)] + p.r * .4) { this.pile(H, i, p.r * .45, 5, j => .02 + .3 * Math.cos((j / (HEAD - 1) * 2 - 1) * 1.55) ** 1.4); return false; } }
+      if (p.y < -1 + p.r * .5 && p.vy < 0 && p.g >= 0 && p.shape !== 'streak') { if (p.shape === 'flake' || p.shape === 'clump') { this.drift(p.x, p.r * (p.shape === 'clump' ? .5 : .3)); return false; } if (p.shape === 'drop') { p.shape = 'splash'; p.y = -1; p.vx = p.vy = p.g = 0; p.age = 0; p.life = .28; } else p.vy = 0; }
+      if (p.age < p.life) return true; if (p.shell) this.burst(p.x, p.y); else if (p.twinkle) this.put({ shape: 'star', x: p.x, y: p.y, vy: -.25, r: .06 + .05 * this.rnd(), life: .3 + .3 * this.rnd() }); return false; });
+    if (this.born.length) { this.parts.push(...this.born); this.born = []; }
   }
-  /** 这一刻要画的东西。从后往前：颗粒、身体（挖出眼睛）、道具、手 */
+  /** 这一刻要画的东西。从后往前：小东西、积雪、身体（挖出眼睛）、道具、手 */
   frame() {
     const S = this.S || this.shape(), c = Math.cos(S.tilt), n = Math.sin(S.tilt), lx = this.look.x.v + this.w('look.x'), ly = this.look.y.v + this.w('look.y'), lid = clamp(this.lid.v, 0, 1) * .9;
     return { body: { x: S.x, y: S.y, rx: S.rx, ry: S.ry, tilt: S.tilt },
       eyes: this.eyes.map(e => { let u = e.x.v * e.side + lx * .34, v = e.y.v + ly * .3; const r = Math.hypot(u, v); if (r > .7) { u *= .7 / r; v *= .7 / r; } const far = 1 - .28 * clamp(Math.abs(u) / .7, 0, 1) ** 3, q = clamp(e.squash.v, -.5, .9), z = Math.max(.01, e.size.v) * S.size;
-        u *= S.rx; v *= S.ry; return { x: S.x + u * c + v * n, y: S.y - u * n + v * c, rx: z * far * (q > 0 ? 1 + q * .2 : 1 + q * .3), ry: z * (1 - q) * (1 - lid * (1 - Math.min(1, Math.abs(e.curve.v)))), tilt: e.tilt.v * e.side + S.tilt, curve: clamp(e.curve.v, -1, 1) }; }),
-      hands: this.hands.map(h => { const q = clamp(h.squash.v, -.5, .8), r = Math.max(.02, h.size.v + this.w((h.side < 0 ? 'left' : 'right') + '.size')), v = Math.hypot(...h.qv), st = h.to.on === 'side' ? Math.min(.35, v * .025) : 0;
-        return { x: h.q[0], y: Math.max(h.q[1], -1 + r * .8), rx: r * (1 + Math.max(0, q) * .25) * (1 + st), ry: r * (1 - q) * (1 - st * .7), tilt: st > .04 ? -Math.atan2(h.qv[1], h.qv[0]) : h.tilt.v }; }),
-      props: [...this.props.values()].map(p => ({ x: p.x, y: p.y, s: Math.max(0, p.show.v), shapes: p.def.shapes, grow: p.def.grow })), parts: this.parts.map(p => ({ x: p.x, y: p.y, r: p.stuck != null ? p.r : p.r * Math.min(1, (p.life - p.age) * 5, p.age * 12 + .2), shape: p.shape })) };
+        u *= S.rx; v *= S.ry; return { x: S.x + u * c + v * n, y: S.y - u * n + v * c, size: z * far, rx: z * far * (q > 0 ? 1 + q * .2 : 1 + q * .3), ry: z * (1 - q) * (1 - lid * (1 - Math.min(1, Math.abs(e.curve.v)))), tilt: e.tilt.v * e.side + S.tilt, curve: clamp(e.curve.v, -1, 1) }; }),
+      hands: this.hands.map(h => { const r = Math.max(.02, h.size.v + this.w((h.side < 0 ? 'left' : 'right') + '.size')); return { x: h.q[0], y: Math.max(h.q[1], -1 + r), rx: r, ry: r, tilt: 0 }; }),
+      props: [...this.props.values()].map(p => ({ x: p.x, y: p.y, s: Math.max(0, p.show.v), shapes: p.def.shapes, grow: p.def.grow })), parts: this.parts.map(({ shape, x, y, r, a, seed, kind, age, life, vx, vy, trail }) => ({ shape, x, y, r, a, seed, kind, t: age / life, left: life - age, age, vx, vy, trail })),
+      snow: { head: Array.from(this.snow.head, (h, i) => { const a = (i / (HEAD - 1) * 2 - 1) * WIDE, u = S.rx * Math.sin(a), v = S.ry * Math.cos(a), l = Math.hypot(u, v); return [S.x + u * c + v * n, S.y - u * n + v * c, (u * c + v * n) / l, (v * c - u * n) / l, h]; }), ground: Array.from(this.snow.ground, (h, i) => [(i / (FLOOR - 1) * 2 - 1) * SPAN, -1, 0, 1, h]) } };
   }
 }

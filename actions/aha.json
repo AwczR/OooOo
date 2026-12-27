@@ -6,7 +6,7 @@
   "when": {"events": ["idea"]},
   "steps": [
     {"for": 0.12, "body": {"squash": 0.15}, "eyes": "open", "feel": "quick"},
-    {"for": 0.45, "hop": 0.35, "body": {"squash": -0.12}, "eyes": "wide", "right": {"on": "side", "x": 1.05, "y": 1.05, "size": 0.25}, "look": [0, 0.3], "emit": {"bang": {"burst": 1, "x": 0, "y": 1.55}}, "feel": "quick"},
+    {"for": 0.45, "hop": 0.35, "body": {"squash": -0.12}, "eyes": "wide", "right": {"on": "side", "x": 1.05, "y": 1.05, "size": 0.25}, "look": [0, 0.3], "emit": {"bang": {"burst": 1, "x": 0, "y": 2.0}}, "feel": "quick"},
     {"for": 0.7, "body": {"squash": 0}, "eyes": "wide", "look": [0, 0.1]}
   ]
 }

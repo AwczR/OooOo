@@ -2,12 +2,12 @@
   "ooo": 1,
   "name": "snow",
   "title": "下雪",
-  "about": "雪慢慢落在头顶，抬头看，伸手接一片",
+  "about": "雪花飘下来，在头顶堆成一顶帽子；抬头看，伸手去接",
   "when": {"dates": ["12-20..12-26"], "events": ["snow"]},
   "tags": ["weather", "festival"],
   "steps": [
-    {"for": 1.6, "eyes": "wide", "look": [0, 0.8], "emit": {"snow": {"rate": 9}}, "feel": "soft"},
-    {"for": 2.2, "body": {"tilt": 0.08}, "right": {"on": "side", "x": 1.5, "y": 0.15, "size": 0.27, "squash": 0.3}, "eyes": "wide", "look": [0.8, 0.3], "emit": {"snow": {"rate": 12}}, "feel": "soft"},
-    {"for": 1.6, "body": {"squash": 0.05, "tilt": 0}, "hands": "rest", "eyes": "happy", "look": [0, 0.2], "emit": {"snow": {"rate": 10}}}
+    {"for": 2.4, "eyes": "wide", "look": [0, 0.8], "emit": {"snow": {"rate": 12}}, "feel": "soft"},
+    {"for": 2.4, "body": {"tilt": 0.07}, "right": {"on": "side", "x": 1.5, "y": 0.15, "size": 0.27}, "eyes": "wide", "look": [0.8, 0.3], "emit": {"snow": {"rate": 15}}, "feel": "soft"},
+    {"for": 2.2, "body": {"tilt": 0}, "hands": "rest", "eyes": "happy", "look": [0, 0.2], "emit": {"snow": {"rate": 12}}}
   ]
 }

@@ -2,14 +2,14 @@
   "ooo": 1,
   "name": "shy",
   "title": "害羞",
-  "about": "别过脸，两只手捂住嘴，偷偷看你一眼又躲开",
+  "about": "别过脸，捧着脸闭上眼，偷偷看你一眼又躲开",
   "when": {"events": ["praise"]},
   "tags": ["social"],
   "steps": [
     {"for": 0.3, "body": {"tilt": -0.12, "squash": 0.08}, "eyes": "open", "look": [-0.7, -0.1]},
-    {"for": 1.1, "body": {"tilt": -0.17, "squash": 0.16}, "hands": "cover", "eyes": {"pose": "shut", "y": 0.24}, "look": [-0.3, 0.1], "wave": {"body.tilt": {"amp": 0.035, "hz": 2.6}}, "feel": "easy"},
-    {"for": 0.75, "body": {"tilt": -0.1, "squash": 0.12}, "hands": "cover", "eyes": {"pose": "open", "y": 0.24}, "look": [0.45, 0.2]},
-    {"for": 0.5, "body": {"tilt": -0.17, "squash": 0.17}, "hands": "cover", "eyes": {"pose": "shut", "y": 0.24}, "look": [-0.4, 0.1], "feel": "quick"},
+    {"for": 1.1, "body": {"tilt": -0.17, "squash": 0.16}, "hands": "cheeks", "eyes": {"pose": "shut", "y": 0.24}, "look": [-0.3, 0.1], "wave": {"body.tilt": {"amp": 0.035, "hz": 2.6}}, "feel": "easy"},
+    {"for": 0.75, "body": {"tilt": -0.1, "squash": 0.12}, "hands": "cheeks", "eyes": {"pose": "open", "y": 0.24}, "look": [0.45, 0.2]},
+    {"for": 0.5, "body": {"tilt": -0.17, "squash": 0.17}, "hands": "cheeks", "eyes": {"pose": "shut", "y": 0.24}, "look": [-0.4, 0.1], "feel": "quick"},
     {"for": 0.7, "body": {"tilt": 0, "squash": 0}, "hands": "rest", "eyes": "happy", "look": [0, 0]}
   ]
 }

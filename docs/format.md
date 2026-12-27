@@ -31,14 +31,14 @@
 | `for` | 停留几秒 |
 | `until` | 等到 `landed`（落地）、`settled`（停稳）或 `$信号` 为真，最多 6 秒 |
 | `feel` | `limp` 瘫、`soft` 软、`easy` 平常（默认）、`quick` 利落、`bouncy` 弹、`stiff` 硬；或 `[每秒几次, 阻尼]` |
-| `body` | `x` `y` `size` `squash`（正压扁、负拉长）`tilt` |
-| `hands` / `left` / `right` | 手势名，或 `{pose, on, x, y, size, squash, tilt}` |
+| `body` | `x` `y` `size` `squash`（正压扁、负拉长）`tilt`。身体始终接近圆，`squash` 写多大都只会微微变形；要表现用力，用 `size`、`tilt` 和手 |
+| `hands` / `left` / `right` | 手势名，或 `{pose, on, x, y, size}`。手永远是圆的 |
 | `eyes` | 眼神名，或 `{pose, x, y, size, squash, tilt, curve, left: {…}, right: {…}}`，见下面 |
 | `look` | 看哪：`[x, y]`（-1 到 1）、`"free"` 自己东张西望、`"$pointer"` 跟指针 |
-| `wave` | 在目标上叠加来回动：`{"right.x": {amp, hz, shape, phase, alt, sync}}`。`shape` 有 `sine` `tap`（敲）`bob` `noise`；能动的有 `body.*`、`hands/left/right` 的 `x` `y` `size`、`look.x` `look.y`；`sync: "beat"` 跟拍子，`hz` 变成每拍几次 |
+| `wave` | 在目标上叠加来回动：`{"right.x": {amp, hz, shape, phase, alt, sync}}`。`shape` 有 `sine` `tap`（敲）`bob` `noise`；能动的有 `body.*`、`hands/left/right` 的 `x` `y` `size`、`look.x` `look.y`；`fade: true` 在这一步里越晃越小；`sync: "beat"` 跟拍子，`hz` 变成每拍几次 |
 | `hop` | 跳多高。蹲、起、落、压扁都自动 |
-| `emit` | 小颗粒：`snow` `drop` `spark` `dust` `z` `heart` `note` `bang` `ask`；`burst` 一次几个，`rate` 每秒几个 |
-| `shed` | 把身上堆着的雪甩掉，数字是力度 |
+| `emit` | 放出小东西，见下面。`burst` 一次几个，`rate` 每秒几个 |
+| `shed` | 把头上堆着的雪全甩掉，数字是力度 |
 | `hide` | 收起哪些道具 |
 | `blink` | 眨一下眼 |
 | `hold` | 这一步里不许被打断 |
@@ -50,19 +50,26 @@
 `squash` 越大眼睛越扁；`curve` 正数是笑眼，负数是闭着的眼；`x` 往外为正。眨眼是自动的。两只眼可以不一样：`{"pose": "open", "left": {"size": 0.2}, "right": {"size": 0.13}}`。
 
 ## 手放在哪（on）
-- `face`：贴在身体上，跟着歪头、压扁走。手尽量压着身体的轮廓放；整只手都落在身体里面，看起来只是多了个圈。
+- `face`：贴在身体上，跟着歪头、压扁走。手和身体是同一片黑，所以要压着身体的轮廓放，露出半个来；整只手落在身体里面就看不见了。
 - `side`：身体旁边，会被身体甩得慢半拍。
 - `world`：固定在地面坐标里。
 - 道具名：固定在道具上，比如键盘。
 
-`face` 和 `side` 的 `x` 往外为正，左右自动镜像。现成手势：`rest` 垂着、`out` 张开、`up` 举起、`tuck` 收在身前、`cover` 捂嘴、`cheeks` 捧脸。
+`face` 和 `side` 的 `x` 往外为正，左右自动镜像。现成手势：`rest` 垂着、`out` 张开、`up` 举起、`tuck` 收在身前、`chin` 托下巴（配单手用）、`cheeks` 捧脸、`brow` 搭额头（配单手用）。
+
+## 小东西（emit）
+每种都有自己的样子和物理，不要用圆点代替。
+- `snow` 雪花：飘下来，落在头上堆成雪帽子，落在地上积起来。身体拧得够快才会一块一块甩掉。
+- `firework` 烟花：`{"burst": 1, "at": [x, y]}`，从地面拖着尾巴升到那里再炸开，前后约 1.5 秒。
+- `gust` 气流：从嘴边吹出去，`burst` 用 3。`drop` 水滴：落地溅开。`dust` 跳起时脚边的尘土，`burst` 用 2。
+- `z` `heart` `note` `bang` `ask`：睡着、爱心、音符、感叹号、问号。
 
 ## 数字
 任何数字都可以写成 `[2, 4]`（每次随机取）或 `"$loud*0.5+0.1"`（跟着实时信号走）。
 
 ## 道具
 `"props": {"laptop": {"at": [1.35, -1], "shapes": [{"line": [[-0.55, 0.05], [0.5, 0.05]], "w": 0.1}]}}`
-形状有 `dot [x,y,r]`、`bar [x,y,宽,高,圆角]`、`line`、`poly`、`ring [x,y,r]`，加 `"cut": true` 是挖掉。道具也是剪影，挡在身体前面、手的后面。
+形状有 `dot [x,y,r]`、`bar [x,y,宽,高,圆角]`、`line`、`poly`、`ring [x,y,r]`，加 `"cut": true` 是挖掉。道具也是剪影，和身体叠在一起就连成一片。
 
 ## 什么时候出现（when）
 - `events`：系统里发生的事。现有 `greet` `ok` `done` `fail` `think` `idea` `working` `search` `notify` `listen` `confused` `praise` `music` `wake` `sleep` `snow` `clear` `festival` `pointer`。同一个事件可以有很多动作，每次挑一个，刚放过的少挑。
