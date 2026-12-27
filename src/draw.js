@@ -12,7 +12,7 @@ function eye(c, e) {
 }
 const GUST = Array.from({ length: 41 }, (_, i) => { const s = i / 40; if (s < .55) return [s / .55 * 1.5, .06 * Math.sin(s * 9)]; const q = (s - .55) / .45, a = -Math.PI / 2 + q * 4.6, r = .34 * (1 - .5 * q); return [1.5 + Math.cos(a) * r, .34 + Math.sin(a) * r]; });
 /** 小东西。px 是一个像素有多宽 */
-function thing(c, p, px) {
+export function thing(c, p, px) {
   const pop = Math.min(1, p.age * 12 + .2, p.left * 5);
   if (p.shape === 'streak') { if (!p.trail) return; const [mx, my, tx, ty] = p.trail, w = Math.max(px * .7, p.r * (1 - .6 * p.t * p.t)) * Math.min(1, p.left * 8), dx = p.x - tx, dy = p.y - ty, l = Math.hypot(dx, dy) || 1, nx = -dy / l * w, ny = dx / l * w; c.beginPath(); c.arc(p.x, p.y, w, 0, TURN); c.fill(); c.beginPath(); c.moveTo(p.x + nx, p.y + ny); c.quadraticCurveTo(mx + nx * .6, my + ny * .6, tx, ty); c.quadraticCurveTo(mx - nx * .6, my - ny * .6, p.x - nx, p.y - ny); c.fill(); return; }
   if (p.shape === 'cloud') { const g = p.r * (.35 + .65 * (1 - (1 - Math.min(1, p.t * 1.6)) ** 3)); for (let i = 0; i < 7; i++) { const s = frac(p.seed * 7.3 + i * .618), a = i / 6 * TURN, far = i === 6 ? 0 : 1, q = (.5 + .28 * s) * (1 - ease(p.t, .25 + .4 * s, .7 + .3 * s)); if (q > .02) { c.beginPath(); c.arc(p.x + Math.cos(a) * g * .85 * far, p.y + Math.sin(a) * g * .5 * far + g * .12 * s, g * q, 0, TURN); c.fill(); } } return; }
@@ -57,12 +57,12 @@ function sand(c, v) {
 }
 /** 画布上的点（像素）对应世界里的哪里；参数要和 draw 一样 */
 export function toWorld(W, H, x, y, { view = [6.6, 5], cx = 0, cy = .55 } = {}) { const k = Math.min(W / view[0], H / view[1]); return [(x - W / 2) / k + cx, (H / 2 - y) / k + cy]; }
-/** ctx 是已经按设备像素铺好的画布（没有变换）；view 决定世界怎么放进去 */
-export function draw(ctx, W, H, f, { color = '#111', view = [6.6, 5], cx = 0, cy = .55 } = {}) {
+/** ctx 是已经按设备像素铺好的画布（没有变换）；view 决定世界怎么放进去；box 是只重画哪一块（设备像素），画布很大时用 */
+export function draw(ctx, W, H, f, { color = '#111', view = [6.6, 5], cx = 0, cy = .55, box: [bx, by, bw, bh] = [0, 0, W, H] } = {}) {
   const k = Math.min(W / view[0], H / view[1]), set = c => { c.setTransform(k, 0, 0, -k, W / 2 - cx * k, H / 2 + cy * k); c.fillStyle = c.strokeStyle = color; c.lineCap = c.lineJoin = 'round'; };
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; set(ctx);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(bx, by, bw, bh); ctx.globalCompositeOperation = 'source-over'; set(ctx);
   // 每一层先各自连成一片，再和已经画好的反色叠起来；同一层里的东西互相不反色
-  const layer = fn => { const c = scratch(W, H); set(c); fn(c); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'xor'; ctx.drawImage(c.canvas, 0, 0, W, H, 0, 0, W, H); set(ctx); };
+  const layer = fn => { const c = scratch(bw, bh); set(c); c.setTransform(k, 0, 0, -k, W / 2 - cx * k - bx, H / 2 + cy * k - by); fn(c); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'xor'; ctx.drawImage(c.canvas, 0, 0, bw, bh, bx, by, bw, bh); set(ctx); };
   blob(ctx, f.body); ctx.globalCompositeOperation = 'destination-out'; for (const e of f.eyes) eye(ctx, e); if (f.mouth.rx > .01) blob(ctx, f.mouth);
   if (f.parts.length || f.snow.head.some(p => p[4] > .012) || f.snow.ground.some(p => p[4] > .012)) layer(c => { for (const p of f.parts) thing(c, p, 1 / k); mound(c, f.snow.ground, 0); mound(c, f.snow.head, Math.max(.045, 1.2 / k)); });
   if (f.props.some(p => p.s > .01)) layer(c => { for (const p of f.props) if (p.s > .01) prop(c, p); });
