@@ -1,0 +1,43 @@
+{
+  "ooo": 1,
+  "name": "hush",
+  "title": "没声音了",
+  "about": "停住，睁大眼看你",
+  "tags": [
+    "dance"
+  ],
+  "steps": [
+    {
+      "repeat": 40,
+      "steps": [
+        {
+          "for": 0.9,
+          "hands": {
+            "on": "side",
+            "x": 1.38,
+            "y": -0.1,
+            "size": 0.25
+          },
+          "eyes": "wide",
+          "look": [
+            0,
+            0
+          ],
+          "feel": "quick"
+        },
+        {
+          "for": 1.2,
+          "eyes": "open",
+          "hands": "rest",
+          "look": [
+            0.4,
+            0.3
+          ],
+          "body": {
+            "tilt": 0.1
+          }
+        }
+      ]
+    }
+  ]
+}

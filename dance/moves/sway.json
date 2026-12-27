@@ -1,0 +1,53 @@
+{
+  "ooo": 1,
+  "name": "sway",
+  "title": "闭眼摇",
+  "about": "安静的时候，两拍一个来回",
+  "tags": [
+    "dance"
+  ],
+  "steps": [
+    {
+      "repeat": 40,
+      "steps": [
+        {
+          "for": 4,
+          "hands": {
+            "on": "side",
+            "x": 1.32,
+            "y": -0.12,
+            "size": 0.25
+          },
+          "eyes": "shut",
+          "look": [
+            0,
+            0.1
+          ],
+          "mouth": "$open",
+          "feel": "soft",
+          "wave": {
+            "body.tilt": {
+              "amp": 0.17,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25
+            },
+            "body.x": {
+              "amp": 0.16,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25
+            },
+            "hands.y": {
+              "amp": 0.2,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25,
+              "alt": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "ooo": 1,
+  "name": "curtsy",
+  "title": "谢幕",
+  "about": "鞠一躬，抬头笑，挥挥手",
+  "tags": [
+    "dance"
+  ],
+  "steps": [
+    {
+      "for": 0.9,
+      "body": {
+        "tilt": 0.0,
+        "size": 0.9
+      },
+      "left": {
+        "on": "face",
+        "x": 0.6,
+        "y": -0.78,
+        "size": 0.26
+      },
+      "right": {
+        "on": "side",
+        "x": 1.5,
+        "y": -0.1,
+        "size": 0.26
+      },
+      "eyes": "shut",
+      "look": [
+        0,
+        -0.9
+      ],
+      "feel": "easy"
+    },
+    {
+      "for": 1.6,
+      "body": {
+        "size": 1
+      },
+      "left": "rest",
+      "right": {
+        "on": "side",
+        "x": 1.35,
+        "y": 0.85,
+        "size": 0.27
+      },
+      "eyes": "happy",
+      "look": [
+        0,
+        0.2
+      ],
+      "wave": {
+        "right.x": {
+          "amp": 0.22,
+          "hz": 2
+        }
+      },
+      "feel": "bouncy"
+    }
+  ]
+}

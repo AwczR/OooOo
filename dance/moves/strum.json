@@ -1,0 +1,64 @@
+{
+  "ooo": 1,
+  "name": "strum",
+  "title": "拨弦",
+  "about": "左手按弦，右手在身前一拨一颤",
+  "tags": [
+    "dance"
+  ],
+  "steps": [
+    {
+      "repeat": 40,
+      "steps": [
+        {
+          "for": 3,
+          "left": {
+            "on": "world",
+            "x": "$rx*0.2-1.35",
+            "y": 0.35,
+            "size": 0.25
+          },
+          "right": {
+            "on": "world",
+            "x": "$rx*0.12+1.0",
+            "y": "$ry*0.5-0.35",
+            "size": "$rs*0.12+0.25"
+          },
+          "eyes": "squint",
+          "look": [
+            0.4,
+            -0.4
+          ],
+          "mouth": "$open",
+          "feel": [
+            7,
+            0.8
+          ],
+          "body": {
+            "tilt": -0.06
+          },
+          "wave": {
+            "body.y": {
+              "amp": "$bob",
+              "hz": 1,
+              "shape": "bob",
+              "sync": "beat"
+            },
+            "body.squash": {
+              "amp": 0.12,
+              "hz": 1,
+              "sync": "beat",
+              "phase": 0.25
+            },
+            "body.tilt": {
+              "amp": 0.07,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

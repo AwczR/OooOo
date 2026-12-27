@@ -1,0 +1,16 @@
+// 让 OooOo 把几首歌从头跳到尾（不画），量踩不踩得准。用法: node dance/check.mjs 分析结果.json…
+import fs from 'fs'; import { Ooo } from '../src/ooo.js'; import { Dancer } from './conductor.js';
+const rd = d => fs.readdirSync(new URL(d, import.meta.url)).filter(f => f.endsWith('.json') && f !== 'index.json').map(f => JSON.parse(fs.readFileSync(new URL(d + f, import.meta.url)))), acts = [...rd('../actions/'), ...rd('moves/')];
+const med = a => [...a].sort((x, y) => x - y)[a.length >> 1] ?? NaN, near = (B, t) => Math.min(...B.map(b => Math.abs(b - t))), ms = v => (v * 1000).toFixed(0) + 'ms'; let bad = 0;
+const corr = (a, b) => { const m = v => v.reduce((x, y) => x + y, 0) / v.length, p = m(a), q = m(b); let s = 0, u = 0, w = 0; a.forEach((x, i) => { s += (x - p) * (b[i] - q); u += (x - p) ** 2; w += (b[i] - q) ** 2; }); return s / Math.sqrt(u * w || 1); };
+for (const file of process.argv.slice(2)) {
+  const song = JSON.parse(fs.readFileSync(file)), o = new Ooo({ actions: acts, seed: 3, autonomy: false }), d = new Dancer(o, song), S = d.S, lands = [], used = {}, dips = [], pit = [[], []], hits = { drum: [], keys: [] }; let t = 0, p = null, jump = 0, x = 0, y = 0, tail = []; o.on(e => { if (e.type === 'land') lands.push(t); });
+  while (t < S.dur) { t += 1 / 60; d.step(t, 1 / 60); const f = o.frame(), q = [f.body, ...f.hands, ...f.eyes], m = o.now.name; used[m] = (used[m] || 0) + 1 / 60;
+    if (p) q.forEach((v, j) => { jump = Math.max(jump, Math.hypot(v.x - p[j].x, v.y - p[j].y)); }); for (const v of q) { if (!Number.isFinite(v.x + v.y + v.rx)) throw new Error('非数 ' + t); x = Math.max(x, Math.abs(v.x) + v.rx); y = Math.max(y, v.y + v.ry); } p = q;
+    tail.push([m, f.body.y, f.hands[0].y, f.hands[1].y]); if (tail.length > 3) tail.shift(); const [a, b, c] = tail; if (c && a[0] === c[0]) { if (['groove', 'wheel', 'point'].includes(m) && b[1] < a[1] && b[1] <= c[1]) dips.push(t - 1 / 60); if (hits[m]) for (const h of [2, 3]) if (b[h] < a[h] && b[h] <= c[h] && b[h] < -.45) hits[m].push([t - 1 / 60, h]); }
+    if (m === 'reach' || m === 'croon' || m === 'fiddle') { const k = S.at(t), T = song.tracks[S.lead[k]]; if (T.loud[k] > .2) { pit[0].push(f.hands[1].y); pit[1].push(T.pitch[k]); } } }
+  const notes = song.tracks.filter(T => T.kind === 'hop' || T.kind === 'hit').flatMap(T => T.notes.map(q => q[0])), gap = med(S.beat.slice(1).map((v, i) => v - S.beat[i])), beatErr = L => L.length ? `${ms(med(L.map(v => near(S.beat, v))))}（乱踩约 ${ms(gap / 4)}）` : '没有';
+  console.log(`${song.name}  ${(60 / gap).toFixed(0)} 拍/分，猜是 ${S.bar} 拍子，${d.plan.length} 段\n  跳了 ${lands.length} 次，落地离拍子 ${beatErr(lands)}；颠的最低点离拍子 ${beatErr(dips)}\n  弹琴打鼓的落手离最近的音 ${[...hits.drum, ...hits.keys].length ? ms(med([...hits.drum, ...hits.keys].map(v => near(notes, v[0])))) + '，' + (hits.drum.length + hits.keys.length) + ' 下' : '没有'}；右手高低和主角音高的相关 ${pit[0].length ? corr(...pit).toFixed(2) + '（错开 5 秒是 ' + corr(pit[0].slice(300), pit[1].slice(0, -300)).toFixed(2) + '）' : '没有'}\n  画面 横 ${x.toFixed(2)} 高 ${y.toFixed(2)}，单帧最大位移 ${jump.toFixed(2)}\n  ${Object.entries(used).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v.toFixed(0) + '秒').join('  ')}`);
+  if (x > 3.3 || y > 3.1 || jump > .7) { bad++; console.log('  超出了范围'); }
+}
+process.exit(bad ? 1 : 0);

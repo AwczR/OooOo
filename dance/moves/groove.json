@@ -1,0 +1,65 @@
+{
+  "ooo": 1,
+  "name": "groove",
+  "title": "踩着拍子晃",
+  "about": "每拍一颠，左右移重心，两手轮流抬",
+  "tags": [
+    "dance"
+  ],
+  "steps": [
+    {
+      "repeat": 40,
+      "steps": [
+        {
+          "for": 3,
+          "hands": {
+            "on": "side",
+            "x": 1.42,
+            "y": 0.1,
+            "size": 0.26
+          },
+          "eyes": "happy",
+          "look": [
+            0,
+            0.1
+          ],
+          "mouth": "$open",
+          "feel": "bouncy",
+          "wave": {
+            "body.y": {
+              "amp": "$bob",
+              "hz": 1,
+              "shape": "bob",
+              "sync": "beat"
+            },
+            "body.squash": {
+              "amp": 0.12,
+              "hz": 1,
+              "sync": "beat",
+              "phase": 0.25
+            },
+            "body.x": {
+              "amp": 0.3,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25
+            },
+            "body.tilt": {
+              "amp": 0.12,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25
+            },
+            "hands.y": {
+              "amp": 0.42,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25,
+              "alt": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

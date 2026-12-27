@@ -1,0 +1,55 @@
+{
+  "ooo": 1,
+  "name": "leap",
+  "title": "踩着重拍跳",
+  "about": "等信号 jump 起跳，跳多高看 high，落地正好在重拍",
+  "tags": [
+    "dance"
+  ],
+  "steps": [
+    {
+      "repeat": 40,
+      "steps": [
+        {
+          "until": "$jump",
+          "hands": {
+            "on": "side",
+            "x": 1.4,
+            "y": -0.2,
+            "size": 0.26
+          },
+          "eyes": "open",
+          "look": [
+            0,
+            0.2
+          ],
+          "feel": "quick",
+          "wave": {
+            "body.tilt": {
+              "amp": 0.09,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25
+            }
+          }
+        },
+        {
+          "until": "landed",
+          "hop": "$high",
+          "hands": "up",
+          "eyes": "happy",
+          "look": [
+            0,
+            0.7
+          ],
+          "feel": "quick",
+          "emit": {
+            "dust": {
+              "burst": 2
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "ooo": 1,
+  "name": "reach",
+  "title": "两手描旋律",
+  "about": "右手跟主角的高低，左手跟配角的高低，眼睛看右手",
+  "tags": [
+    "dance"
+  ],
+  "steps": [
+    {
+      "repeat": 40,
+      "steps": [
+        {
+          "for": 3,
+          "left": {
+            "on": "world",
+            "x": "$lx*0.3-1.5",
+            "y": "$ly*0.8+0.3",
+            "size": "$ls*0.12+0.24"
+          },
+          "right": {
+            "on": "world",
+            "x": "$rx*0.3+1.5",
+            "y": "$ry*0.95+0.45",
+            "size": "$rs*0.12+0.24"
+          },
+          "eyes": "open",
+          "look": [
+            "$rx*0.3+0.6",
+            "$ry*0.8+0.1"
+          ],
+          "mouth": "$open",
+          "feel": [
+            6,
+            0.8
+          ],
+          "body": {
+            "tilt": "$ry*-0.06+0.04"
+          },
+          "wave": {
+            "body.y": {
+              "amp": "$bob",
+              "hz": 1,
+              "shape": "bob",
+              "sync": "beat"
+            },
+            "body.squash": {
+              "amp": 0.12,
+              "hz": 1,
+              "sync": "beat",
+              "phase": 0.25
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

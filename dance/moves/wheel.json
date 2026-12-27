@@ -1,0 +1,70 @@
+{
+  "ooo": 1,
+  "name": "wheel",
+  "title": "头顶转手",
+  "about": "两手在头顶绕圈，两拍一圈",
+  "tags": [
+    "dance"
+  ],
+  "steps": [
+    {
+      "repeat": 40,
+      "steps": [
+        {
+          "for": 3,
+          "left": {
+            "on": "side",
+            "x": 0,
+            "y": 1.5,
+            "size": 0.25
+          },
+          "right": {
+            "on": "side",
+            "x": 0,
+            "y": 1.5,
+            "size": 0.25
+          },
+          "eyes": "happy",
+          "look": [
+            0,
+            0.7
+          ],
+          "mouth": "$open",
+          "feel": "bouncy",
+          "wave": {
+            "body.y": {
+              "amp": "$bob",
+              "hz": 1,
+              "shape": "bob",
+              "sync": "beat"
+            },
+            "body.squash": {
+              "amp": 0.12,
+              "hz": 1,
+              "sync": "beat",
+              "phase": 0.25
+            },
+            "hands.x": {
+              "amp": 0.85,
+              "hz": 0.5,
+              "sync": "beat"
+            },
+            "hands.y": {
+              "amp": 0.24,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25,
+              "alt": true
+            },
+            "body.x": {
+              "amp": 0.2,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

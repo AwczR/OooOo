@@ -1,0 +1,55 @@
+{
+  "ooo": 1,
+  "name": "croon",
+  "title": "唱",
+  "about": "嘴跟着人声张合，右手随音高抬起来",
+  "tags": [
+    "dance"
+  ],
+  "steps": [
+    {
+      "repeat": 40,
+      "steps": [
+        {
+          "for": 3,
+          "left": {
+            "on": "face",
+            "x": 0.9,
+            "y": -0.5,
+            "size": 0.26
+          },
+          "right": {
+            "on": "world",
+            "x": "$rx*0.35+1.4",
+            "y": "$ry*0.8+0.4",
+            "size": "$rs*0.06+0.24"
+          },
+          "eyes": "shut",
+          "look": [
+            "$rx*0.4+0.1",
+            "$ry*0.4+0.3"
+          ],
+          "mouth": "$open",
+          "feel": [
+            5,
+            0.8
+          ],
+          "wave": {
+            "body.tilt": {
+              "amp": 0.11,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25
+            },
+            "body.x": {
+              "amp": 0.12,
+              "hz": 0.5,
+              "sync": "beat",
+              "phase": 0.25
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
