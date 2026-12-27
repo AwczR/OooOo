@@ -34,4 +34,4 @@ o.feed('{"play":"wave"}');            // 流式：一行一个 JSON
 
 ## 在界面里（样板）
 
-`demo/ui.html` 是一个仿 me 的假界面，看它怎么在里面走动、替人做事。`ui/roam.js` 管走路（甩手、跳、直线）、粘边的水滴、拉得动的边和跑腿的小人；`ui/template.html` 是界面和编排。改完 `node tools/ui.mjs` 合出页面，`node tools/ui-check.mjs` 乱点 180 次查打断。
+`demo/ui.html` 是一个仿 me 的假界面，看它怎么在里面走动、替人做事。`ui/roam.js` 管走路（甩手、跳、直线）、粘边的水滴、拉得动的边和跑腿的小人；`ui/template.html` 是界面和编排。改完 `node tools/ui.mjs` 合出页面，`node tools/ui-check.mjs` 乱点 180 次查打断。 `node tools/me-app.mjs <me-app 目录>` 把引擎、走路和动作拷进 me-app 的 `public/ooo-*.js`，那四个文件只在这边改。

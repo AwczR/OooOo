@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #ask{position:absolute;bottom:16px;left:0;height:52px;padding:0 14px;z-index:3}#ask form{height:52px;border-radius:26px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;padding:0 8px 0 18px;gap:8px}#ask input{flex:1;min-width:0;font:inherit;font-size:16px;color:inherit;background:none;border:0;outline:0}#ask button{width:36px;height:36px;border-radius:50%;background:var(--hot);color:#fff;font-size:17px;line-height:1}
 #panel{z-index:4;background:var(--side)}#tabs{display:flex;gap:6px;padding:20px 14px 10px}#tabs button{padding:4px 14px;border-radius:15px;color:var(--dim)}#tabs button.on{background:var(--card);color:var(--ink)}
 .pg{padding:8px 18px;color:var(--dim)}.pg .url{background:var(--card);border-radius:10px;padding:6px 12px;font-size:13px}.pg .pic{height:150px;border-radius:12px;background:var(--card);margin:14px 0}.pg .ln{height:9px;border-radius:9px;background:var(--card);margin:11px 0}.pg .sub{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)}.pg .sub b{width:6px;height:6px;border-radius:9px;background:var(--run)}.pg .sub.ok b{background:var(--dim)}.pg .sub.ok{color:var(--dim)}
-#ooo{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20}
+#ooo{position:fixed;pointer-events:none;z-index:20}
 .pop{animation:pop .3s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{transform:translateY(14px) scale(.96);opacity:0}}
 @media(max-width:759px){#side{display:none}#top{justify-content:flex-end;padding-right:54px}}
 </style>
@@ -377,6 +377,8 @@ function draw(ctx, W, H, f, { color = '#111', view = [6.6, 5], cx = 0, cy = .55,
 
 
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = w => w * w * (.5 * (3 - 2 * w) + .5 * w * (w * (6 * w - 15) + 10)), hyp = Math.hypot, STOP = Symbol('换了别的事');
+/** 目标元素半路没了就用它最后的位置 */
+const kept = f => { let v = f(); const g = () => v = f() || v || [0, 0, 0, -1]; return f.bare ? Object.assign(g, { bare: true }) : g; };
 
 /** 一条能被拉弯的竖边。hold 是手现在把它拉到哪，rest 是松手以后该停在哪；离手越远的地方跟得越慢 */
 class Curtain {
@@ -404,43 +406,52 @@ function neck(c, X, Y, nx, ny, r, d, m) {
 }
 
 class Roam {
-  /** o: canvas, actions, k（身体半径，像素）, ledges()（能站的边：[{el, x0, x1, y}]）, home()（家：[x, y]） */
+  /** o: canvas, actions, k（身体半径，像素）, ledges()（能站的边：[{el, x0, x1, y}]）, home()（家：[x, y]）；each(dt) 每帧叫一次；small 为真时画布平时只有它那么大。返回位置的函数带 bare 标记的，脚下没有看得见的边 */
   constructor(o) {
-    Object.assign(this, { k: 18, style: 'swing', rate: 1, ink: '#fff', time: 0, foot: [0, 0], vel: [0, 0], job: 0, waits: [], trips: [null, null], wets: [], bumps: [], minis: [], ceil: () => 0, curtains: new Set(), old: [], away: 0 }, o);
-    this.o = new Ooo({ actions: o.actions, autonomy: true }); this.lean = { v: 0, d: 0 }; this.where = this.home; this.foot = [...this.home()]; this.sync(); this.o.at = [...this.o.base]; for (const h of this.o.hands) h.q = [h.q[0] + this.o.base[0], h.q[1] + this.o.base[1]];
-    this.step_ = { r: () => this.o.S?.ry * this.k || this.k, c: () => this.mid(), G: 12, M: .2 }; this.stick(this.step_, this.floor(this.home)); this.size();
+    Object.assign(this, { k: 18, style: 'swing', rate: 1, ink: '#fff', time: 0, foot: [0, 0], vel: [0, 0], job: 0, waits: [], trips: [null, null], wets: [], bumps: [], minis: [], ceil: () => 0, curtains: new Set(), old: [], view: [0, 0, 0, 0], each: () => { }, small: false, auto: true, until: 0, raf: 0 }, o);
+    this.o = new Ooo({ actions: o.actions, autonomy: this.auto }); this.lean = { v: 0, d: 0 }; this.where = this.home; this.foot = [...this.home()]; this.sync(); this.o.at = [...this.o.base]; for (const h of this.o.hands) h.q = [h.q[0] + this.o.base[0], h.q[1] + this.o.base[1]];
+    this.step_ = { r: () => this.o.S?.ry * this.k || this.k, c: () => this.mid(), G: 12, M: .2 }; if (!this.home.bare) this.stick(this.step_, this.floor(this.home)); this.size();
   }
-  size() { const d = Math.min(2, devicePixelRatio || 1); this.dpr = d; this.canvas.width = Math.round(innerWidth * d); this.canvas.height = Math.round(innerHeight * d); this.old = []; }
+  size() { this.dpr = Math.min(2, devicePixelRatio || 1); this.view = [0, 0, 0, 0]; }
+  /** 画布盖住屏幕上的哪一块。歇着时只有它那么大，跑起来才铺满 */
+  frameTo(v) { if (v.every((x, i) => x === this.view[i])) return; const c = this.canvas, d = this.dpr; this.view = v; c.width = Math.round(v[2] * d); c.height = Math.round(v[3] * d); c.style.cssText = `left:${v[0]}px;top:${v[1]}px;width:${v[2]}px;height:${v[3]}px`; this.old = []; }
+
+  // —— 有事才转，没事停在最后一帧 ——
+  get busy() { return !!(this.flight || this.mode || this.waits.length || this.bumps.length || this.held || this.minis.length || Math.abs(this.lean.v) > .003 || [...this.curtains].some(c => !c.still)); }
+  wake(s = .6) { this.until = Math.max(this.until, performance.now() + s * 1000 / this.rate); if (this.raf || this.dead) return; let was = 0; const step = t => { if (was && t - was < (this.busy ? 7 : 30)) { this.raf = requestAnimationFrame(step); return; } this.raf = -1; const dt = was ? Math.min(.05, (t - was) / 1000) : 1 / 120; was = t; try { this.frame(dt); this.each(dt * this.rate); } catch (e) { if (!this.broken) throw e; this.raf = 0; return this.broken(e); } this.raf = 0; if (!this.dead && (this.busy || t < this.until)) this.raf = requestAnimationFrame(step); else if (!this.dead) this.rested?.(); }; this.raf = requestAnimationFrame(step); }
+  /** 马上放下所有事，回到 home，不演 */
+  settle() { this.run(async () => { }); this.flight = null; this.mode = null; this.minis = []; this.bumps = []; this.wets = []; this.lean = { v: 0, d: 0 }; this.o.lean = 0; this.o.free = false; this.where = this.home; this.foot = [...this.home()]; const [x, y] = this.o.base; this.sync(); const dx = this.o.base[0] - x, dy = this.o.base[1] - y; this.o.at = [...this.o.base]; for (const h of this.o.hands) { h.q = [h.q[0] + dx, h.q[1] + dy]; h.tq = null; h.tv = null; h.re = true; h.kick = 0; } }
+  stop() { this.dead = true; cancelAnimationFrame(this.raf); this.job++; }
   sync() { this.o.base = [this.foot[0] / this.k, 1 - this.foot[1] / this.k]; }
   mid() { const S = this.o.S || this.o.shape(); return [S.x * this.k, -S.y * this.k]; }
   hand(i) { const q = this.o.hands[i].q; return [q[0] * this.k, -q[1] * this.k]; }
-  floor(w) { return () => { const [, y] = w(); return [this.foot[0], y, 0, -1]; }; }
+  floor(w) { w = kept(w); return () => { const [, y] = w(); return [this.foot[0], y, 0, -1]; }; }
 
   // —— 编排：同一时间只做一件事，来了新的就放下旧的 ——
   /** fn 里照顺序 await；被打断时停在那一步，手松开，拉着的帘子自己滑到该去的地方 */
   async run(fn) {
-    const id = ++this.job; this.flight?.done(STOP); for (const w of this.waits) w.done(STOP); this.waits = []; this.loose(); this.o.free = !!this.flight;
+    const id = ++this.job; this.wake(); this.flight?.done(STOP); for (const w of this.waits) w.done(STOP); this.waits = []; this.loose(); this.o.free = !!this.flight;
     try { await fn(); return true; } catch (e) { if (e !== STOP) throw e; return false; } finally { if (id === this.job) this.loose(); }
   }
   loose() { for (const i of [0, 1]) this.drop(i); if (this.held) { this.held.curtain.hold = null; this.held = null; } }
   drop(i) { const t = this.trips[i]; if (t) { t.done(STOP); this.trips[i] = null; } this.o.hands[i].pin = null; }
-  promise(o) { const id = this.job; return new Promise((ok, bad) => { o.done = v => { o.done = () => { }; v === STOP || id !== this.job ? bad(STOP) : ok(v); }; }); }
+  promise(o) { this.wake(); const id = this.job; return new Promise((ok, bad) => { o.done = v => { o.done = () => { }; v === STOP || id !== this.job ? bad(STOP) : ok(v); }; }); }
   wait(s) { const w = { t: s }; this.waits.push(w); return this.promise(w); }
   act(a) { this.o.play(a, { when: 'now' }); }
   /** 把一只手送到 to()，到了就留在那里，直到 drop */
-  reach(i, to, T = .12, arc = .16) { const old = this.trips[i]; if (old) old.done(STOP); const t = this.trips[i] = { from: this.hand(i), to, t: 0, T, arc }; return this.promise(t); }
+  reach(i, to, T = .12, arc = .16) { to = kept(to); const old = this.trips[i]; if (old) old.done(STOP); const t = this.trips[i] = { from: this.hand(i), to, t: 0, T, arc }; return this.promise(t); }
   /** 让一样东西能粘住一条边：thing 是 {r, c, G, M}，edge() 给 [x, y, 法线 x, 法线 y] */
   stick(thing, edge) { this.wets = this.wets.filter(w => w.thing !== thing || w.on); this.wets.push({ thing, edge, on: false, k: 0 }); }
   palm(i) { return this['palm' + i] ||= { r: () => Math.max(2, this.o.hands[i].size.v * this.k), c: () => this.hand(i), G: 13, M: .8, free: () => !this.o.hands[i].pin }; }
 
   /** 去 to()。grip 是先出去的那只手抓哪：{at() → [x, y, nx, ny], keep}；hold 是一路拉着的帘子：{hand, curtain, dx, until, x0, y0} */
   go(to, { style = this.style, grip, hold, T } = {}) {
-    const a = [...this.foot], b = to(), dx = b[0] - a[0], dy = b[1] - a[1], dist = hyp(dx, dy), air = !!this.flight || this.mode === 'fall' || this.mode === 'drag'; if (dist < 3 && !air && !grip) { this.where = to; return this.wait(0); }
+    const raw = to; to = kept(to); const a = [...this.foot], b = to(), dx = b[0] - a[0], dy = b[1] - a[1], dist = hyp(dx, dy), air = !!this.flight || this.mode === 'fall' || this.mode === 'drag'; if (dist < 3 && !air && !grip) { this.where = raw; return this.wait(0); }
     if (this.flight) this.flight.done(STOP); if (!grip && style === 'swing' && dist < 110 && !hold) style = 'jump'; this.mode = null;
-    const f = this.flight = { a, v0: air ? [...this.vel] : [0, 0], to, t: 0, style, T0: air ? .02 : .07, lead: dx >= 0 ? 1 : 0, hold };
+    const f = this.flight = { a, v0: air ? [...this.vel] : [0, 0], to, raw, t: 0, style, T0: air ? .02 : .07, lead: dx >= 0 ? 1 : 0, hold };
     if (hold) { f.style = 'pull'; f.T0 = .05; f.T = T || lim(.26 + .0003 * dist, .3, .55); this.held = hold; hold.t = 0; hold.from = this.hand(hold.hand); this.trips[hold.hand] = null; }
     else if (style === 'swing') { const Th = lim(.085 + .00006 * dist, .09, .16), i = f.lead; f.T = T || lim(.24 + .00027 * dist, .28, .58); f.T0 += Th * .5; const want = Math.min(80, 20 + .1 * Math.abs(dx)), room = Math.min(a[1], b[1]) - this.ceil() - this.k * 2.1; f.lift = Math.min(want, Math.max(6, room)); f.dip = want - f.lift > 24 ? Math.min(96, .13 * Math.abs(dx)) : 0; f.keep = grip?.keep; // 头顶没地方就从下面荡过去
-      const g = grip?.at || (() => { const [x, y] = to(); return [x + (i ? 1 : -1) * this.k * 1.25, y, 0, -1]; }), r = () => this.palm(i).r() * .75; this.stick(this.palm(i), g); this.reach(i, () => { const [x, y, nx, ny] = g(); return [x + nx * r(), y + ny * r()]; }, Th).catch(() => { }); f.thread = i; }
+      const g = grip?.at ? kept(grip.at) : (() => { const [x, y] = to(); return [x + (i ? 1 : -1) * this.k * 1.25, y, 0, -1]; }), r = () => this.palm(i).r() * .75; this.stick(this.palm(i), g); this.reach(i, () => { const [x, y, nx, ny] = g(); return [x + nx * r(), y + ny * r()]; }, Th).catch(() => { }); f.thread = i; }
     else if (style === 'jump') { f.T0 += .03; f.lift = 26 + .2 * Math.abs(dx) + .08 * Math.abs(dy); f.lift = Math.min(f.lift, Math.max(this.k * .7, Math.min(a[1], b[1]) - this.ceil() - this.k * 1.4)); f.T = T || lim(.26 + .00042 * dist, .28, .62); }
     else { f.T = T || lim(.24 + .0003 * dist, .26, .55); f.lift = 0; }
     const s = Math.max(1, dist); this.act({ name: '赶路', title: '赶路', steps: [{ until: '$there', hands: style === 'swing' ? { on: 'side', x: 1.3, y: -.35, size: .27 } : style === 'jump' ? 'out' : 'rest', eyes: 'open', look: [lim(dx / s, -.95, .95), lim(-dy / s, -.7, .7)], feel: 'quick' }, { for: .25, hands: 'rest', eyes: 'open', look: [0, 0], feel: 'bouncy' }] }); this.o.signals.there = 0;
@@ -466,16 +477,16 @@ class Roam {
     else if (this.mode === 'drag') { const [tx, ty] = this.pull, w = 6.283 * 5; for (const [i, t] of [[0, tx], [1, ty]]) { this.vel[i] += (w * w * (t - this.foot[i]) - 1.5 * w * this.vel[i]) * dt; this.foot[i] += this.vel[i] * dt; } }
     else if (this.mode === 'fall') { this.vel[1] += 2600 * dt; this.foot = [px + this.vel[0] * dt, py + this.vel[1] * dt]; const r = this.k * 1.1; if (this.foot[0] < r || this.foot[0] > innerWidth - r) { this.foot[0] = lim(this.foot[0], r, innerWidth - r); this.vel[0] *= -.5; }
       const l = this.vel[1] > 0 && this.ledges().filter(l => py <= l.y + 1 && this.foot[1] >= l.y && this.foot[0] > l.x0 && this.foot[0] < l.x1).sort((a, b) => a.y - b.y)[0]; if (l || this.foot[1] > innerHeight) { this.mode = null; const spot = l ? this.spot(l, this.foot[0]) : (x => () => [x, innerHeight - 1])(this.foot[0]); this.foot = [...spot()]; landed = { to: spot, fall: true }; } }
-    else this.foot = [...this.where()];
+    else { const p = this.where(); if (p) this.foot = [...p]; else { this.where = this.home; this.foot = [...this.home()]; } }
     if (!landed && this.mode !== 'fall' && this.mode !== 'drag') this.vel = [(this.foot[0] - px) / dt, (this.foot[1] - py) / dt];
     const L = this.lean, moving = f || this.mode, want = moving ? lim(this.vel[0] * .00022, -.3, .3) : 0, w = 6.283 * 4.5; L.d += (w * w * (want - L.v) - 1.2 * w * L.d) * dt; L.v += L.d * dt; o.lean = L.v;
     if (f?.hold && this.held === f.hold) { const H = f.hold; H.t += dt; const m = smooth(lim(H.t / .14, 0, 1)), x = H.from[0] + (this.foot[0] + H.dx - H.from[0]) * m, y = H.from[1] + (this.foot[1] + (H.dy ?? 7) - H.from[1]) * m; H.at = [x, y]; o.hands[H.hand].pin = [x / this.k, -y / this.k]; const c = H.curtain; c.hold = Math.max(H.min ?? 0, x - H.x0); c.gy = Math.max(0, y - H.y0); if ((f.t - f.T0) / f.T > (H.until ?? .62)) { c.hold = null; this.held = null; this.drop(H.hand); } }
     for (const i of [0, 1]) { const t = this.trips[i]; if (!t) continue; t.t += dt; const u = lim(t.t / t.T, 0, 1), e = 1 - (1 - u) ** 2.4, b = t.to(), d = [b[0] - t.from[0], b[1] - t.from[1]], q = 4 * e * (1 - e) * t.arc; const p = [t.from[0] + d[0] * e + Math.sign(d[0] || 1) * d[1] * q * .5, t.from[1] + d[1] * e - Math.abs(d[0]) * q]; o.hands[i].pin = [p[0] / this.k, -p[1] / this.k]; if (u >= 1) t.done(); }
-    if (landed) { this.flight = null; o.signals.there = 1; o.free = false; const v = landed.fall ? 7 : f.style === 'jump' ? 6 : 3.6; o.crouch.d += v; this.where = landed.to; this.vel = [0, 0]; this.stick(this.step_, this.floor(this.where)); if (landed.fall) { this.act({ name: '落地', steps: [{ for: .5, hands: 'rest', eyes: 'shut', feel: 'bouncy' }, { for: .5, eyes: 'open' }] }); this.dropped?.(); } else { if (f.thread != null && !f.keep) this.drop(f.thread); f.done(); } }
+    if (landed) { this.flight = null; o.signals.there = 1; o.free = false; const v = landed.fall ? 7 : f.style === 'jump' ? 6 : 3.6; o.crouch.d += v; this.where = landed.raw || landed.to; this.vel = [0, 0]; if (!this.where.bare) this.stick(this.step_, this.floor(this.where)); if (landed.fall) { this.act({ name: '落地', steps: [{ for: .5, hands: 'rest', eyes: 'shut', feel: 'bouncy' }, { for: .5, eyes: 'open' }] }); this.dropped?.(); } else { if (f.thread != null && !f.keep) this.drop(f.thread); f.done(); } }
     this.sync(); o.update(dt); for (const c of this.curtains) c.step(dt); for (const m of this.minis) this.jog(m, dt); this.minis = this.minis.filter(m => !m.gone); this.wet(dt);
   }
   /** 边 l 上离 x 最近的地方，跟着那个元素走 */
-  spot(l, x) { const r = this.k * 1.3, u = lim(x, l.x0 + r, Math.max(l.x0 + r, l.x1 - r)) - l.x0; return () => { const n = l.now?.() || l; return [lim(n.x0 + u, n.x0 + r, Math.max(n.x0 + r, n.x1 - r)), n.y]; }; }
+  spot(l, x) { const r = this.k * 1.3, u = lim(x, l.x0 + r, Math.max(l.x0 + r, l.x1 - r)) - l.x0; return () => { const n = l.now ? l.now() : l; if (!n) return null; return [lim(n.x0 + u, n.x0 + r, Math.max(n.x0 + r, n.x1 - r)), n.y]; }; }
   wet(dt) {
     this.wets = this.wets.filter(w => { const { r, c, G } = w.thing, [X, Y, nx, ny] = w.edge(), [cx, cy] = c(), R = r(), d = (cx - X) * nx + (cy - Y) * ny, t = (cx - X) * -ny + (cy - Y) * nx; w.at = [X - ny * t, Y + nx * t, nx, ny, R, d];
       if (!w.on) { if (d < R + 1.5 && d > -R && Math.abs(t) < R + 3) w.on = true; else return (w.age = (w.age || 0) + dt) < 2; }
@@ -486,7 +497,9 @@ class Roam {
 
   // —— 跑腿的小人：一只手变的 ——
   /** 右手变成小人，to() 是它要去站的地方；返回这个小人 */
-  send(i, to) { const h = this.o.hands[i], [x, y] = this.hand(i), m = { x, y: y + h.size.v * this.k, r0: h.size.v * this.k, r: this.k * .36, side: i ? 1 : -1, age: 0, vy: 0, to, rest: .85, seed: Math.random() }; h.gone = .95; this.minis.push(m); return m; }
+  send(i, to) { const h = this.o.hands[i], [x, y] = this.hand(i), m = { x, y: y + h.size.v * this.k, r0: h.size.v * this.k, r: this.k * .36, side: i ? 1 : -1, age: 0, vy: 0, to, rest: .85, seed: Math.random() }; h.gone = .95; this.minis.push(m); this.wake(); return m; }
+  /** 一个已经在外面的小人从 (x, y) 跑回来，跑到了就变回一只手 */
+  recall(x, y) { const m = { x, y, r0: this.k * .3, r: this.k * .36, side: -1, age: 2, vy: 0, rest: 0, seed: Math.random(), to: () => [this.mid()[0] + this.k * .8, this.foot[1]], then: m => { m.gone = true; const h = this.o.hands[1]; h.size.v = .5; h.size.d = 3; this.o.crouch.d += 2.5; } }; this.minis.push(m); this.wake(); return m; }
   jog(m, dt) {
     m.age += dt; if (m.rest > 0) { m.rest -= dt; return; } const [tx, ty] = m.to(), dx = tx - m.x, dy = ty - m.y, D = hyp(dx, dy);
     if (!m.hop) { m.vy = 0; if (D < 2) { m.x = tx; m.y = ty; if (m.then) { m.then(m); m.then = null; } if (m.idle && (m.nap = (m.nap ?? 1 + m.seed) - dt) < 0) { m.nap = .5 + Math.random() * 2.2; m.hop = { x: m.x, y: m.y, t: 0, T: .24, H: 7, n: 1 }; } return; }
@@ -496,15 +509,17 @@ class Roam {
 
   // —— 画：只擦、只画有东西的那几块 ——
   render() {
-    const c = this.ctx ||= this.canvas.getContext('2d'), d = this.dpr, k = this.k, W = this.canvas.width, H = this.canvas.height, [mx, my] = this.mid(), f = this.o.frame(), boxes = [];
-    const box = (x0, y0, x1, y1) => { const X = Math.max(0, Math.floor(x0 * d)), Y = Math.max(0, Math.floor(y0 * d)); return [X, Y, Math.max(1, Math.min(W, Math.ceil(x1 * d)) - X), Math.max(1, Math.min(H, Math.ceil(y1 * d)) - Y)]; };
+    const c = this.ctx ||= this.canvas.getContext('2d'), d = this.dpr, k = this.k, [mx, my] = this.mid(), f = this.o.frame(), boxes = [];
+    const calm = this.small && !this.flight && !this.mode && !this.minis.length && !this.waits.length && !this.wets.some(w => w.thing !== this.step_) && Math.abs(this.lean.v) < .02 && !this.o.parts.length;
+    this.frameTo(calm ? [Math.round(mx - k * 4), Math.round(my - k * 4), Math.round(k * 8), Math.round(k * 6.4)] : [0, 0, innerWidth, innerHeight]); const [vx, vy] = this.view, W = this.canvas.width, H = this.canvas.height;
+    const box = (x0, y0, x1, y1) => { x0 -= vx; x1 -= vx; y0 -= vy; y1 -= vy; const X = Math.max(0, Math.floor(x0 * d)), Y = Math.max(0, Math.floor(y0 * d)); return [X, Y, Math.max(1, Math.min(W, Math.ceil(x1 * d)) - X), Math.max(1, Math.min(H, Math.ceil(y1 * d)) - Y)]; };
     let x0 = mx - 3.6 * k, x1 = mx + 3.6 * k, y0 = my - 3.6 * k, y1 = my + 2.2 * k; for (const h of f.hands) { x0 = Math.min(x0, (h.x - 1) * k); x1 = Math.max(x1, (h.x + 1) * k); y0 = Math.min(y0, (-h.y - 1) * k); y1 = Math.max(y1, (-h.y + 1) * k); }
     const near = m => Math.abs(m.x - mx) < k * 3.4 && Math.abs(m.y - my) < k * 3.4, one = m => ({ shape: 'mini', x: m.x / k, y: -(m.y - m.r * (m.age < .6 ? .6 + .4 * m.age / .6 : 1)) / k, r: m.r / k, r0: m.r0 / k, side: m.side, age: m.age, left: 9, vy: m.vy, seed: m.seed, t: 0 }), far = [];
     for (const m of this.minis) near(m) ? (f.parts.push(one(m)), x0 = Math.min(x0, m.x - 22), x1 = Math.max(x1, m.x + 22), y0 = Math.min(y0, m.y - 30), y1 = Math.max(y1, m.y + 12)) : far.push(m);
     c.setTransform(1, 0, 0, 1, 0, 0); for (const b of this.old) c.clearRect(...b);
-    const main = box(x0, y0, x1, y1), kd = k * d; boxes.push(main); draw(c, W, H, f, { color: this.ink, view: [W / kd, H / kd], cx: W / 2 / kd, cy: -H / 2 / kd, box: main });
-    c.save(); c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = c.strokeStyle = this.ink; c.lineCap = c.lineJoin = 'round';
-    for (const m of far) { const b = box(m.x - 24, m.y - 40, m.x + 24, m.y + 12); boxes.push(b); c.save(); c.setTransform(kd, 0, 0, -kd, 0, 0); thing(c, one(m), 1 / kd); c.restore(); }
+    const main = box(x0, y0, x1, y1), kd = k * d; boxes.push(main); draw(c, W, H, f, { color: this.ink, view: [W / kd, H / kd], cx: W / 2 / kd + vx / k, cy: -H / 2 / kd - vy / k, box: main });
+    c.save(); c.setTransform(d, 0, 0, d, -vx * d, -vy * d); c.fillStyle = c.strokeStyle = this.ink; c.lineCap = c.lineJoin = 'round';
+    for (const m of far) { const b = box(m.x - 24, m.y - 40, m.x + 24, m.y + 12); boxes.push(b); c.save(); c.setTransform(kd, 0, 0, -kd, -vx * d, -vy * d); thing(c, one(m), 1 / kd); c.restore(); }
     const F = this.flight; if (F?.thread != null) this.thread(c, F.thread, mx, my);
     for (const w of this.wets) if (w.on && w.at) { const [X, Y, nx, ny, R, D] = w.at; neck(c, X, Y, nx, ny, R, Math.max(D, -R * .2), w.m); boxes.push(box(X - 40, Y - 40, X + 40, Y + 40)); }
     for (const b of this.bumps) { const [X, Y, nx, ny] = b.at, h = b.h * Math.exp(-b.t / .05) * Math.cos(b.t * 22), g = b.w * (1 + b.t * 3); c.beginPath(); const at = (t, n) => [X - ny * t + nx * n, Y + nx * t + ny * n]; c.moveTo(...at(-g, 0)); c.bezierCurveTo(...at(-g * .4, 0), ...at(-g * .4, h), ...at(0, h)); c.bezierCurveTo(...at(g * .4, h), ...at(g * .4, 0), ...at(g, 0)); c.closePath(); if (h > .15) c.fill(); boxes.push(box(X - 40, Y - 40, X + 40, Y + 40)); }
