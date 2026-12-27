@@ -46,13 +46,11 @@ function prop(c, p) {
     c.restore(); c.globalCompositeOperation = s.cut ? 'destination-out' : 'source-over'; if (line) { c.lineWidth = (s.w || .1) * p.s; c.stroke(); } else c.fill(); c.globalCompositeOperation = 'source-over'; }
   c.restore();
 }
-/** 沙漏，中心在原点，高约 1.2；v 从 0 到 1 是上面的沙漏到下面 */
+/** 沙漏，中心在原点，高约 1.2：只画沙子，上下两个圆角三角，上面的越来越小、下面的越来越大；v 从 0 到 1 */
 function sand(c, v) {
-  const bulb = k => { c.moveTo(-.29, .5 * k); c.bezierCurveTo(-.29, .2 * k, -.035, .14 * k, -.035, 0); c.lineTo(.035, 0); c.bezierCurveTo(.035, .14 * k, .29, .2 * k, .29, .5 * k); c.closePath(); }, top = .42 * Math.sqrt(Math.max(0, 1 - v)), low = .4 * (1 - Math.sqrt(Math.max(0, 1 - v * .92)));
-  c.beginPath(); c.roundRect(-.4, .5, .8, .11, .04); c.roundRect(-.4, -.61, .8, .11, .04); c.fill(); c.lineWidth = .045; c.beginPath(); bulb(1); bulb(-1); c.stroke();
-  c.save(); c.beginPath(); bulb(1); c.clip(); c.beginPath(); c.moveTo(-.4, 0); c.lineTo(-.4, top + .02); c.quadraticCurveTo(0, top - .07 * Math.min(1, v * 8), .4, top + .02); c.lineTo(.4, 0); c.fill(); c.restore();
-  c.save(); c.beginPath(); bulb(-1); c.clip(); c.beginPath(); c.moveTo(-.4, -.55); c.lineTo(-.4, -.5 + low * .75); c.quadraticCurveTo(0, -.5 + low * 1.5, .4, -.5 + low * .75); c.lineTo(.4, -.55); c.fill(); c.restore();
-  if (v > .005 && v < .995) { c.lineWidth = .03; c.beginPath(); c.moveTo(0, .05); c.lineTo(0, -.48); c.stroke(); }
+  const tri = (s, tip, base) => { if (s < .06) return; c.beginPath(); c.moveTo(0, tip); c.lineTo(.36 * s, base); c.lineTo(-.36 * s, base); c.closePath(); c.fill(); c.stroke(); }, top = Math.sqrt(Math.max(0, 1 - v)), low = Math.sqrt(Math.max(0, v)), y0 = .02, y1 = -.55 + .44 * low;
+  c.lineWidth = .12; tri(top, .11, .11 + .44 * top); tri(low, y1, -.55);
+  if (v > .003 && v < .99) { const q = frac(v * 22) ** 1.6; c.beginPath(); c.arc(0, y0 + (y1 - y0) * q, .038, 0, TURN); c.fill(); }
 }
 /** 画布上的点（像素）对应世界里的哪里；参数要和 draw 一样 */
 export function toWorld(W, H, x, y, { view = [6.6, 5], cx = 0, cy = .55 } = {}) { const k = Math.min(W / view[0], H / view[1]); return [(x - W / 2) / k + cx, (H / 2 - y) / k + cy]; }
