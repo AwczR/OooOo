@@ -6,7 +6,7 @@
   "when": {"events": ["confused"]},
   "tags": ["work"],
   "steps": [
-    {"for": 1.6, "body": {"tilt": 0.24}, "right": {"on": "side", "x": 0.72, "y": 0.86, "size": 0.24}, "eyes": {"pose": "open", "left": {"size": 0.2}, "right": {"size": 0.13}}, "look": [0.1, 0.3], "wave": {"right.x": {"amp": 0.09, "hz": 4}}, "emit": {"ask": {"burst": 1, "x": -0.5, "y": 1.4}}, "feel": "bouncy"},
+    {"for": 1.6, "body": {"tilt": 0.24}, "right": {"on": "side", "x": 0.72, "y": 0.86, "size": 0.24}, "eyes": {"pose": "open", "left": {"size": 0.2}, "right": {"size": 0.13}}, "look": [0.1, 0.3], "wave": {"right.x": {"amp": 0.09, "hz": 4}}, "emit": {"ask": {"burst": 1, "x": -0.5, "y": 1.62}}, "feel": "bouncy"},
     {"for": 0.4, "body": {"tilt": 0}, "hands": "rest", "eyes": "open", "look": [0, 0], "blink": true}
   ]
 }

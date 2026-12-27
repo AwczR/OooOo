@@ -21,7 +21,7 @@ export const EMIT = {
   snow: { shape: 'flake', from: 'sky', speed: 1.5, size: [.08, .19], life: 9, spin: 1.2, sway: .4 }, firework: { from: 'launch' },
   drop: { shape: 'drop', from: 'rim', speed: 4, gravity: 9, size: [.035, .075], life: 1.4 }, gust: { shape: 'gust', from: 'mouth', speed: 1.1, drag: 2, size: [.72, .8], life: [.62, .7] },
   dust: { shape: 'cloud', from: 'feet', speed: 1.5, gravity: -.1, drag: 3.5, size: [.1, .17], life: [.4, .6] }, z: { shape: 'z', from: 'head', speed: .6, gravity: -.35, drag: .3, size: [.16, .26], life: 2.4 }, heart: { shape: 'heart', from: 'head', speed: 1, gravity: -.6, drag: .8, size: [.14, .24], life: 1.8 },
-  note: { shape: 'note', from: 'head', speed: 1.1, gravity: -.5, drag: .8, size: [.18, .26], life: 1.8 }, bang: { shape: 'bang', from: 'head', speed: 0, size: .34, life: .9 }, ask: { shape: 'ask', from: 'head', speed: 0, size: .36, life: 1.4 },
+  note: { shape: 'note', from: 'head', speed: 1.1, gravity: -.5, drag: .8, size: [.18, .26], life: 1.8 }, bang: { shape: 'bang', from: 'head', speed: 0, size: .34, life: .9 }, ask: { shape: 'ask', from: 'head', speed: 0, size: .4, life: 1.5, tilt: .2 },
 };
 const HEAD = 45, WIDE = 1.15, FLOOR = 97, SPAN = 4.2; // 雪堆：头顶按角度分 45 格，地面按左右分 97 格
 
@@ -182,7 +182,7 @@ export class Ooo {
     if (e.from === 'sky') { this.flakes = ((this.flakes ?? r()) + .618) % 1; x = (this.flakes * 2 - 1 + (r() - .5) * .12) * 3.6; y = 3.3; vx = (r() - .5) * .3; vy = -this.num(e.speed) * (.55 + size * 3); } else if (e.from === 'head') { x = S.x + S.rx * (e.x ?? .55) + (r() - .5) * .2; y = S.y + S.ry * (e.y ?? 1.25); vx = sp * (.3 + r() * .4); vy = sp; }
     else if (e.from === 'feet') { const s = i % 2 ? -1 : 1; x = S.x + s * .55; y = -1 + size * .5; vx = s * sp * (.8 + r() * .5); vy = 0; } else if (e.from === 'mouth') { x = S.x + S.rx * .9; y = S.y - S.ry * .2 + (i % 3 - 1) * .16; vx = sp * (1 + r() * .6); vy = ((i % 3 - 1) * .22 - S.tilt * .3) * sp; if (e.shape === 'gust') { vx = this.num(e.speed); vy = 0; x += i % 3 === 1 ? .12 : 0; y = S.y - S.ry * .22 + (1 - i % 3) * .2; } }
     else if (e.from === 'point') { x = this.num(e.at?.[0] ?? 0); y = this.num(e.at?.[1] ?? 1.5); vx = Math.cos(a) * sp; vy = Math.sin(a) * sp; } else { x = S.x + Math.cos(a) * S.rx; y = S.y + Math.sin(a) * S.ry; vx = Math.cos(a) * sp; vy = Math.sin(a) * sp + 1.5; }
-    this.put({ shape: e.shape, x, y, vx, vy, r: size, g: this.num(e.gravity ?? 0), drag: e.drag || 0, life: this.num(e.life), sway: e.sway, kind: i % 3, spin: (r() - .5) * 2 * (e.spin || 0), a: e.spin ? a : 0 });
+    this.put({ shape: e.shape, x, y, vx, vy, r: size, g: this.num(e.gravity ?? 0), drag: e.drag || 0, life: this.num(e.life), sway: e.sway, kind: i % 3, spin: (r() - .5) * 2 * (e.spin || 0), a: e.spin ? a : e.tilt || 0 });
   }
   /** 烟花：一颗弹拖着尾巴升到 (x, y)，炸开成一个球，火星拖着尾巴往下坠 */
   launch(x, y) { const T = .55 + .1 * this.rnd(), x0 = x * .75, h = y + 1.4; this.put({ shape: 'streak', x: x0, y: -1.4, vx: (x - x0) / T, vy: 2 * h / T, g: 2 * h / T / T, r: .05, lag: .09, life: T, shell: true }); }

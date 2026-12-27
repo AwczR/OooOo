@@ -1,6 +1,5 @@
 // 画法：全部用同一种墨，没有描边。东西叠在一起就连成一片剪影；只有眼睛是身体上的洞。
 const TURN = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, ease = (x, a = 0, b = 1) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, frac = x => x - Math.floor(x);
-const LINES = { z: [[-.8, .8, .8, .8, -.8, -.8, .8, -.8]], bang: [[0, 1, 0, -.15], [0, -.85, 0, -.86]], ask: [[-.55, .5, -.45, .9, 0, 1.05, .5, .85, .55, .4, .1, .05, 0, -.25], [0, -.85, 0, -.86]] };
 let pad;
 function scratch(w, h) { pad ||= typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); if (pad.width < w || pad.height < h) { pad.width = Math.max(pad.width, w); pad.height = Math.max(pad.height, h); } const c = pad.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); return c; }
 function blob(c, e) { c.beginPath(); c.ellipse(e.x, e.y, Math.max(0, e.rx), Math.max(0, e.ry), -e.tilt, 0, TURN); c.fill(); }
@@ -25,8 +24,10 @@ function thing(c, p, px) {
   else if (p.shape === 'star') { const q = .6 + .4 * Math.sin(p.age * 45 + p.seed * 9); for (let i = 0; i < 8; i++) { const a = i * TURN / 8, l = i % 2 ? .2 : i % 4 ? 1.1 * q : q; c.lineTo(Math.cos(a) * l, Math.sin(a) * l); } c.closePath(); c.fill(); }
   else if (p.shape === 'gust') { const a = Math.floor(ease(p.t, .35, 1) * 40), b = Math.ceil(ease(p.t, 0, .5) * 40), up = p.kind === 2 ? -1 : 1; c.lineWidth = Math.max(.1 * (1 - .4 * p.t), px); for (let i = a; i <= b; i++) p.kind === 1 ? c.lineTo(i / 40 * 2.1, .05 * Math.sin(i / 7)) : c.lineTo(GUST[i][0], GUST[i][1] * up); if (b > a) c.stroke(); }
   else if (p.shape === 'heart') { c.moveTo(0, -.9); c.bezierCurveTo(-1.6, .2, -.9, 1.3, 0, .5); c.bezierCurveTo(.9, 1.3, 1.6, .2, 0, -.9); c.fill(); }
-  else if (p.shape === 'note') { c.ellipse(-.3, -.7, .42, .32, .3, 0, 7); c.fill(); c.lineWidth = .2; c.beginPath(); c.moveTo(.06, -.65); c.lineTo(.06, .9); c.lineTo(.65, .5); c.stroke(); }
-  else { c.lineWidth = .42; for (const l of LINES[p.shape] || []) { c.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) c.lineTo(l[i], l[i + 1]); } c.stroke(); }
+  else if (p.shape === 'note') { c.ellipse(-.3, -.7, .42, .32, .3, 0, 7); c.fill(); c.lineWidth = .2; c.beginPath(); c.moveTo(.06, -.65); c.lineTo(.06, .9); c.bezierCurveTo(.12, .5, .75, .45, .5, -.1); c.stroke(); }
+  else if (p.shape === 'ask') { c.lineWidth = .29; c.arc(0, .47, .46, 2.95, -.85, true); c.bezierCurveTo(.19, .02, 0, -.06, 0, -.3); c.stroke(); c.beginPath(); c.arc(0, -.8, .19, 0, TURN); c.fill(); }
+  else if (p.shape === 'bang') { c.arc(0, .78, .21, -.09, Math.PI + .09); c.lineTo(-.11, -.24); c.arc(0, -.24, .11, Math.PI + .09, -.09); c.closePath(); c.fill(); c.beginPath(); c.arc(0, -.78, .2, 0, TURN); c.fill(); }
+  else if (p.shape === 'z') { c.lineWidth = .32; c.moveTo(-.62, .7); c.lineTo(.62, .7); c.lineTo(-.62, -.7); c.lineTo(.62, -.7); c.stroke(); }
   c.restore();
 }
 /** 积雪：贴着头顶或地面的一道厚薄不匀的边；gap 让头上的雪和身体分得开 */

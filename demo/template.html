@@ -6,13 +6,13 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"PingFang SC","Noto Sans SC",sans-serif;display:flex;flex-direction:column;overflow:hidden;transition:background .3s}
 #stage{flex:1;min-height:0;position:relative;cursor:pointer;touch-action:manipulation}#big{position:absolute;inset:0;width:100%;height:100%}
-#top{position:absolute;left:14px;top:10px;right:14px;display:flex;align-items:center;gap:8px;pointer-events:none}#top>*{pointer-events:auto}#mini{width:34px;height:26px}#now{color:var(--dim)}#top button{margin-left:auto}#top button+button{margin-left:0}
+#top{position:absolute;left:14px;top:10px;right:14px;display:flex;align-items:center;gap:8px;pointer-events:none}#top>*{pointer-events:auto}#mini{width:34px;height:26px}#now,#ver{color:var(--dim)}#ver{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:0 6px}#top button{margin-left:auto}#top button+button{margin-left:0}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:16px;min-height:32px;padding:4px 12px;cursor:pointer;white-space:nowrap}button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #acts{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px 12px;max-height:38%;overflow:auto;flex:none}
 #file{display:none;flex:none;height:44%;border-top:1px solid var(--line);flex-direction:column}#file.open{display:flex}#file.open~#acts{display:none}#file textarea{flex:1;min-height:0;border:0;outline:0;resize:none;background:none;color:inherit;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:10px 14px;white-space:pre;overflow:auto}
 #file div{display:flex;gap:8px;align-items:center;padding:6px 12px 10px}#err{color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 </style></head><body>
-<div id="stage"><canvas id="big"></canvas><div id="top"><canvas id="mini"></canvas><span id="now"></span><button id="code">动作文件</button><button id="theme">换底色</button></div></div>
+<div id="stage"><canvas id="big"></canvas><div id="top"><canvas id="mini"></canvas><span id="ver">/*VER*/</span><span id="now"></span><button id="code">动作文件</button><button id="theme">换底色</button></div></div>
 <div id="file"><textarea id="src" spellcheck="false"></textarea><div><button id="try" class="on">试一下</button><span id="err"></span></div></div>
 <div id="acts"></div>
 <script>
