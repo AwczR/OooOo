@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>OooOo use case: it takes you there</title>
+<style>
+:root{--bg:#fff;--side:#f5f4f1;--ink:#161615;--dim:#8b8982;--line:#dedcd5;--card:#ebe9e3}
+:root.dark{--bg:#171716;--side:#1f1f1d;--ink:#f3f2ed;--dim:#8d8b84;--line:#393834;--card:#2c2b28}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.6 Inter,sans-serif;font-feature-settings:"cv11","ss03"}
+#app{position:absolute;inset:0;display:flex}
+#side{width:166px;flex:none;background:var(--side);border-right:1.5px solid var(--line);padding:62px 8px 0}
+.row{display:flex;align-items:center;width:100%;height:36px;padding:0 11px;border-radius:10px;margin-bottom:3px}.row span{flex:1;white-space:nowrap}
+.row b{width:8px;height:8px;border-radius:9px;flex:none;border:1.5px solid transparent}.row.run b{border-color:var(--dim)}.row.new b{background:var(--ink);border-color:var(--ink)}.row.new{font-weight:600}.row.cur{background:var(--card)}
+.row.hit{animation:hit .34s}@keyframes hit{25%{transform:translateY(3px) scale(.985)}60%{transform:translateY(-1px)}}
+#main{flex:1;position:relative;overflow:hidden;min-width:0}
+#top{position:absolute;inset:0 0 auto;height:62px;border-bottom:1.5px solid var(--line);z-index:5;background:var(--bg)}
+#tog{position:absolute;right:16px;top:20px;width:22px;height:22px;color:var(--dim)}
+.sheet{position:absolute;inset:62px 0 0;background:var(--bg)}.sheet>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.sheet>svg path{fill:none;stroke:var(--line);stroke-width:1.5}
+.in{position:absolute;inset:0}.col{position:absolute;top:0;bottom:0;left:0;padding:26px 26px 0}.col p{margin:0 0 12px}.col .me{margin:0 0 20px auto;width:fit-content;max-width:86%;background:var(--card);border-radius:17px;padding:7px 14px}
+#ask{position:absolute;bottom:18px;left:0;height:46px;padding:0 20px;z-index:3}#ask div{height:46px;border-radius:23px;background:var(--bg);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 7px 0 18px;color:var(--dim)}#ask i{width:30px;height:30px;border-radius:50%;background:var(--ink);display:grid;place-items:center;color:var(--bg)}
+#panel{z-index:4;background:var(--side)}
+.pg{padding:18px}.url{background:var(--card);border-radius:9px;padding:4px 13px;font-size:12.5px;color:var(--dim)}.pic{height:128px;border-radius:12px;background:var(--card);margin:14px 0 18px;overflow:hidden}.pic svg{display:block;width:100%;height:100%}.pg h3{font-size:21px;line-height:1.25;letter-spacing:-.02em;margin-bottom:12px}.ln{height:8px;border-radius:9px;background:var(--card);margin:10px 0}.btn{display:inline-block;margin-top:8px;background:var(--ink);color:var(--bg);border-radius:14px;font-size:12.5px;padding:4px 14px}
+#ooo{position:fixed;pointer-events:none;z-index:20}
+</style>
+<div id="app"><div id="side"></div><div id="main"><div id="top"><svg id="tog" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3.5" width="18" height="15" rx="3"/><path d="M13.5 4v14"/></svg></div>
+<div id="pages"></div><div id="ask"><div>Message<i><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12V2M2.8 6.2 7 2l4.2 4.2"/></svg></i></div></div>
+<div class="sheet" id="panel"><svg><path/></svg><div class="in"><div class="pg"><div class="url">localhost:3000</div><div class="pic"><svg viewBox="0 0 280 142" preserveAspectRatio="xMidYMax slice"><path fill="var(--dim)" opacity=".45" d="M0 142V96L62 40l46 44 38-30 134 88Z"/><path fill="var(--dim)" d="M70 142 172 62l108 74v6Z"/></svg></div><h3>Trails near you</h3><div class="ln" style="width:92%"></div><div class="ln" style="width:70%"></div><span class="btn">Plan a hike</span></div></div></div>
+</div></div><canvas id="ooo"></canvas>
+<script>
+Math.random = (s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(11); // same take every time
+/*CODE*/
+const ACTIONS = /*ACTIONS*/[];
+const $ = s => document.querySelector(s), main = $('#main'), pages = $('#pages'), panel = $('#panel'), ask = $('#ask'), TOP = 62;
+if (location.hash === '#dark') document.documentElement.classList.add('dark');
+const TALK = { paper: ['Reading group', '<p class="me">What is the paper’s main idea?</p><p>When a motion is interrupted, keep its position and its velocity, and start the next one from there.</p><p>Nothing jumps, so you can cut in at any moment.</p>'], site: ['Landing page', '<p class="me">Build a landing page for the trail app.</p><p>The first version is running.</p><p>Here is the preview.</p>'], tests: ['Test suite', ''], trip: ['Weekend trip', ''] };
+$('#side').innerHTML = Object.entries(TALK).map(([id, t]) => `<div class="row" data-id="${id}"><span>${t[0]}</span><b></b></div>`).join('');
+const row = id => $(`.row[data-id="${id}"]`), rect = e => e.getBoundingClientRect(), box = () => rect(main), W = () => main.clientWidth;
+let open = false; const shift = { v: 0, d: 0 }, edge = new Curtain(0), sheets = [], openX = () => Math.round(W() * .5), colW = () => openX(), room = () => ((open ? openX() : W()) - colW()) / 2;
+function show(id, pull) {
+  $('.row.cur')?.classList.remove('cur'); row(id).classList.add('cur'); row(id).classList.remove('new', 'run'); const el = document.createElement('div'); el.className = 'sheet'; el.innerHTML = `<div class="in"><div class="col" style="width:${colW()}px">${TALK[id][1]}</div></div><svg><path/></svg>`; pages.append(el);
+  const c = new Curtain(pull ? 0 : W() + 2); c.H = edge.H; c.rest = W() + 2; for (const s of sheets) s.old = true; sheets.push({ el, c }); roam.curtains.add(c); paint(); return c;
+}
+/** A dragged edge is drawn darker the further it is from where it will rest */
+const tint = (c, x) => `color-mix(in srgb, var(--ink) ${Math.round(Math.min(1, Math.abs(x - c.rest) / 70) * 70)}%, var(--line))`;
+function paint() {
+  const w = W(), H = edge.H, x = edge.at(edge.gy); panel.style.visibility = Math.min(...edge.pts.map(p => p.v)) < w + 1 ? '' : 'hidden'; panel.style.clipPath = `path("M${edge.line()}L${w + 9} ${H}L${w + 9} 0Z")`; const pe = panel.querySelector('path'); pe.setAttribute('d', 'M' + edge.line()); pe.style.stroke = tint(edge, x); panel.querySelector('.in').style.cssText = `transform:translateX(${x}px);width:${w - openX()}px`;
+  const { el, c } = sheets.at(-1), done = c.still, X = Math.min(w, c.at(c.gy)); el.style.clipPath = done ? '' : `path("M-2 0L${c.line()}L-2 ${H}Z")`; const pc = el.querySelector('path'); pc.setAttribute('d', done ? '' : 'M' + c.line()); pc.style.stroke = tint(c, X); el.querySelector('.in').style.transform = done ? '' : `translateX(${(X - w) * .3}px)`; if (done) for (const s of sheets.splice(0, sheets.length - 1)) { s.el.remove(); roam.curtains.delete(s.c); }
+  for (const e of [...document.querySelectorAll('.col'), ask]) e.style.transform = `translateX(${shift.v}px)`;
+}
+const rail = f => () => { const b = box(); return [b.left + f(b.width), b.top + TOP]; }, onRow = (id, off) => () => { const b = rect(row(id)); return [b.right - off, b.top]; };
+const home = rail(() => 46), roam = new Roam({ canvas: $('#ooo'), actions: ACTIONS.map(a => ({ ...a, when: { ...a.when, dates: undefined, hours: undefined } })), k: 21, ceil: () => 0, ledges: () => [], home, auto: false, ink: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() });
+const say = (...steps) => roam.act({ name: 'hero', steps }), smile = s => say({ for: s, eyes: 'happy', hands: 'rest', feel: 'easy' }, { for: .3, eyes: 'open' });
+ask.style.width = colW() + 'px'; edge.H = main.clientHeight - TOP; edge.jump(W() + 2); roam.curtains.add(edge); show('paper'); row('tests').classList.add('run'); shift.v = room();
+
+/** Go to a row, tap it, and pull its page across from the left */
+const fetchPage = async (id, stop) => {
+  await roam.go(onRow(id, 52)); const r = row(id), tap = () => { const q = rect(r); return [q.right - 22, q.top + 9]; }; await roam.wait(.1); await roam.reach(0, tap, .1, -.5); r.classList.add('hit'); await roam.wait(.1);
+  const b = box(), y = b.top + TOP, c = show(id, true); await roam.go(rail(w => w * stop), { T: .62, hold: { hand: 0, curtain: c, dx: -34, dy: 14, x0: b.left, y0: y, until: .7 } }); r.classList.remove('hit');
+};
+/** The whole take. Every move below is the engine's; this only says where to go and what to hold. */
+const take = () => roam.run(async () => {
+  await roam.wait(.7); row('site').classList.add('new');
+  say({ for: .5, eyes: 'wide', look: [-.95, -.35], feel: 'quick' }); await roam.wait(.5);
+  // 1. go to the conversation that just finished and pull its page across
+  await fetchPage('site', .56); smile(.5); await roam.wait(.75);
+  // 2. go to the right edge, grab it, and pull the preview open
+  const b = box(), R = b.top + TOP; await roam.go(() => [b.right - 37, R], { grip: { at: () => [b.right, R + 14, -1, 0], keep: true } }); await roam.wait(.14); open = true; edge.hold = null; edge.rest = openX();
+  await roam.go(() => [b.left + openX() - 37, R], { T: .58, hold: { hand: 1, curtain: edge, dx: 35, dy: 14, x0: b.left, y0: R, until: .72 } });
+  say({ for: .5, eyes: 'open', look: [.95, -.6], feel: 'quick' }, { for: .8, eyes: 'happy', look: [.4, 0], hands: 'rest' }); await roam.wait(1.25);
+  // 3. push it shut again and bring the first page back, so the loop closes without a cut
+  await roam.go(() => [b.left + openX() - 37, R], { grip: { at: () => [b.left + openX(), R + 14, -1, 0], keep: true } }); open = false; edge.hold = null; edge.rest = W() + 2;
+  await roam.go(() => [b.right - 40, R], { T: .55, hold: { hand: 1, curtain: edge, dx: 35, dy: 14, x0: b.left, y0: R, until: .72 } }); await roam.wait(.25);
+  await fetchPage('paper', .4); await roam.go(home); say({ for: 2, eyes: 'open', look: [0, 0], hands: 'rest' }); await roam.wait(.7);
+});
+let over = false; const tick = async dt => { for (let i = 0; i < 4; i++) { const w = 6.283 * 2.6, h = dt / 4; shift.d += (w * w * (room() - shift.v) - 1.7 * w * shift.d) * h; shift.v += shift.d * h; } roam.wake = () => { }; roam.frame(dt); paint(); for (let i = 0; i < 6; i++) await 0; };
+</script></html>
