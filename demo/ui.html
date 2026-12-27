@@ -1,0 +1,600 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OooOo 在界面里</title>
+<style>
+:root{--bg:#262624;--side:#1f1e1d;--ink:#faf9f5;--dim:#a3a199;--line:#3d3c39;--card:#30302e;--hot:#d97757;--run:#6a9c4a;color-scheme:dark}
+:root.light{--bg:#faf9f5;--side:#f1efe8;--ink:#1f1e1d;--dim:#77756d;--line:#dcd9cf;--card:#fff;--hot:#c6613f;--run:#5b8a3c;color-scheme:light}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#bar{height:46px;display:flex;gap:6px;align-items:center;padding:0 12px;overflow-x:auto;scrollbar-width:none;background:var(--side);border-bottom:1px solid var(--line);white-space:nowrap}#bar::-webkit-scrollbar{display:none}
+#bar button{padding:4px 11px;border-radius:9px;background:var(--card);font-size:13px;flex:none}#bar button:active{opacity:.6}#bar i{flex:none;width:1px;height:18px;background:var(--line);margin:0 5px}
+.seg{display:flex;background:var(--card);border-radius:9px;flex:none}#bar .seg button{background:none;color:var(--dim)}#bar .seg button.on,#bar button.on{background:var(--ink);color:var(--bg)}
+#app{position:absolute;inset:46px 0 0;display:flex}
+#side{width:236px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:0 8px;overflow:hidden}
+#side h1{font-size:17px;height:52px;line-height:52px;padding:0 10px}#side .g{color:var(--dim);font-size:12.5px;padding:16px 10px 5px}
+.row{display:flex;align-items:center;gap:9px;width:100%;height:33px;padding:0 10px;border-radius:9px;text-align:left;position:relative}.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.row b{width:6px;height:6px;border-radius:9px;flex:none}
+.row.cur{background:var(--card)}.row.run b{background:var(--run)}.row.new b,.row.ask b{background:var(--hot)}.row.new,.row.ask{font-weight:600}.row em{font:12px/1 inherit;font-style:normal;color:var(--hot);flex:none}
+.row.hit{animation:hit .34s}@keyframes hit{25%{transform:translateY(3px) scale(.985)}60%{transform:translateY(-1px)}}
+#main{flex:1;position:relative;overflow:hidden;min-width:0}
+#top{position:absolute;inset:0 0 auto;height:54px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;z-index:5;background:var(--bg)}#top u{text-decoration:none;color:var(--dim);padding:3px 11px;border-radius:9px}#top u.on{background:var(--card);color:var(--ink)}
+#tog{position:absolute;right:12px;top:10px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center}#tog.on{background:var(--card)}
+.sheet{position:absolute;inset:54px 0 0;background:var(--bg)}.sheet>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.sheet path{fill:none;stroke:var(--line);stroke-width:1.5}
+.in{position:absolute;inset:0;will-change:transform}.col{position:absolute;top:0;bottom:0;left:0;overflow-y:auto;padding:26px 24px 150px;scrollbar-width:none;overflow-wrap:break-word}.col p{margin:0 0 14px}.col .me{margin:6px 0 18px auto;width:fit-content;max-width:84%;background:var(--card);border-radius:16px;padding:8px 14px}.col h2{font-size:17px;margin:0 0 14px}
+#ask{position:absolute;bottom:16px;left:0;height:52px;padding:0 14px;z-index:3}#ask form{height:52px;border-radius:26px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;padding:0 8px 0 18px;gap:8px}#ask input{flex:1;min-width:0;font:inherit;font-size:16px;color:inherit;background:none;border:0;outline:0}#ask button{width:36px;height:36px;border-radius:50%;background:var(--hot);color:#fff;font-size:17px;line-height:1}
+#panel{z-index:4;background:var(--side)}#tabs{display:flex;gap:6px;padding:20px 14px 10px}#tabs button{padding:4px 14px;border-radius:15px;color:var(--dim)}#tabs button.on{background:var(--card);color:var(--ink)}
+.pg{padding:8px 18px;color:var(--dim)}.pg .url{background:var(--card);border-radius:10px;padding:6px 12px;font-size:13px}.pg .pic{height:150px;border-radius:12px;background:var(--card);margin:14px 0}.pg .ln{height:9px;border-radius:9px;background:var(--card);margin:11px 0}.pg .sub{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)}.pg .sub b{width:6px;height:6px;border-radius:9px;background:var(--run)}.pg .sub.ok b{background:var(--dim)}.pg .sub.ok{color:var(--dim)}
+#ooo{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20}
+.pop{animation:pop .3s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{transform:translateY(14px) scale(.96);opacity:0}}
+@media(max-width:759px){#side{display:none}#top{justify-content:flex-end;padding-right:54px}}
+</style>
+<div id="bar">
+<button data-do="say">发消息</button><button data-do="take">带我去另一个对话</button><button data-do="web">拉开浏览器</button><button data-do="sub">派 subagent</button><button data-do="done">有对话做完了</button><button data-do="knock">要我确认</button><i></i>
+<div class="seg" id="style"><button data-v="swing" class="on">甩手</button><button data-v="jump">跳</button><button data-v="line">直线</button></div><button id="slow">慢放</button><button id="tone">浅色</button></div>
+<div id="app"><div id="side"><h1>me</h1><div id="list"></div></div>
+<div id="main"><div id="top"><u class="on">工作区</u><u>时间线</u><u>监控</u><button id="tog" aria-label="侧面分区"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="15" height="13" rx="2.5"/><path d="M11 3v12"/></svg></button></div>
+<div id="pages"></div><div id="ask"><form><input placeholder="有什么可以帮你的？" aria-label="输入"><button aria-label="发送">↑</button></form></div>
+<div class="sheet" id="panel"><svg><path/></svg><div class="in"><div id="tabs"><button class="on" data-t="web">浏览器</button><button data-t="sub">子 agent</button></div><div class="pg" id="pg"></div></div></div>
+</div></div><canvas id="ooo"></canvas>
+<script>
+// OooOo 的身体：读动作文件，按弹簧和重力算出每一刻的样子。只算不画，浏览器和 node 都能跑。
+// 坐标：大圆点半径 = 1，站立时圆心在 (0,0)，地面 y = -1，y 向上，tilt 正数往右倒。
+
+const FEEL = { limp: [1.1, .9], soft: [1.9, .85], easy: [2.8, .72], quick: [5, .65], bouncy: [2.7, .5], stiff: [9, .95] };
+const EYES = {
+  open: { x: .3, y: .16, size: .15, squash: -.22 }, wide: { x: .33, y: .2, size: .2, squash: -.18 }, happy: { x: .34, y: .16, size: .19, curve: .75 }, shut: { x: .33, y: .06, size: .17, curve: -.8 },
+  sleepy: { x: .31, y: .04, size: .17, squash: .6 }, squint: { x: .32, y: .14, size: .17, squash: .72 }, sad: { x: .33, y: .04, size: .16, squash: .6, tilt: .4, curve: .2 }, angry: { x: .3, y: .12, size: .17, squash: .55, tilt: -.45 },
+};
+const POSES = {
+  rest: { hands: { on: 'side', x: 1.27, y: -.5, size: .24 } },
+  out: { hands: { on: 'side', x: 1.6, y: .05, size: .26 } },
+  up: { hands: { on: 'side', x: 1.02, y: 1.12, size: .26 } },
+  chin: { hands: { on: 'face', x: .76, y: -.66, size: .27 } },
+  cheeks: { hands: { on: 'face', x: .98, y: -.16, size: .27 } },
+  brow: { hands: { on: 'face', x: .76, y: .72, size: .26 } },
+};
+const BODY = { x: 0, y: 0, size: 1, squash: 0, tilt: 0 }, HAND = { on: 'side', x: 1.27, y: -.5, size: .24 }, EYE = { x: .3, y: .16, size: .15, squash: 0, tilt: 0, curve: 0 };
+const TAU = Math.PI * 2, G = 22, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+// 小东西：from 从哪出来，shape 长什么样（画法在 draw.js）
+const EMIT = {
+  snow: { shape: 'flake', from: 'sky', speed: 1.5, size: [.08, .19], life: 9, spin: 1.2, sway: .4 }, firework: { from: 'launch' },
+  rain: { from: 'rain', speed: 7.5, size: [.018, .03], life: 2 }, mini: { from: 'hand', size: [.3, .36] }, pop: { shape: 'streak', from: 'right', speed: 4.5, drag: 5, size: .04, life: [.28, .4], lag: .09 },
+  drop: { shape: 'drop', from: 'rim', speed: 4, gravity: 9, size: [.035, .075], life: 1.4 }, gust: { shape: 'gust', from: 'mouth', speed: 1.1, drag: 2, size: [.72, .8], life: [.62, .7] },
+  dust: { shape: 'cloud', from: 'feet', speed: 1.5, gravity: -.1, drag: 3.5, size: [.1, .17], life: [.4, .6] }, z: { shape: 'z', from: 'head', speed: .6, gravity: -.35, drag: .3, size: [.16, .26], life: 2.4 }, heart: { shape: 'heart', from: 'head', speed: 1, gravity: -.6, drag: .8, size: [.14, .24], life: 1.8 },
+  note: { shape: 'note', from: 'head', speed: 1.1, gravity: -.5, drag: .8, size: [.18, .26], life: 1.8 }, bang: { shape: 'bang', from: 'head', speed: 0, size: .34, life: .9 }, ask: { shape: 'ask', from: 'head', speed: 0, size: .4, life: 1.5, tilt: .2 },
+};
+const HEAD = 45, WIDE = 1.15, FLOOR = 97, SPAN = 4.2; // 雪堆：头顶按角度分 45 格，地面按左右分 97 格
+
+class Spring { constructor(v = 0, hz = 2.8, z = .72) { this.v = this.t = v; this.d = 0; this.hz = hz; this.z = z; }
+  step(dt, k = 1) { const w = TAU * this.hz * k; this.d += (w * w * (this.t - this.v) - 2 * this.z * w * this.d) * dt; this.v += this.d * dt; } }
+
+class Ooo {
+  /** @param {{actions?:object[], seed?:number, autonomy?:boolean, energy?:number}} o */
+  constructor(o = {}) {
+    this.actions = new Map(); for (const a of o.actions || []) this.add(a);
+    let s = o.seed ?? (Math.random() * 2 ** 31 | 0); this.rnd = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    this.autonomy = o.autonomy ?? true; this.energy = o.energy ?? 1; this.signals = { edge: 3.3, pokex: .8 }; this.base = [0, 0]; this.at = [0, 0]; this.lean = 0; this.pokes = []; this.mouth = new Spring(0, 4, .7); this.dark = { v: new Spring(0, 2.4, 1), x: 0, y: 1 }; this.time = 0; this.listeners = [];
+    this.body = {}; for (const k in BODY) this.body[k] = new Spring(BODY[k]);
+    this.look = { x: new Spring(0, 4, .8), y: new Spring(0, 4, .8), free: true, next: 1 };
+    this.hands = [-1, 1].map(side => ({ side, to: { ...HAND, mirror: true }, q: [side * 1.27, -.5], qv: [0, 0], e: [0, 0], ev: [0, 0], re: true, tq: null, tv: [0, 0], lv: [0, 0], size: new Spring(.24, 4), attach: new Spring(.35, 4, .9), hz: 3, z: .72 }));
+    this.eyes = [-1, 1].map(side => { const e = { side }; for (const k in EYE) e[k] = new Spring({ ...EYE, ...EYES.open }[k], 5, .75); return e; });
+    this.lid = new Spring(0, 11, .8); this.nextBlink = 2; this.waves = new Map(); this.parts = []; this.born = []; this.snow = { head: new Float32Array(HEAD), ground: new Float32Array(FLOOR) }; this.props = new Map(); this.emitters = [];
+    this.air = { h: 0, v: 0, on: false, wind: 0, hop: 0 }; this.crouch = new Spring(0, 3.2, .4); this.strain = new Spring(0, 7, 1); this.queue = []; this.now = null; this.recent = []; this.beat = 0;
+  }
+
+  // —— 指挥它 ——
+  add(a) { this.actions.set(a.name, a); return this; }
+  on(fn) { this.listeners.push(fn); return this; }
+  /** 播放：名字、整个动作对象，或一段连起来的 [名字, …]。when: soon 等到能打断的地方（默认）；after 排在后面；now 立刻 */
+  play(what, { when = 'soon', times = 1 } = {}) {
+    const list = (Array.isArray(what) ? what : [what]).flatMap(w => Array(times).fill(w)).map(w => typeof w === 'string' ? this.actions.get(w) : w);
+    const bad = list.findIndex(a => !a?.steps); if (bad >= 0) throw new Error('没有这个动作：' + [what].flat()[bad]);
+    if (when === 'after') this.queue.push(...list); else { this.queue = list; this.cut = true; if (when === 'now') this.force = true; }
+    return this;
+  }
+  /** 发生了一件事：在写了 when.events 的动作里挑一个 */
+  event(name, o) { const l = [...this.actions.values()].filter(a => a.when?.events?.includes(name)); const a = this.choose(l); if (a) this.play(a, o); return a?.name; }
+  /** 用户点了 (x, y)（世界坐标）。点到它就有反应，返回 true；连着点太多次它会躲开 */
+  poke(x, y) {
+    const S = this.S || this.shape(), hand = this.hands.some(h => Math.hypot(x - h.q[0], y - h.q[1]) < h.size.v + .3); if (this.step?.until === '$tap') { const h = this.hands.reduce((a, b) => b.size.v > a.size.v ? b : a); if (Math.hypot(x - h.q[0], y - h.q[1]) < h.size.v + .2) this.signals.tap = 1; return true; } // 等击掌时只认伸出来的那只手
+    const u = (x - S.x) / S.rx, v = (y - S.y) / S.ry; if (!hand && Math.hypot(u, v) > 1.1) return false; this.pokes = [...this.pokes.filter(t => this.time - t < 3), this.time];
+    this.signals.pokex = Math.sign(u || 1) * clamp(Math.abs(u), .35, 1); this.signals.pokey = clamp(v, -1, 1); const lots = this.pokes.length > 3; if (lots) this.pokes = []; this.event(lots ? 'poked-lots' : 'poked'); return true;
+  }
+  signal(name, v) { this.signals[name] = v; return this; }
+  /** 流式：一行一个 JSON。{"play":"wave"} {"event":"done"} {"signal":{"loud":.4}} {"step":{…}} {"action":{…}} {"energy":.6} {"stop":true} */
+  feed(line) {
+    const m = typeof line === 'string' ? (line.trim() ? JSON.parse(line) : {}) : line;
+    if (m.action) this.add(m.action); if (m.energy != null) this.energy = m.energy; if (m.signal) Object.assign(this.signals, m.signal);
+    if (m.play) this.play(m.play, { when: m.when, times: m.times }); if (m.event) this.event(m.event, { when: m.when });
+    if (m.step) { if (!this.live) { this.live = { name: '(live)', steps: [], live: true }; this.play(this.live); } this.live.steps.push(m.step); }
+    if (m.stop && this.live) { this.live.live = false; this.live = null; }
+    return this;
+  }
+
+  // —— 数字可以写成 3、[2,4]（随机）、"$loud*0.5+0.1"（跟着信号走）——
+  num(v) { if (typeof v === 'number') return v; if (Array.isArray(v)) return v[0] + (v[1] - v[0]) * this.rnd();
+    const m = /^\$(\w+)(?:\*(-?[\d.]+))?(?:([+-][\d.]+))?$/.exec(v); return m ? (this.signals[m[1]] ?? 0) * +(m[2] ?? 1) + +(m[3] ?? 0) : 0; }
+  bind(v, set) { if (typeof v === 'string') this.binds.push([v, set]); set(this.num(v)); }
+
+  *walk(steps) { for (let i = 0; i < steps.length || steps === this.now?.steps && this.now.live; i++) {
+    if (i >= steps.length) { i--; yield null; continue; } const s = steps[i];
+    if (s.repeat) { const n = Math.round(this.num(s.repeat)); for (let k = 0; k < n; k++) yield* this.walk(s.steps); }
+    else if (s.if) yield* this.walk((this.num(s.if) ? s.steps : s.else) || []);
+    else if (s.pick) yield* this.walk(s.pick[Math.floor(this.rnd() * s.pick.length)]); else yield s; } }
+
+  begin(a) {
+    this.now = a; this.iter = this.walk(a.steps); this.binds = []; this.step = null; this.left = 0; this.recent = [a.name, ...this.recent].slice(0, 6);
+    for (const k in BODY) this.body[k].t = BODY[k]; this.look.free = true; this.look.next = .4; this.mouth.t = 0; this.dark.v.t = 0; this.signals.tap = 0;
+    this.wave({}); this.emitters = []; this.pose({ hands: 'rest' }, FEEL.easy); this.gaze('open', FEEL.easy);
+    for (const [n, p] of this.props) if (!(a.props?.[n])) p.show.t = 0;
+    for (const n in a.props || {}) { const d = a.props[n], p = this.props.get(n) || { show: new Spring(0, 3.4, .6) }, init = { x: d.at?.[0] ?? 0, y: d.at?.[1] ?? (d.on ? 0 : -1), tilt: d.tilt || 0, size: d.size ?? 1, sx: d.sx ?? 1 }; p.def = d; p.v = d.v || 0; p.rate = 0; p.show.t = d.hidden ? 0 : 1; for (const k in init) { p[k] ||= new Spring(init[k]); p[k].t = init[k]; p[k].hz = 2.8; p[k].z = .72; } this.props.set(n, p); this.place(p, this.S || this.shape()); }
+    for (const f of this.listeners) f({ type: 'action', name: a.name, title: a.title });
+  }
+  /** 道具在这一刻放在哪：on 不写是世界坐标，face 贴着身体，head 戴在头顶，left/right 拿在手里 */
+  place(p, S) {
+    const x = p.x.v, y = p.y.v, on = p.def.on, c = Math.cos(S.tilt), s = Math.sin(S.tilt); p.A = p.tilt.v; if (!on) { p.X = x + this.at[0]; p.Y = y + this.at[1]; return; }
+    if (on === 'left' || on === 'right') { const h = this.hands[on === 'left' ? 0 : 1]; p.X = h.q[0] + x; p.Y = h.q[1] + y; p.A += S.tilt * .5; return; }
+    const u = on === 'head' ? x * S.size : x * S.rx, v = on === 'head' ? y * S.size + S.ry : y * S.ry; p.X = S.x + u * c + v * s; p.Y = S.y - u * s + v * c; p.A += S.tilt;
+  }
+  /** 动道具：{名字: {x, y, tilt, size, sx, v, show, now}}；v 在这一步里匀速走到；now 立刻到位 */
+  move(o, feel) {
+    for (const n in o || {}) { const p = this.props.get(n), m = o[n]; if (!p) throw new Error('没有这个道具：' + n); if (m.show != null) p.show.t = m.show;
+      for (const k of ['x', 'y', 'tilt', 'size', 'sx']) if (m[k] != null) { p[k].hz = feel[0]; p[k].z = feel[1]; this.bind(m[k], v => { p[k].t = v; if (m.now) { p[k].v = v; p[k].d = 0; } }); }
+      if (m.v != null) { const v = this.num(m.v); if (m.now) { p.v = v; p.rate = 0; } else { p.goal = v; p.rate = (v - p.v) / Math.max(.05, this.left); } } }
+  }
+  pose(s, feel) {
+    const spec = [{}, {}], put = (v, sides) => { if (v == null) return; if (typeof v === 'string') { const p = POSES[v]; if (!p) throw new Error('没有这个手势：' + v); return put(p.hands, sides); }
+      const base = v.pose ? POSES[v.pose].hands : {}; for (const i of sides) Object.assign(spec[i], { ...HAND, ...base, ...v }, { mirror: sides.length > 1 || !v.on || v.on === 'face' || v.on === 'side' }); };
+    put(s.hands, [0, 1]); put(s.left, [0]); put(s.right, [1]);
+    this.hands.forEach((h, i) => { const n = spec[i]; if (!n.on) return; const from = h.to.on, to = { ...n }; h.to = to; h.re = true; [h.hz, h.z] = feel;
+      for (const k of ['x', 'y', 'size']) this.bind(n[k], v => { to[k] = v; });
+      h.size.hz = Math.max(3, feel[0]); h.size.z = Math.max(.6, feel[1]);
+      h.attach.t = n.on === 'side' ? .35 : 1; h.kick = from !== n.on ? 1 : .35; });
+  }
+  /** 眼睛：表情名，或 {pose, x, y, size, squash, tilt, curve, left: {…}, right: {…}} */
+  gaze(v, feel) {
+    if (v == null) return; const o = typeof v === 'string' ? { pose: v } : v; if (o.pose && !EYES[o.pose]) throw new Error('没有这个眼神：' + o.pose); const { left, right, pose, ...rest } = o;
+    this.eyes.forEach((e, i) => { const own = [left, right][i], t = { ...EYE, ...EYES[pose || 'open'], ...rest, ...(own?.pose ? EYES[own.pose] : {}), ...own }; for (const k in EYE) { e[k].hz = Math.max(4, feel[0]); e[k].z = Math.max(.62, feel[1]); this.bind(t[k], v => { e[k].t = v; }); } });
+  }
+  wave(w) {
+    for (const v of this.waves.values()) v.amp.t = 0;
+    for (const k in w || {}) for (const key of k.startsWith('hands.') ? ['left' + k.slice(5), 'right' + k.slice(5)] : [k]) {
+      const d = w[k], old = this.waves.get(key), v = old || { amp: new Spring(0, 3.2, .9), ph: 0, jit: 1 };
+      Object.assign(v, { shape: d.shape || 'sine', sign: key.startsWith('left.x') || key.startsWith('left.tilt') ? -1 : 1, off: (d.phase || 0) + (d.alt && key.startsWith('right') ? .5 : 0), sync: d.sync, fade: d.fade ? this.left : 0, age: 0 });
+      this.bind(d.amp, a => { v.amp.t = a * (.6 + .4 * this.energy); }); if (d.fade && !old) v.amp.v = v.amp.t; this.bind(d.hz ?? 1, h => { v.hz = h * (.8 + .2 * this.energy); }); this.waves.set(key, v);
+    }
+  }
+  enter(s) {
+    this.step = s; this.binds = []; this.left = s.for != null ? this.num(s.for) / (.75 + .25 * this.energy) : s.until ? 6 : 0; const f = typeof s.feel === 'string' ? FEEL[s.feel] : s.feel || FEEL.easy;
+    for (const k in this.body) { this.body[k].hz = f[0]; this.body[k].z = f[1]; if (s.body && s.body[k] != null) this.bind(s.body[k], v => { this.body[k].t = v; }); }
+    this.move(s.props, f); this.pose(s, f); this.gaze(s.eyes, f); this.wave(s.wave); if (s.mouth != null) this.bind(s.mouth, v => { this.mouth.t = v; }); if (s.dark != null) { this.dark.v.t = s.dark ? 1 : 0; if (s.dark) [this.dark.x, this.dark.y] = s.dark; }
+    if (s.look === 'free') this.look.free = true; else if (s.look) { this.look.free = false; if (s.look === '$pointer') this.binds.push(['$', () => { this.look.x.t = clamp(this.signals.px ?? 0, -1, 1); this.look.y.t = clamp(this.signals.py ?? 0, -1, 1); }]); else { this.bind(s.look[0], v => { this.look.x.t = v; }); this.bind(s.look[1], v => { this.look.y.t = v; }); } }
+    this.emitters = []; for (const k in s.emit || {}) { const e = { ...EMIT[s.emit[k].like || k], ...s.emit[k], acc: 0 }; if (e.burst) for (let i = 0, n = Math.round(this.num(e.burst)); i < n; i++) this.spawn(e, i); if (e.rate) this.emitters.push(e); }
+    for (const n of s.hide || []) { const p = this.props.get(n); if (p) p.show.t = 0; }
+    if (s.hop) { this.air.hop = this.num(s.hop); this.air.wind = .15; }
+    if (s.shed) { const k = this.num(s.shed); for (let i = 0; i < 16; i++) this.chuck(k); this.snow.head.fill(0); }
+    if (s.blink) this.lid.v = 1;
+  }
+  choose(l) { if (!l.length) return null; const w = l.map(a => (a.weight ?? 1) * (this.recent.includes(a.name) ? .15 : 1)); let r = this.rnd() * w.reduce((a, b) => a + b, 0); return l[w.findIndex(x => (r -= x) <= 0)] || l[0]; }
+  /** 没人指挥时自己找事做：平时发呆，偶尔来个小动作；到了节日或某个钟点，对应的动作更容易出现 */
+  suggest(date = new Date()) {
+    const md = String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0'), h = date.getHours(), all = [...this.actions.values()];
+    const today = all.filter(a => a.when?.dates?.some(d => { const [x, y = x] = d.split('..'); return x <= y ? md >= x && md <= y : md >= x || md <= y; })), hour = all.filter(a => a.when?.hours && (([x, y]) => x <= y ? h >= x && h < y : h >= x || h < y)(a.when.hours));
+    const r = this.rnd(); if (today.length && r < .18) return this.choose(today); if (hour.length && r < .35) return this.choose(hour); if (r < .42) return this.choose(all.filter(a => a.tags?.includes('fidget')));
+    return null;
+  }
+  advance() {
+    const s = this.step, busy = this.now && s && this.left > 0;
+    if (this.cut && (this.force || !busy || !s.hold)) { this.cut = this.force = false; return this.begin(this.queue.shift()); }
+    if (busy) { if (s.until === 'landed' && !this.air.on && !this.air.wind) this.left = 0; else if (s.until === 'settled' && this.still()) this.left = 0; else if (s.until?.startsWith('$') && this.signals[s.until.slice(1)]) this.left = 0; else return; }
+    if (this.now) { const n = this.iter.next(); if (!n.done) { if (n.value) this.enter(n.value); return; } }
+    const idle = this.actions.get('idle'), a = this.queue.shift() || (this.autonomy && this.now === idle && this.suggest()) || idle; if (a) this.begin(a);
+  }
+  still() { return Math.abs(this.body.y.d) + Math.abs(this.body.x.d) + Math.abs(this.body.tilt.d) + this.hands.reduce((s, h) => s + Math.hypot(...h.ev), 0) < .25; }
+
+  // —— 身体在这一刻的几何 ——
+  w(key) { const v = this.waves.get(key); return v ? v.val : 0; }
+  shape() {
+    const b = this.body, tilt = b.tilt.v + this.w('body.tilt') + this.lean, size = Math.max(.2, b.size.v + this.w('body.size') + .008 * Math.sin(this.time * 1.7));
+    // 身体始终接近圆：写多大的压扁，看上去最多也就 4%
+    const sq = .04 * Math.tanh((b.squash.v + this.w('body.squash') + this.crouch.v - this.strain.v) / .2), sy = 1 - sq, sx = sy ** -.72;
+    return { x: this.at[0] + b.x.v + this.w('body.x') + tilt * .4, y: this.at[1] + b.y.v + this.w('body.y') + this.air.h - 1 + size * sy, rx: size * sx, ry: size * sy, tilt, size };
+  }
+  goal(h, S) {
+    const t = h.to, n = h.side < 0 ? 'left' : 'right', m = t.mirror ? h.side : 1, x = t.x * m + this.w(n + '.x'), y = t.y + this.w(n + '.y');
+    if (t.on === 'world') return [x + this.at[0], y + this.at[1]]; if (t.on !== 'side' && t.on !== 'face') { const p = this.props.get(t.on); if (p) return [p.X + x, p.Y + y]; }
+    let u = x, v = y; u *= S.rx; v *= S.ry; const c = Math.cos(S.tilt), s = Math.sin(S.tilt); return [S.x + u * c + v * s, S.y - u * s + v * c];
+  }
+
+  // —— 推进时间 ——
+  /** base 是它在世界里站的地方（脚下是 base.y - 1），界面里到处走时改它；hands[i].pin 把一只手钉在世界里的某处 */
+  update(dt) { dt = Math.min(dt, .1); const n = Math.ceil(dt * 240), [x, y] = this.at; for (let i = 1; i <= n; i++) { this.at = [x + (this.base[0] - x) * i / n, y + (this.base[1] - y) * i / n]; this.tick(dt / n); } return this; }
+  tick(dt) {
+    this.time += dt; this.left -= dt; this.advance(); const k = .75 + .25 * this.energy;
+    for (const [v, set] of this.binds || []) set(this.num(v)); this.beat += dt * (this.signals.bpm || 110) / 60;
+    for (const [key, v] of this.waves) { v.amp.step(dt); const p0 = v.ph; v.ph += v.hz * dt; const p = (v.sync ? this.beat * v.hz : v.ph) + v.off; if (Math.floor(p0) !== Math.floor(v.ph)) v.jit = .5 + .8 * this.rnd();
+      v.age += dt; v.val = v.amp.v * v.sign * (v.fade ? clamp(1 - v.age / v.fade, 0, 1) : 1) * (v.shape === 'tap' ? -(Math.max(0, Math.sin(TAU * p)) ** 2) * v.jit : v.shape === 'bob' ? Math.abs(Math.sin(Math.PI * p)) : v.shape === 'scan' ? (q => q < .82 ? q / .41 - 1 : 1 - (q - .82) / .09)(p - Math.floor(p)) : v.shape === 'noise' ? (Math.sin(TAU * p) + Math.sin(TAU * p * 1.73 + 1) + Math.sin(TAU * p * .61 + 4)) / 2.2 : Math.sin(TAU * p));
+      if (v.amp.t === 0 && Math.abs(v.amp.v) < .002 && Math.abs(v.amp.d) < .02) this.waves.delete(key); }
+    for (const n in this.body) { const s = this.body[n]; s.step(dt, n === 'x' ? k * Math.min(1, 6 / (s.hz * Math.abs(s.t - s.v) || 1)) : k); } // 离得很远时走过去，不是一下弹过去
+    // 跳：先蹲、再起、受重力落下、落地压扁；换了动作也照样落地
+    const A = this.air; if (A.wind > 0) { this.crouch.t = .3; A.wind -= dt; if (A.wind <= 0) { A.wind = 0; this.crouch.t = 0; if (!A.on) { A.on = true; A.v = Math.sqrt(2 * G * A.hop); } } }
+    if (A.on) { A.v -= G * dt; A.h += A.v * dt; if (A.h <= 0 && A.v < 0) { A.h = 0; A.on = false; this.crouch.d += Math.min(9, -A.v * 1.1); for (const f of this.listeners) f({ type: 'land' }); } } this.crouch.step(dt); this.strain.t = A.on ? Math.min(.22, Math.abs(A.v) * .03) : 0; this.strain.step(dt);
+    // 眼神：没人管时自己东张西望，隔一会儿眨眼
+    const L = this.look; if (L.free && (L.next -= dt) < 0) { const c = this.rnd() < .45; L.x.t = c ? 0 : (this.rnd() * 2 - 1) * .8; L.y.t = c ? 0 : (this.rnd() * 2 - 1) * .5; L.next = .7 + this.rnd() * 2.6; } L.x.step(dt); L.y.step(dt); for (const e of this.eyes) for (const n in EYE) e[n].step(dt, k);
+    if ((this.nextBlink -= dt) < 0) { this.lid.t = 1; if (this.nextBlink < -.09) { this.lid.t = 0; this.nextBlink = this.rnd() < .2 ? .22 : 1.8 + this.rnd() * 3.5; } } this.lid.step(dt);
+    this.mouth.step(dt, k); this.dark.v.step(dt); const S = this.S = this.shape(), held = p => p.def.on === 'left' || p.def.on === 'right';
+    for (const [n, p] of this.props) { p.show.step(dt); for (const q of ['x', 'y', 'tilt', 'size', 'sx']) p[q].step(dt, k); if (p.rate) { p.v += p.rate * dt; if ((p.goal - p.v) * p.rate <= 0) { p.v = p.goal; p.rate = 0; } } if (p.show.t === 0 && p.show.v < .01 && !this.now?.props?.[n]) this.props.delete(n); else if (!held(p)) this.place(p, S); }
+    for (const h of this.hands) { h.size.t = h.to.size; if (h.gone > 0) { h.gone -= dt; h.size.v = h.size.d = 0; if (h.gone <= 0) { h.q = [S.x + h.side * S.rx * .8, S.y - S.ry * .3]; h.qv = [0, 0]; h.re = true; } } h.size.step(dt, k); h.attach.step(dt);
+      if (h.pin) { h.qv = [(h.pin[0] - h.q[0]) * 20, (h.pin[1] - h.q[1]) * 20]; h.q = [...h.pin]; h.re = true; h.kick = 0; continue; }
+      const g = this.goal(h, S); if (h.re || !h.tq) { // 换了目标：位置和速度都接着现在的，路上走一道弧
+        h.e = [h.q[0] - g[0], h.q[1] - g[1]]; const d = Math.hypot(...h.e), c = h.kick * Math.min(h.hz * k * 1.5, 10 / (d || 1)); h.ev = [h.qv[0], h.qv[1]]; if (d > .5) { h.ev[0] += h.side * Math.abs(h.e[1]) * c * .5; h.ev[1] += Math.abs(h.e[0]) * c * .5; } h.tq = g; h.tv = null; h.lv = [0, 0]; h.re = false; h.kick = 0; }
+      const tv = [(g[0] - h.tq[0]) / dt, (g[1] - h.tq[1]) / dt], w = TAU * h.hz * k * Math.min(1, 6 / (h.hz * Math.hypot(...h.e) || 1)), lag = clamp(1 - h.attach.v, 0, 1);
+      if (h.tv && h.fresh) { h.ev[0] -= tv[0]; h.ev[1] -= tv[1]; h.lv = [...tv]; } h.fresh = !h.tv; // 刚换目标：目标自己的速度不重复算
+      for (let i = 0; i < 2; i++) { const a = (tv[i] - h.lv[i]) / .025; h.lv[i] += a * dt; // 手被身体带着走：身体猛地一动，手会慢半拍
+        h.ev[i] += (-w * w * h.e[i] - 2 * h.z * w * h.ev[i] - lag * a) * dt; h.e[i] += h.ev[i] * dt; const q = g[i] + h.e[i]; h.qv[i] = tv[i] + h.ev[i]; h.q[i] = q; } h.tv = tv; h.tq = g; }
+    for (const p of this.props.values()) if (held(p)) this.place(p, S);
+    this.particles(dt, S);
+  }
+
+  // —— 小东西 ——
+  put(p) { if (this.parts.length + this.born.length < 420) this.born.push({ vx: 0, vy: 0, g: 0, drag: 0, age: 0, a: 0, spin: 0, seed: this.rnd(), ...p }); }
+  spawn(e, i = 0) {
+    const r = this.rnd, S = this.S || this.shape(); const [bx, by] = this.at; if (e.from === 'launch') return this.launch(bx + this.num(e.at?.[0] ?? [-2, 2]), by + this.num(e.at?.[1] ?? [1.8, 2.4]));
+    const size = this.num(e.size); if (e.from === 'rain') return this.put({ shape: 'streak', x: ((this.flakes = ((this.flakes ?? r()) + .618) % 1) * 2 - 1) * (this.signals.edge + .6) + .5 + bx, y: 3.4 + by, vx: -.9, vy: -this.num(e.speed) * (.9 + .2 * r()), r: size, lag: .075, life: 2, rain: true });
+    if (e.from === 'hand') { const h = this.hands[e.hand === 'left' ? 0 : 1]; if (h.gone > 0) return; this.put({ shape: 'mini', x: h.q[0], y: h.q[1], r: size, r0: h.size.v, side: h.side, wake: .8, life: 8, hopper: true }); h.gone = .95; return; } // 手自己变成一个小的它；过一会儿身体边上再长出一只新手
+    const sp = this.num(e.speed) * (.6 + .8 * r()), a = r() * TAU; let x, y, vx, vy;
+    if (e.from === 'sky') { this.flakes = ((this.flakes ?? r()) + .618) % 1; x = (this.flakes * 2 - 1 + (r() - .5) * .12) * 3.6 + bx; y = 3.3 + by; vx = (r() - .5) * .3; vy = -this.num(e.speed) * (.55 + size * 3); } else if (e.from === 'head') { x = S.x + S.rx * (e.x ?? .55) + (r() - .5) * .2; y = S.y + S.ry * (e.y ?? 1.25); vx = sp * (.3 + r() * .4); vy = sp; }
+    else if (e.from === 'feet') { const s = i % 2 ? -1 : 1; x = S.x + s * .55; y = by - 1 + size * .5; vx = s * sp * (.8 + r() * .5); vy = 0; } else if (e.from === 'mouth') { x = S.x + S.rx * .9; y = S.y - S.ry * .2 + (i % 3 - 1) * .16; vx = sp * (1 + r() * .6); vy = ((i % 3 - 1) * .22 - S.tilt * .3) * sp; if (e.shape === 'gust') { vx = this.num(e.speed); vy = 0; x += i % 3 === 1 ? .12 : 0; y = S.y - S.ry * .22 + (1 - i % 3) * .2; } }
+    else if (e.from === 'right' || e.from === 'left') { const h = this.hands[e.from === 'left' ? 0 : 1], t = (i + r() * .5) / Math.max(1, this.num(e.burst || 1)) * TAU; x = h.q[0] + Math.cos(t) * h.size.v; y = h.q[1] + Math.sin(t) * h.size.v; vx = Math.cos(t) * sp; vy = Math.sin(t) * sp; }
+    else if (e.from === 'point') { x = bx + this.num(e.at?.[0] ?? 0); y = by + this.num(e.at?.[1] ?? 1.5); vx = Math.cos(a) * sp; vy = Math.sin(a) * sp; } else { x = S.x + Math.cos(a) * S.rx; y = S.y + Math.sin(a) * S.ry; vx = Math.cos(a) * sp; vy = Math.sin(a) * sp + 1.5; }
+    this.put({ shape: e.shape, x, y, vx, vy, r: size, g: this.num(e.gravity ?? 0), drag: e.drag || 0, life: this.num(e.life), sway: e.sway, lag: e.lag, kind: i % 3, spin: (r() - .5) * 2 * (e.spin || 0), a: e.spin ? a : e.tilt || 0 });
+  }
+  /** 烟花：一颗弹拖着尾巴升到 (x, y)，炸开成一个球，火星拖着尾巴往下坠 */
+  launch(x, y) { const [bx, by] = this.at, T = .55 + .1 * this.rnd(), x0 = bx + (x - bx) * .75, h = y - by + 1.4; this.put({ shape: 'streak', x: x0, y: by - 1.4, vx: (x - x0) / T, vy: 2 * h / T, g: 2 * h / T / T, r: .05, lag: .09, life: T, shell: true }); }
+  burst(x, y) {
+    const r = this.rnd, willow = r() < .3, n = willow ? 34 : 46, ph = r() * TAU, v = willow ? 2.9 : 3.9, tl = r() * .6;
+    for (let i = 0; i < n; i++) { const z = 1 - 2 * (i + .5) / n, q = Math.sqrt(1 - z * z), t = i * 2.39996 + ph, dx = q * Math.cos(t), k = v * (.92 + .16 * r()); this.put({ shape: 'streak', x, y, vx: (dx * Math.cos(tl) + z * Math.sin(tl)) * k, vy: (z * Math.cos(tl) - dx * Math.sin(tl)) * k + .5, g: willow ? 2.6 : 1.8, drag: willow ? 2 : 3.1, r: .038, lag: willow ? .24 : .13, life: (willow ? 1.35 : .95) * (.8 + .4 * r()), twinkle: r() < .4 }); }
+  }
+  /** 雪落下来就堆在那儿；pos 是第几格（可以是小数） */
+  pile(f, pos, amount, wide, max) { for (let i = Math.max(0, Math.ceil(pos - 3 * wide)); i <= Math.min(f.length - 1, pos + 3 * wide); i++) { const top = max(i); f[i] += amount * Math.exp(-(((i - pos) / wide) ** 2)) * Math.max(0, 1 - f[i] / top); } }
+  drift(x, amount) { this.pile(this.snow.ground, ((x - this.at[0]) / SPAN + 1) / 2 * (FLOOR - 1), amount, 3, () => .16); }
+  /** 从头顶甩下来一块雪 */
+  chuck(k = 1) {
+    const f = this.snow.head, S = this.S, r = this.rnd; let i = -1; for (let t = 0; t < 12 && i < 0; t++) { const j = Math.floor(r() * HEAD); if (f[j] > .02) i = j; } if (i < 0) return;
+    let sum = 0; for (let j = Math.max(0, i - 6); j <= Math.min(HEAD - 1, i + 6); j++) { const d = f[j] * .85 * Math.exp(-(((j - i) / 3) ** 2)); f[j] -= d; sum += d; }
+    const a = (i / (HEAD - 1) * 2 - 1) * WIDE + S.tilt, x = S.x + Math.sin(a) * (S.rx + .1), y = S.y + Math.cos(a) * (S.ry + .1), go = () => ({ x, y, vx: (Math.sin(a) * (2.2 + 2.5 * r()) + (r() - .5) * 1.5) * k + (this.wt || 0) * Math.cos(a) * .3, vy: Math.cos(a) * (1.8 + 2.2 * r()) * k, g: 9, drag: .4, life: 2, spin: (r() - .5) * 14, a: r() * TAU });
+    this.put({ ...go(), shape: 'clump', r: clamp(Math.sqrt(sum) * .17, .05, .15) }); for (let j = 0; j < 2; j++) this.put({ ...go(), shape: 'flake', r: .05 + .04 * r(), g: 5, drag: 1.5 });
+  }
+  /** 雨滴打到伞、身体或地面 */
+  wet(p, S) {
+    const r = this.rnd, splash = (x, y, n) => { for (let i = 0; i < n; i++) this.put({ shape: 'drop', x, y, vx: (r() - .5) * 2.4, vy: 1 + r() * 1.3, g: 9, r: .022 + .014 * r(), life: .28 }); };
+    for (const q of this.props.values()) { const f = q.def.roof; if (!f || q.show.v < .5 || q.sx.v < .5) continue; const dx = p.x - q.X, dy = p.y - q.Y, c = Math.cos(q.A), s = Math.sin(q.A), u = (dx * c - dy * s - f.x) / f.r / q.sx.v, v = (dx * s + dy * c - f.y) / f.h; if (v < -.1 || u * u + v * v > 1) continue;
+      splash(p.x, p.y, r() < .6 ? 1 : 0); if (r() < .4) { const lx = f.x + Math.sign(u) * f.r * q.sx.v, ly = f.y - .04; this.put({ shape: 'drop', x: q.X + lx * c + ly * s, y: q.Y - lx * s + ly * c, g: 9, vy: -.2 - r(), r: .045 + .02 * r(), life: 2 }); } return true; }
+    if (Math.hypot((p.x - S.x) / S.rx, (p.y - S.y) / S.ry) < 1) { splash(p.x, p.y, 2); return true; }
+    const low = this.at[1] - 1; if (p.y < low) { this.put({ shape: 'splash', x: p.x, y: low, r: .05, life: .22 }); return true; } return false;
+  }
+  particles(dt, S) {
+    for (const e of this.emitters) { e.acc += this.num(e.rate) * dt; while (e.acc > 1) { e.acc--; this.spawn(e); } }
+    const wt = this.tl == null ? 0 : (S.tilt - this.tl) / dt, H = this.snow.head; this.tl = S.tilt; this.wt = wt;
+    if (Math.abs(wt) > 5 ? this.rnd() < dt * 22 : this.air.on && this.rnd() < dt * 4) this.chuck(.8);
+    if (!this.emitters.some(e => e.from === 'sky')) { const m = Math.exp(-dt / 3.5); for (let i = 0; i < FLOOR; i++) this.snow.ground[i] *= m; } // 雪停了，地上的慢慢化
+    const low = this.at[1] - 1; this.parts = this.parts.filter(p => {
+      p.age += dt; p.a += p.spin * dt; p.vy -= p.g * dt; const d = Math.exp(-p.drag * dt); p.vx *= d; p.vy *= d; p.x += (p.vx + (p.sway ? p.sway * Math.sin(p.age * 1.7 + p.seed * TAU) : 0)) * dt; p.y += p.vy * dt;
+      if (p.lag) { p.trail ||= [p.x, p.y, p.x, p.y]; const q = p.trail, c = dt / (p.lag * .5); q[0] += (p.x - q[0]) * c; q[1] += (p.y - q[1]) * c; q[2] += (q[0] - q[2]) * c; q[3] += (q[1] - q[3]) * c; }
+      if (p.sway) { const u = p.x - S.x, v = p.y - S.y, a = Math.atan2(u / S.rx, v / S.ry) - S.tilt, i = (a / WIDE + 1) / 2 * (HEAD - 1); if (i > 0 && i < HEAD - 1 && Math.hypot(u / S.rx, v / S.ry) < 1 + H[Math.round(i)] + p.r * .4) { this.pile(H, i, p.r * .45, 5, j => .02 + .3 * Math.cos((j / (HEAD - 1) * 2 - 1) * 1.55) ** 1.4); return false; } }
+      if (p.wake > 0) { p.x -= p.vx * dt; p.y -= p.vy * dt; p.vx = p.vy = 0; if ((p.wake -= dt) <= 0) { p.vx = p.side * (1.9 + .7 * this.rnd()); p.vy = 3.4; p.g = 15; } return true; }
+      if (p.hopper) { if (p.y < low + p.r && p.vy < 0) { p.y = low + p.r; p.vy = 2.7 + 1.1 * this.rnd(); } return p.age < p.life && Math.abs(p.x - this.at[0]) < this.signals.edge + 1; }
+      if (p.rain && this.wet(p, S)) return false;
+      if (p.y < low + p.r * .5 && p.vy < 0 && p.g >= 0 && p.shape !== 'streak') { if (p.shape === 'flake' || p.shape === 'clump') { this.drift(p.x, p.r * (p.shape === 'clump' ? .5 : .3)); return false; } if (p.shape === 'drop') { p.shape = 'splash'; p.y = low; p.vx = p.vy = p.g = 0; p.age = 0; p.life = .28; } else p.vy = 0; }
+      if (p.age < p.life) return true; if (p.shell) this.burst(p.x, p.y); else if (p.twinkle) this.put({ shape: 'star', x: p.x, y: p.y, vy: -.25, r: .06 + .05 * this.rnd(), life: .3 + .3 * this.rnd() }); return false; });
+    if (this.born.length) { this.parts.push(...this.born); this.born = []; }
+  }
+  /** 这一刻要画的东西。从后往前：小东西、积雪、身体（挖出眼睛）、道具、手 */
+  frame() {
+    const S = this.S || this.shape(), c = Math.cos(S.tilt), n = Math.sin(S.tilt), lx = this.look.x.v + this.w('look.x'), ly = this.look.y.v + this.w('look.y'), lid = clamp(this.lid.v, 0, 1) * .9;
+    return { body: { x: S.x, y: S.y, rx: S.rx, ry: S.ry, tilt: S.tilt },
+      eyes: this.eyes.map(e => { let u = e.x.v * e.side + lx * .34, v = e.y.v + ly * .3; const r = Math.hypot(u, v); if (r > .7) { u *= .7 / r; v *= .7 / r; } const far = 1 - .28 * clamp(Math.abs(u) / .7, 0, 1) ** 3, q = clamp(e.squash.v, -.5, .9), z = Math.max(.01, e.size.v) * S.size;
+        u *= S.rx; v *= S.ry; return { x: S.x + u * c + v * n, y: S.y - u * n + v * c, size: z * far, rx: z * far * (q > 0 ? 1 + q * .2 : 1 + q * .3), ry: z * (1 - q) * (1 - lid * (1 - Math.min(1, Math.abs(e.curve.v)))), tilt: e.tilt.v * e.side + S.tilt, curve: clamp(e.curve.v, -1, 1) }; }),
+      hands: this.hands.map(h => { const r = h.gone > 0 ? 0 : Math.max(.02, h.size.v + this.w((h.side < 0 ? 'left' : 'right') + '.size')); return { x: h.q[0], y: h.pin || this.free ? h.q[1] : Math.max(h.q[1], this.at[1] - 1 + r), rx: r, ry: r, tilt: 0 }; }),
+      mouth: (m => { const u = lx * .3 * S.rx, v = (-.24 + ly * .26) * S.ry; return { x: S.x + u * c + v * n, y: S.y - u * n + v * c, rx: m * .85 * S.size, ry: m * S.size, tilt: S.tilt }; })(Math.max(0, this.mouth.v)), dark: { x: this.dark.x, y: this.dark.y, v: clamp(this.dark.v.v, 0, 1) },
+      props: [...this.props.values()].map(p => ({ x: p.X, y: p.Y, a: p.A, s: Math.max(0, p.show.v * p.size.v), sx: p.sx.v, v: p.v, shapes: p.def.shapes })), parts: this.parts.map(({ shape, x, y, r, a, seed, kind, age, life, vx, vy, trail, r0, side, wake }) => ({ shape, x, y, r, a, seed, kind, t: age / life, left: life - age, age, vx, vy, trail, r0, side, wake })),
+      snow: { head: Array.from(this.snow.head, (h, i) => { const a = (i / (HEAD - 1) * 2 - 1) * WIDE, u = S.rx * Math.sin(a), v = S.ry * Math.cos(a), l = Math.hypot(u, v); return [S.x + u * c + v * n, S.y - u * n + v * c, (u * c + v * n) / l, (v * c - u * n) / l, h]; }), ground: Array.from(this.snow.ground, (h, i) => [this.at[0] + (i / (FLOOR - 1) * 2 - 1) * SPAN, this.at[1] - 1, 0, 1, h]) } };
+  }
+}
+
+// 画法：全部用同一种墨，没有描边。前后两样东西重叠的地方反色；眼睛是身体上的洞。
+const TURN = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, ease = (x, a = 0, b = 1) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, frac = x => x - Math.floor(x);
+let pad;
+function scratch(w, h) { pad ||= typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); if (pad.width < w || pad.height < h) { pad.width = Math.max(pad.width, w); pad.height = Math.max(pad.height, h); } const c = pad.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); return c; }
+function blob(c, e) { c.beginPath(); c.ellipse(e.x, e.y, Math.max(0, e.rx), Math.max(0, e.ry), -e.tilt, 0, TURN); c.fill(); }
+
+/** 眼睛是一笔：睁着是椭圆；笑和闭眼是一道两头圆的弧线。中间状态沿着这一笔连续变过去 */
+function eye(c, e) {
+  const bend = ease(Math.abs(e.curve), 0, .6), bar = Math.max(bend, ease(1 - e.ry / e.rx, .25, .7)), L = mix(e.rx, e.size, bend), T = mix(e.ry, e.size * .25, bend), R = Math.min(L, T), b = e.curve * L * .8, N = 22, up = [], dn = [];
+  for (let i = 0; i <= N; i++) { const u = -Math.cos(Math.PI * i / N), x = u * L, in_ = Math.max(0, Math.abs(x) - (L - R)), t = mix(T * Math.sqrt(1 - u * u), Math.sqrt(Math.max(0, R * R - in_ * in_)), bar), y = b * (.5 - u * u), s = -2 * b * u / L, n = Math.hypot(1, s); up.push([x - s / n * t, y + t / n]); dn.unshift([x + s / n * t, y - t / n]); }
+  c.save(); c.translate(e.x, e.y); c.rotate(-e.tilt); c.beginPath(); for (const p of up.concat(dn)) c.lineTo(...p); c.closePath(); c.fill(); c.restore();
+}
+const GUST = Array.from({ length: 41 }, (_, i) => { const s = i / 40; if (s < .55) return [s / .55 * 1.5, .06 * Math.sin(s * 9)]; const q = (s - .55) / .45, a = -Math.PI / 2 + q * 4.6, r = .34 * (1 - .5 * q); return [1.5 + Math.cos(a) * r, .34 + Math.sin(a) * r]; });
+/** 小东西。px 是一个像素有多宽 */
+function thing(c, p, px) {
+  const pop = Math.min(1, p.age * 12 + .2, p.left * 5);
+  if (p.shape === 'streak') { if (!p.trail) return; const [mx, my, tx, ty] = p.trail, w = Math.max(px * .7, p.r * (1 - .6 * p.t * p.t)) * Math.min(1, p.left * 8), dx = p.x - tx, dy = p.y - ty, l = Math.hypot(dx, dy) || 1, nx = -dy / l * w, ny = dx / l * w; c.beginPath(); c.arc(p.x, p.y, w, 0, TURN); c.fill(); c.beginPath(); c.moveTo(p.x + nx, p.y + ny); c.quadraticCurveTo(mx + nx * .6, my + ny * .6, tx, ty); c.quadraticCurveTo(mx - nx * .6, my - ny * .6, p.x - nx, p.y - ny); c.fill(); return; }
+  if (p.shape === 'cloud') { const g = p.r * (.35 + .65 * (1 - (1 - Math.min(1, p.t * 1.6)) ** 3)); for (let i = 0; i < 7; i++) { const s = frac(p.seed * 7.3 + i * .618), a = i / 6 * TURN, far = i === 6 ? 0 : 1, q = (.5 + .28 * s) * (1 - ease(p.t, .25 + .4 * s, .7 + .3 * s)); if (q > .02) { c.beginPath(); c.arc(p.x + Math.cos(a) * g * .85 * far, p.y + Math.sin(a) * g * .5 * far + g * .12 * s, g * q, 0, TURN); c.fill(); } } return; }
+  if (p.shape === 'mini') { // 从一只手变来：先睁眼看看大的它，再长出小手，然后跑
+    const a = p.age, r = mix(p.r0, p.r, ease(a, .15, .6)), eyes = ease(a, .18, .34) * (a > .46 && a < .54 ? .15 : 1), arm = ease(a, .5, .72), d = p.side * mix(-1, 1, ease(a, .62, .76)), dot = (x, y, q) => { c.beginPath(); c.arc(p.x + x * r, p.y + y * r, q * r, 0, TURN); c.fill(); };
+    dot(0, 0, 1); if (arm > .01) for (const s of [-1, 1]) dot(s * mix(.8, 1.36, arm), -.4 - p.vy * .07, .27 * arm);
+    if (eyes > .01) { c.globalCompositeOperation = 'destination-out'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(p.x + (s * .31 + d * .25) * r, p.y + .18 * r, .15 * r, .22 * r * eyes, 0, 0, TURN); c.fill(); } c.globalCompositeOperation = 'source-over'; } return; }
+  if (p.shape === 'splash') { const w = p.r * (1 + 2.5 * p.t); c.beginPath(); c.ellipse(p.x, p.y + p.r * .2, w, p.r * .5 * (1 - p.t), 0, 0, TURN); c.fill(); return; }
+  c.save(); c.translate(p.x, p.y); c.rotate(p.shape === 'drop' ? Math.atan2(p.vy, p.vx) : p.a); const z = p.r * (p.shape === 'flake' || p.shape === 'gust' ? 1 : pop); c.scale(z, z); px /= z || 1; c.beginPath();
+  if (p.shape === 'flake') { const rich = p.r > .11; c.lineWidth = Math.max(rich ? .15 : .24, px * 1.1); for (let i = 0; i < 6; i++) { const C = Math.cos(i * TURN / 6), S = Math.sin(i * TURN / 6), at = (x, y) => [x * C - y * S, x * S + y * C]; c.moveTo(0, 0); c.lineTo(...at(1, 0)); if (rich) for (const [o, l] of p.seed < .5 ? [[.5, .34]] : [[.38, .26], [.66, .24]]) { c.moveTo(...at(o + l * .6, l * .8)); c.lineTo(...at(o, 0)); c.lineTo(...at(o + l * .6, -l * .8)); } } c.stroke(); }
+  else if (p.shape === 'clump') { for (let i = 0; i < 9; i++) { const a = i / 9 * TURN, q = .72 + .5 * frac(p.seed * 91 + i * .414 * 3); c.lineTo(Math.cos(a) * q * 1.15, Math.sin(a) * q * .85); } c.closePath(); c.fill(); c.lineWidth = .25; c.stroke(); }
+  else if (p.shape === 'drop') { c.arc(0, 0, 1, -Math.PI * .6, Math.PI * .6); c.quadraticCurveTo(-1.2, .5, -3, 0); c.quadraticCurveTo(-1.2, -.5, Math.cos(Math.PI * .6), -Math.sin(Math.PI * .6)); c.fill(); }
+  else if (p.shape === 'star') { const q = .6 + .4 * Math.sin(p.age * 45 + p.seed * 9); for (let i = 0; i < 8; i++) { const a = i * TURN / 8, l = i % 2 ? .2 : i % 4 ? 1.1 * q : q; c.lineTo(Math.cos(a) * l, Math.sin(a) * l); } c.closePath(); c.fill(); }
+  else if (p.shape === 'gust') { const a = Math.floor(ease(p.t, .35, 1) * 40), b = Math.ceil(ease(p.t, 0, .5) * 40), up = p.kind === 2 ? -1 : 1; c.lineWidth = Math.max(.1 * (1 - .4 * p.t), px); for (let i = a; i <= b; i++) p.kind === 1 ? c.lineTo(i / 40 * 2.1, .05 * Math.sin(i / 7)) : c.lineTo(GUST[i][0], GUST[i][1] * up); if (b > a) c.stroke(); }
+  else if (p.shape === 'heart') { c.moveTo(0, -.9); c.bezierCurveTo(-1.6, .2, -.9, 1.3, 0, .5); c.bezierCurveTo(.9, 1.3, 1.6, .2, 0, -.9); c.fill(); }
+  else if (p.shape === 'note') { c.ellipse(-.3, -.7, .42, .32, .3, 0, 7); c.fill(); c.lineWidth = .2; c.beginPath(); c.moveTo(.06, -.65); c.lineTo(.06, .9); c.bezierCurveTo(.12, .5, .75, .45, .5, -.1); c.stroke(); }
+  else if (p.shape === 'ask') { c.lineWidth = .29; c.arc(0, .47, .46, 2.95, -.85, true); c.bezierCurveTo(.19, .02, 0, -.06, 0, -.3); c.stroke(); c.beginPath(); c.arc(0, -.8, .19, 0, TURN); c.fill(); }
+  else if (p.shape === 'bang') { c.arc(0, .78, .21, -.09, Math.PI + .09); c.lineTo(-.11, -.24); c.arc(0, -.24, .11, Math.PI + .09, -.09); c.closePath(); c.fill(); c.beginPath(); c.arc(0, -.78, .2, 0, TURN); c.fill(); }
+  else if (p.shape === 'z') { c.lineWidth = .32; c.moveTo(-.62, .7); c.lineTo(.62, .7); c.lineTo(-.62, -.7); c.lineTo(.62, -.7); c.stroke(); }
+  c.restore();
+}
+/** 积雪：贴着头顶或地面的一道厚薄不匀的边；gap 让头上的雪和身体分得开 */
+function mound(c, pts, gap) {
+  const h = p => Math.max(0, p[4] - .012), top = Math.max(...pts.map(h)); if (top <= 0) return; const g = Math.min(gap, top); c.beginPath();
+  for (const p of pts) c.lineTo(p[0] + p[2] * (g + h(p)), p[1] + p[3] * (g + h(p))); for (const p of [...pts].reverse()) c.lineTo(p[0] + p[2] * g, p[1] + p[3] * g); c.closePath(); c.fill();
+}
+const PATHS = new Map(), path = d => PATHS.get(d) || (PATHS.set(d, new Path2D(d)), PATHS.get(d));
+function prop(c, p) {
+  c.save(); c.translate(p.x, p.y); c.rotate(-p.a);
+  for (const s of p.shapes) { c.save(); c.scale(p.s * p.sx || 1e-4, p.s); c.globalCompositeOperation = s.cut ? 'destination-out' : 'source-over'; c.beginPath(); let line = false;
+    if (s.dot) c.arc(s.dot[0], s.dot[1], s.dot[2], 0, 7); else if (s.bar) { const [x, y, w, h, r = 0] = s.bar; c.roundRect(x, y, w, h, r); }
+    else if (s.path) { if (s.w) { c.lineWidth = s.w; c.stroke(path(s.path)); } else c.fill(path(s.path)); c.restore(); continue; } else if (s.sand) { sand(c, p.v); c.restore(); continue; }
+    else if (s.poly) { s.poly.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); c.closePath(); } else if (s.line) { s.line.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); line = true; } else if (s.ring) { c.arc(s.ring[0], s.ring[1], s.ring[2], 0, 7); line = true; }
+    c.restore(); c.globalCompositeOperation = s.cut ? 'destination-out' : 'source-over'; if (line) { c.lineWidth = (s.w || .1) * p.s; c.stroke(); } else c.fill(); c.globalCompositeOperation = 'source-over'; }
+  c.restore();
+}
+/** 沙漏，中心在原点，高约 1.2：只画沙子，上下两个圆角三角，上面的越来越小、下面的越来越大；v 从 0 到 1 */
+function sand(c, v) {
+  const tri = (s, tip, base) => { if (s < .06) return; c.beginPath(); c.moveTo(0, tip); c.lineTo(.36 * s, base); c.lineTo(-.36 * s, base); c.closePath(); c.fill(); c.stroke(); }, top = Math.sqrt(Math.max(0, 1 - v)), low = Math.sqrt(Math.max(0, v)), y0 = .02, y1 = -.55 + .44 * low;
+  c.lineWidth = .12; tri(top, .11, .11 + .44 * top); tri(low, y1, -.55);
+  if (v > .003 && v < .99) { const q = frac(v * 22) ** 1.6; c.beginPath(); c.arc(0, y0 + (y1 - y0) * q, .038, 0, TURN); c.fill(); }
+}
+/** 画布上的点（像素）对应世界里的哪里；参数要和 draw 一样 */
+function toWorld(W, H, x, y, { view = [6.6, 5], cx = 0, cy = .55 } = {}) { const k = Math.min(W / view[0], H / view[1]); return [(x - W / 2) / k + cx, (H / 2 - y) / k + cy]; }
+/** ctx 是已经按设备像素铺好的画布（没有变换）；view 决定世界怎么放进去；box 是只重画哪一块（设备像素），画布很大时用 */
+function draw(ctx, W, H, f, { color = '#111', view = [6.6, 5], cx = 0, cy = .55, box: [bx, by, bw, bh] = [0, 0, W, H] } = {}) {
+  const k = Math.min(W / view[0], H / view[1]), set = c => { c.setTransform(k, 0, 0, -k, W / 2 - cx * k, H / 2 + cy * k); c.fillStyle = c.strokeStyle = color; c.lineCap = c.lineJoin = 'round'; };
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(bx, by, bw, bh); ctx.globalCompositeOperation = 'source-over'; set(ctx);
+  // 每一层先各自连成一片，再和已经画好的反色叠起来；同一层里的东西互相不反色
+  const layer = fn => { const c = scratch(bw, bh); set(c); c.setTransform(k, 0, 0, -k, W / 2 - cx * k - bx, H / 2 + cy * k - by); fn(c); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'xor'; ctx.drawImage(c.canvas, 0, 0, bw, bh, bx, by, bw, bh); set(ctx); };
+  blob(ctx, f.body); ctx.globalCompositeOperation = 'destination-out'; for (const e of f.eyes) eye(ctx, e); if (f.mouth.rx > .01) blob(ctx, f.mouth);
+  if (f.parts.length || f.snow.head.some(p => p[4] > .012) || f.snow.ground.some(p => p[4] > .012)) layer(c => { for (const p of f.parts) thing(c, p, 1 / k); mound(c, f.snow.ground, 0); mound(c, f.snow.head, Math.max(.045, 1.2 / k)); });
+  if (f.props.some(p => p.s > .01)) layer(c => { for (const p of f.props) if (p.s > .01) prop(c, p); });
+  ctx.globalCompositeOperation = 'xor'; ctx.beginPath(); for (const h of f.hands) { ctx.moveTo(h.x + h.rx, h.y); ctx.arc(h.x, h.y, h.rx, 0, TURN); } ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  if (f.dark.v > .002) { ctx.globalCompositeOperation = 'xor'; ctx.beginPath(); ctx.arc(f.dark.x, f.dark.y, f.dark.v * (W + H) / k, 0, TURN); ctx.fill(); } // 关灯：黑白对调，从灯那里漫开
+  ctx.restore();
+}
+
+// 在界面里到处走：甩手、跳、直线三种走法，水滴一样粘住边，拉得动的帘子，跑腿的小人。单位是屏幕像素，y 向下。
+
+
+
+const lim = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = w => w * w * (.5 * (3 - 2 * w) + .5 * w * (w * (6 * w - 15) + 10)), hyp = Math.hypot, STOP = Symbol('换了别的事');
+
+/** 一条能被拉弯的竖边。hold 是手现在把它拉到哪，rest 是松手以后该停在哪；离手越远的地方跟得越慢 */
+class Curtain {
+  constructor(x, n = 18) { this.pts = Array.from({ length: n }, () => ({ v: x, d: 0 })); this.rest = x; this.hold = null; this.gy = 0; this.H = 600; }
+  jump(x) { this.rest = x; this.hold = null; for (const p of this.pts) { p.v = x; p.d = 0; } }
+  get still() { return this.hold == null && this.pts.every(p => Math.abs(p.v - this.rest) < .25 && Math.abs(p.d) < 6); }
+  at(y) { const n = this.pts.length - 1, u = lim(y / this.H, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)); return this.pts[i].v + (this.pts[i + 1].v - this.pts[i].v) * (u - i); }
+  step(dt) {
+    const n = this.pts.length, held = this.hold != null, goal = held ? this.hold : this.rest, m = Math.max(1, Math.ceil(dt * 480)), h = dt / m;
+    for (let s = 0; s < m; s++) { const old = this.pts.map(p => p.v); this.pts.forEach((p, i) => {
+      const far = Math.abs(i / (n - 1) * this.H - this.gy), w = 6.283 * (held ? 3.4 + 22 * Math.exp(-far / 60) : 3.5 - .9 * Math.min(1, far / this.H)), z = held ? .8 : .68, near = ((old[i - 1] ?? old[i]) + (old[i + 1] ?? old[i])) / 2 - old[i];
+      p.d += (w * w * (goal - p.v) + 900 * near - 2 * z * w * p.d) * h; p.v += p.d * h; }); }
+  }
+  /** 边的曲线，从上到下 */
+  line() { const q = this.pts, n = q.length - 1, y = i => +(i / n * this.H).toFixed(1); let s = ''; for (let i = 1; i < n; i++) s += `Q${q[i].v.toFixed(1)} ${y(i)} ${((q[i].v + q[i + 1].v) / 2).toFixed(1)} ${+((y(i) + y(i + 1)) / 2).toFixed(1)}`; return `${q[0].v.toFixed(1)} 0${s}L${q[n].v.toFixed(1)} ${this.H}`; }
+}
+
+/** 圆（半径 r，圆心离边 d）和一条直边之间的脖子：两侧各一个外切圆角，m 是脖子最细处的半宽 */
+function neck(c, X, Y, nx, ny, r, d, m) {
+  const q = r + d - m, D = q * q - (m * m - r * r + d * d); if (D < 0 || m <= 0) return; const rho = q - Math.sqrt(D), s = m + rho; if (rho <= 0) return;
+  const at = (t, n) => c.lineTo(X - ny * t + nx * n, Y + nx * t + ny * n), a0 = -Math.PI / 2, a1 = Math.atan2(d - rho, s), N = 12; c.beginPath();
+  for (let i = 0; i <= N; i++) { const a = a0 + (a1 - a0) * i / N; at(-s + Math.cos(a) * rho, rho + Math.sin(a) * rho); }
+  for (let i = N; i >= 0; i--) { const a = a0 + (a1 - a0) * i / N; at(s - Math.cos(a) * rho, rho + Math.sin(a) * rho); }
+  c.closePath(); c.fill();
+}
+
+class Roam {
+  /** o: canvas, actions, k（身体半径，像素）, ledges()（能站的边：[{el, x0, x1, y}]）, home()（家：[x, y]） */
+  constructor(o) {
+    Object.assign(this, { k: 18, style: 'swing', rate: 1, ink: '#fff', time: 0, foot: [0, 0], vel: [0, 0], job: 0, waits: [], trips: [null, null], wets: [], bumps: [], minis: [], ceil: () => 0, curtains: new Set(), old: [], away: 0 }, o);
+    this.o = new Ooo({ actions: o.actions, autonomy: true }); this.lean = { v: 0, d: 0 }; this.where = this.home; this.foot = [...this.home()]; this.sync(); this.o.at = [...this.o.base]; for (const h of this.o.hands) h.q = [h.q[0] + this.o.base[0], h.q[1] + this.o.base[1]];
+    this.step_ = { r: () => this.o.S?.ry * this.k || this.k, c: () => this.mid(), G: 12, M: .2 }; this.stick(this.step_, this.floor(this.home)); this.size();
+  }
+  size() { const d = Math.min(2, devicePixelRatio || 1); this.dpr = d; this.canvas.width = Math.round(innerWidth * d); this.canvas.height = Math.round(innerHeight * d); this.old = []; }
+  sync() { this.o.base = [this.foot[0] / this.k, 1 - this.foot[1] / this.k]; }
+  mid() { const S = this.o.S || this.o.shape(); return [S.x * this.k, -S.y * this.k]; }
+  hand(i) { const q = this.o.hands[i].q; return [q[0] * this.k, -q[1] * this.k]; }
+  floor(w) { return () => { const [, y] = w(); return [this.foot[0], y, 0, -1]; }; }
+
+  // —— 编排：同一时间只做一件事，来了新的就放下旧的 ——
+  /** fn 里照顺序 await；被打断时停在那一步，手松开，拉着的帘子自己滑到该去的地方 */
+  async run(fn) {
+    const id = ++this.job; this.flight?.done(STOP); for (const w of this.waits) w.done(STOP); this.waits = []; this.loose(); this.o.free = !!this.flight;
+    try { await fn(); return true; } catch (e) { if (e !== STOP) throw e; return false; } finally { if (id === this.job) this.loose(); }
+  }
+  loose() { for (const i of [0, 1]) this.drop(i); if (this.held) { this.held.curtain.hold = null; this.held = null; } }
+  drop(i) { const t = this.trips[i]; if (t) { t.done(STOP); this.trips[i] = null; } this.o.hands[i].pin = null; }
+  promise(o) { const id = this.job; return new Promise((ok, bad) => { o.done = v => { o.done = () => { }; v === STOP || id !== this.job ? bad(STOP) : ok(v); }; }); }
+  wait(s) { const w = { t: s }; this.waits.push(w); return this.promise(w); }
+  act(a) { this.o.play(a, { when: 'now' }); }
+  /** 把一只手送到 to()，到了就留在那里，直到 drop */
+  reach(i, to, T = .12, arc = .16) { const old = this.trips[i]; if (old) old.done(STOP); const t = this.trips[i] = { from: this.hand(i), to, t: 0, T, arc }; return this.promise(t); }
+  /** 让一样东西能粘住一条边：thing 是 {r, c, G, M}，edge() 给 [x, y, 法线 x, 法线 y] */
+  stick(thing, edge) { this.wets = this.wets.filter(w => w.thing !== thing || w.on); this.wets.push({ thing, edge, on: false, k: 0 }); }
+  palm(i) { return this['palm' + i] ||= { r: () => Math.max(2, this.o.hands[i].size.v * this.k), c: () => this.hand(i), G: 13, M: .8, free: () => !this.o.hands[i].pin }; }
+
+  /** 去 to()。grip 是先出去的那只手抓哪：{at() → [x, y, nx, ny], keep}；hold 是一路拉着的帘子：{hand, curtain, dx, until, x0, y0} */
+  go(to, { style = this.style, grip, hold, T } = {}) {
+    const a = [...this.foot], b = to(), dx = b[0] - a[0], dy = b[1] - a[1], dist = hyp(dx, dy), air = !!this.flight || this.mode === 'fall' || this.mode === 'drag'; if (dist < 3 && !air && !grip) { this.where = to; return this.wait(0); }
+    if (this.flight) this.flight.done(STOP); if (!grip && style === 'swing' && dist < 110 && !hold) style = 'jump'; this.mode = null;
+    const f = this.flight = { a, v0: air ? [...this.vel] : [0, 0], to, t: 0, style, T0: air ? .02 : .07, lead: dx >= 0 ? 1 : 0, hold };
+    if (hold) { f.style = 'pull'; f.T0 = .05; f.T = T || lim(.26 + .0003 * dist, .3, .55); this.held = hold; hold.t = 0; hold.from = this.hand(hold.hand); this.trips[hold.hand] = null; }
+    else if (style === 'swing') { const Th = lim(.085 + .00006 * dist, .09, .16), i = f.lead; f.T = T || lim(.24 + .00027 * dist, .28, .58); f.T0 += Th * .5; const want = Math.min(80, 20 + .1 * Math.abs(dx)), room = Math.min(a[1], b[1]) - this.ceil() - this.k * 2.1; f.lift = Math.min(want, Math.max(6, room)); f.dip = want - f.lift > 24 ? Math.min(96, .13 * Math.abs(dx)) : 0; f.keep = grip?.keep; // 头顶没地方就从下面荡过去
+      const g = grip?.at || (() => { const [x, y] = to(); return [x + (i ? 1 : -1) * this.k * 1.25, y, 0, -1]; }), r = () => this.palm(i).r() * .75; this.stick(this.palm(i), g); this.reach(i, () => { const [x, y, nx, ny] = g(); return [x + nx * r(), y + ny * r()]; }, Th).catch(() => { }); f.thread = i; }
+    else if (style === 'jump') { f.T0 += .03; f.lift = 26 + .2 * Math.abs(dx) + .08 * Math.abs(dy); f.lift = Math.min(f.lift, Math.max(this.k * .7, Math.min(a[1], b[1]) - this.ceil() - this.k * 1.4)); f.T = T || lim(.26 + .00042 * dist, .28, .62); }
+    else { f.T = T || lim(.24 + .0003 * dist, .26, .55); f.lift = 0; }
+    const s = Math.max(1, dist); this.act({ name: '赶路', title: '赶路', steps: [{ until: '$there', hands: style === 'swing' ? { on: 'side', x: 1.3, y: -.35, size: .27 } : style === 'jump' ? 'out' : 'rest', eyes: 'open', look: [lim(dx / s, -.95, .95), lim(-dy / s, -.7, .7)], feel: 'quick' }, { for: .25, hands: 'rest', eyes: 'open', look: [0, 0], feel: 'bouncy' }] }); this.o.signals.there = 0;
+    if (!air && !hold) this.o.crouch.d += 3.2; return this.promise(f);
+  }
+  /** 拎起来、放手 */
+  grab() { this.run(async () => { }); this.flight = null; this.mode = 'drag'; this.o.free = true; this.act({ name: '被拎着', title: '被拎着', steps: [{ for: 60, hands: { on: 'side', x: 1.25, y: .5, size: .25 }, eyes: 'wide', look: 'free', wave: { 'hands.y': { amp: .12, hz: 2.2, alt: true } }, feel: 'quick' }] }); }
+  release() { this.mode = 'fall'; const s = hyp(...this.vel), m = 2200 / Math.max(2200, s); this.vel = this.vel.map(v => v * m); }
+
+  // —— 每一帧 ——
+  frame(dt) {
+    const h = Math.min(.05, dt) * this.rate, n = Math.max(1, Math.ceil(h * 120)); for (let i = 0; i < n; i++) this.tick(h / n); this.render();
+  }
+  tick(dt) {
+    this.time += dt; for (const w of [...this.waits]) if ((w.t -= dt) <= 0) { this.waits.splice(this.waits.indexOf(w), 1); w.done(); }
+    const [px, py] = this.foot, f = this.flight, o = this.o; let landed = null;
+    if (f) { f.t += dt; const b = f.to(), s = f.t - f.T0, u = lim(s / f.T, 0, 1), e = Math.exp(-f.t / .07) * f.t, up = b[1] < f.a[1];
+      let x, y; if (f.style === 'swing') { const w = 1 - (1 - u) ** 1.4; x = smooth(w); y = smooth(up ? w ** .86 : w ** 1.12); const q = smooth(w), arch = Math.sin(Math.PI * q); y = f.a[1] + (b[1] - f.a[1]) * y - arch * (f.dip ? f.lift * 2 * q ** 2 - f.dip * 1.5 * (1 - q) : f.lift); }
+      else if (f.style === 'jump') { const w = u; x = w; const H = f.lift + Math.max(0, f.a[1] - b[1]), d = b[1] - f.a[1], r = Math.sqrt(H) / (Math.sqrt(H) + Math.sqrt(Math.max(1, H + d))); y = f.a[1] - H + H * ((w - r) / r) ** 2 * (w < r ? 1 : 0) + (w < r ? 0 : (H + d) * ((w - r) / (1 - r)) ** 2); }
+      else { x = smooth(u); y = f.a[1] + (b[1] - f.a[1]) * x - (f.hold ? 14 * Math.sin(Math.PI * x) : 0); }
+      this.foot = [f.a[0] + (b[0] - f.a[0]) * x + f.v0[0] * e, y + f.v0[1] * e]; if (s > 0) o.free = true;
+      if (u >= 1) { landed = f; this.foot = [...b]; } }
+    else if (this.mode === 'drag') { const [tx, ty] = this.pull, w = 6.283 * 5; for (const [i, t] of [[0, tx], [1, ty]]) { this.vel[i] += (w * w * (t - this.foot[i]) - 1.5 * w * this.vel[i]) * dt; this.foot[i] += this.vel[i] * dt; } }
+    else if (this.mode === 'fall') { this.vel[1] += 2600 * dt; this.foot = [px + this.vel[0] * dt, py + this.vel[1] * dt]; const r = this.k * 1.1; if (this.foot[0] < r || this.foot[0] > innerWidth - r) { this.foot[0] = lim(this.foot[0], r, innerWidth - r); this.vel[0] *= -.5; }
+      const l = this.vel[1] > 0 && this.ledges().filter(l => py <= l.y + 1 && this.foot[1] >= l.y && this.foot[0] > l.x0 && this.foot[0] < l.x1).sort((a, b) => a.y - b.y)[0]; if (l || this.foot[1] > innerHeight) { this.mode = null; const spot = l ? this.spot(l, this.foot[0]) : (x => () => [x, innerHeight - 1])(this.foot[0]); this.foot = [...spot()]; landed = { to: spot, fall: true }; } }
+    else this.foot = [...this.where()];
+    if (!landed && this.mode !== 'fall' && this.mode !== 'drag') this.vel = [(this.foot[0] - px) / dt, (this.foot[1] - py) / dt];
+    const L = this.lean, moving = f || this.mode, want = moving ? lim(this.vel[0] * .00022, -.3, .3) : 0, w = 6.283 * 4.5; L.d += (w * w * (want - L.v) - 1.2 * w * L.d) * dt; L.v += L.d * dt; o.lean = L.v;
+    if (f?.hold && this.held === f.hold) { const H = f.hold; H.t += dt; const m = smooth(lim(H.t / .14, 0, 1)), x = H.from[0] + (this.foot[0] + H.dx - H.from[0]) * m, y = H.from[1] + (this.foot[1] + (H.dy ?? 7) - H.from[1]) * m; H.at = [x, y]; o.hands[H.hand].pin = [x / this.k, -y / this.k]; const c = H.curtain; c.hold = Math.max(H.min ?? 0, x - H.x0); c.gy = Math.max(0, y - H.y0); if ((f.t - f.T0) / f.T > (H.until ?? .62)) { c.hold = null; this.held = null; this.drop(H.hand); } }
+    for (const i of [0, 1]) { const t = this.trips[i]; if (!t) continue; t.t += dt; const u = lim(t.t / t.T, 0, 1), e = 1 - (1 - u) ** 2.4, b = t.to(), d = [b[0] - t.from[0], b[1] - t.from[1]], q = 4 * e * (1 - e) * t.arc; const p = [t.from[0] + d[0] * e + Math.sign(d[0] || 1) * d[1] * q * .5, t.from[1] + d[1] * e - Math.abs(d[0]) * q]; o.hands[i].pin = [p[0] / this.k, -p[1] / this.k]; if (u >= 1) t.done(); }
+    if (landed) { this.flight = null; o.signals.there = 1; o.free = false; const v = landed.fall ? 7 : f.style === 'jump' ? 6 : 3.6; o.crouch.d += v; this.where = landed.to; this.vel = [0, 0]; this.stick(this.step_, this.floor(this.where)); if (landed.fall) { this.act({ name: '落地', steps: [{ for: .5, hands: 'rest', eyes: 'shut', feel: 'bouncy' }, { for: .5, eyes: 'open' }] }); this.dropped?.(); } else { if (f.thread != null && !f.keep) this.drop(f.thread); f.done(); } }
+    this.sync(); o.update(dt); for (const c of this.curtains) c.step(dt); for (const m of this.minis) this.jog(m, dt); this.minis = this.minis.filter(m => !m.gone); this.wet(dt);
+  }
+  /** 边 l 上离 x 最近的地方，跟着那个元素走 */
+  spot(l, x) { const r = this.k * 1.3, u = lim(x, l.x0 + r, Math.max(l.x0 + r, l.x1 - r)) - l.x0; return () => { const n = l.now?.() || l; return [lim(n.x0 + u, n.x0 + r, Math.max(n.x0 + r, n.x1 - r)), n.y]; }; }
+  wet(dt) {
+    this.wets = this.wets.filter(w => { const { r, c, G } = w.thing, [X, Y, nx, ny] = w.edge(), [cx, cy] = c(), R = r(), d = (cx - X) * nx + (cy - Y) * ny, t = (cx - X) * -ny + (cy - Y) * nx; w.at = [X - ny * t, Y + nx * t, nx, ny, R, d];
+      if (!w.on) { if (d < R + 1.5 && d > -R && Math.abs(t) < R + 3) w.on = true; else return (w.age = (w.age || 0) + dt) < 2; }
+      const off = w.thing.free?.(); w.k += ((off ? 0 : 1) - w.k) * (1 - Math.exp(-dt / .05)); const g = Math.max(0, d - R); if (g > (off ? Math.max(2, G * w.k) : G) || off && w.k < .1 || d < -R || Math.abs(t) > 60) { this.bumps.push({ at: w.at, h: Math.min(5, G * .4), w: R * w.thing.M * 1.3 + 2, t: 0 }); return false; }
+      w.m = Math.sqrt(Math.max(0, R * R - d * d)) + R * w.thing.M * w.k * (1 - .8 * g / G); return true; });
+    this.bumps = this.bumps.filter(b => (b.t += dt) < .3);
+  }
+
+  // —— 跑腿的小人：一只手变的 ——
+  /** 右手变成小人，to() 是它要去站的地方；返回这个小人 */
+  send(i, to) { const h = this.o.hands[i], [x, y] = this.hand(i), m = { x, y: y + h.size.v * this.k, r0: h.size.v * this.k, r: this.k * .36, side: i ? 1 : -1, age: 0, vy: 0, to, rest: .85, seed: Math.random() }; h.gone = .95; this.minis.push(m); return m; }
+  jog(m, dt) {
+    m.age += dt; if (m.rest > 0) { m.rest -= dt; return; } const [tx, ty] = m.to(), dx = tx - m.x, dy = ty - m.y, D = hyp(dx, dy);
+    if (!m.hop) { m.vy = 0; if (D < 2) { m.x = tx; m.y = ty; if (m.then) { m.then(m); m.then = null; } if (m.idle && (m.nap = (m.nap ?? 1 + m.seed) - dt) < 0) { m.nap = .5 + Math.random() * 2.2; m.hop = { x: m.x, y: m.y, t: 0, T: .24, H: 7, n: 1 }; } return; }
+      const n = Math.ceil(D / 84), T = lim(1.1 / n, .16, .27); if (Math.abs(dx) > 4) m.side = Math.sign(dx); m.hop = { x: m.x, y: m.y, t: 0, T, H: lim(D / n * .34, 8, 28), n }; }
+    const h = m.hop; h.t += dt; const u = Math.min(1, h.t / h.T), q = 1 / h.n, gx = h.x + (tx - h.x) * q, gy = h.y + (ty - h.y) * q; m.x = h.x + (gx - h.x) * u; m.y = h.y + (gy - h.y) * u - 4 * h.H * u * (1 - u); m.vy = (1 - 2 * u) * 4; if (u >= 1) m.hop = null;
+  }
+
+  // —— 画：只擦、只画有东西的那几块 ——
+  render() {
+    const c = this.ctx ||= this.canvas.getContext('2d'), d = this.dpr, k = this.k, W = this.canvas.width, H = this.canvas.height, [mx, my] = this.mid(), f = this.o.frame(), boxes = [];
+    const box = (x0, y0, x1, y1) => { const X = Math.max(0, Math.floor(x0 * d)), Y = Math.max(0, Math.floor(y0 * d)); return [X, Y, Math.max(1, Math.min(W, Math.ceil(x1 * d)) - X), Math.max(1, Math.min(H, Math.ceil(y1 * d)) - Y)]; };
+    let x0 = mx - 3.6 * k, x1 = mx + 3.6 * k, y0 = my - 3.6 * k, y1 = my + 2.2 * k; for (const h of f.hands) { x0 = Math.min(x0, (h.x - 1) * k); x1 = Math.max(x1, (h.x + 1) * k); y0 = Math.min(y0, (-h.y - 1) * k); y1 = Math.max(y1, (-h.y + 1) * k); }
+    const near = m => Math.abs(m.x - mx) < k * 3.4 && Math.abs(m.y - my) < k * 3.4, one = m => ({ shape: 'mini', x: m.x / k, y: -(m.y - m.r * (m.age < .6 ? .6 + .4 * m.age / .6 : 1)) / k, r: m.r / k, r0: m.r0 / k, side: m.side, age: m.age, left: 9, vy: m.vy, seed: m.seed, t: 0 }), far = [];
+    for (const m of this.minis) near(m) ? (f.parts.push(one(m)), x0 = Math.min(x0, m.x - 22), x1 = Math.max(x1, m.x + 22), y0 = Math.min(y0, m.y - 30), y1 = Math.max(y1, m.y + 12)) : far.push(m);
+    c.setTransform(1, 0, 0, 1, 0, 0); for (const b of this.old) c.clearRect(...b);
+    const main = box(x0, y0, x1, y1), kd = k * d; boxes.push(main); draw(c, W, H, f, { color: this.ink, view: [W / kd, H / kd], cx: W / 2 / kd, cy: -H / 2 / kd, box: main });
+    c.save(); c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = c.strokeStyle = this.ink; c.lineCap = c.lineJoin = 'round';
+    for (const m of far) { const b = box(m.x - 24, m.y - 40, m.x + 24, m.y + 12); boxes.push(b); c.save(); c.setTransform(kd, 0, 0, -kd, 0, 0); thing(c, one(m), 1 / kd); c.restore(); }
+    const F = this.flight; if (F?.thread != null) this.thread(c, F.thread, mx, my);
+    for (const w of this.wets) if (w.on && w.at) { const [X, Y, nx, ny, R, D] = w.at; neck(c, X, Y, nx, ny, R, Math.max(D, -R * .2), w.m); boxes.push(box(X - 40, Y - 40, X + 40, Y + 40)); }
+    for (const b of this.bumps) { const [X, Y, nx, ny] = b.at, h = b.h * Math.exp(-b.t / .05) * Math.cos(b.t * 22), g = b.w * (1 + b.t * 3); c.beginPath(); const at = (t, n) => [X - ny * t + nx * n, Y + nx * t + ny * n]; c.moveTo(...at(-g, 0)); c.bezierCurveTo(...at(-g * .4, 0), ...at(-g * .4, h), ...at(0, h)); c.bezierCurveTo(...at(g * .4, h), ...at(g * .4, 0), ...at(g, 0)); c.closePath(); if (h > .15) c.fill(); boxes.push(box(X - 40, Y - 40, X + 40, Y + 40)); }
+    c.restore(); this.old = boxes;
+  }
+  /** 甩出去的手和身体之间：近的时候连着一条脖子，拉远了断成两截，各自拖着尾巴 */
+  thread(c, i, mx, my) {
+    const [hx, hy] = this.hand(i), k = this.k, dx = hx - mx, dy = hy - my, D = hyp(dx, dy) - k * .9, r = this.palm(i).r(); if (D < r * .5) return; const L = D + k * .9, ux = dx / L, uy = dy / L, sag = lim(D * .05, 0, 14), N = 40, thin = 2.4 - D / (k * 2.6), near = lim(1 + thin / 2.5, 0, 1), fly = this.trips[i]?.t < this.trips[i]?.T ? 1 : near, up = [], dn = [];
+    const flush = () => { if (up.length > 1) { c.beginPath(); for (const p of up.concat(dn.reverse())) c.lineTo(...p); c.closePath(); c.fill(); } up.length = 0; dn.length = 0; };
+    for (let j = 0; j <= N; j++) { const s = j / N, t = s < .5 ? 2 * s * s : 1 - 2 * (1 - s) ** 2, l = t * D, w = Math.min(k * .4 * (1 - t) + r * .85 * t, near * k * .4 * Math.exp(-((l / (k * .55)) ** 1.3)) + fly * r * .85 * Math.exp(-(((D - l) / (k * 1.1)) ** 1.15)) + thin), x = mx + ux * (k * .9 + l), y = my + uy * (k * .9 + l) + sag * 4 * t * (1 - t); if (w < .25) { flush(); continue; } up.push([x - uy * w, y + ux * w]); dn.push([x + uy * w, y - ux * w]); }
+    flush();
+  }
+}
+
+const ACTIONS = [{"ooo":1,"name":"idle","title":"发呆","about":"站着呼吸，眨眼，东张西望","steps":[{"for":[2.5,5],"eyes":"open","hands":"rest","look":"free"}]},{"ooo":1,"name":"wake","title":"醒来","about":"先睁开一条缝，再睁大，伸个懒腰","when":{"events":["wake"],"hours":[6,8]},"steps":[{"for":0.7,"body":{"squash":0.22},"eyes":"shut","feel":"soft"},{"for":0.5,"eyes":"sleepy","look":[0.3,0],"feel":"soft"},{"for":0.9,"body":{"squash":-0.2},"hands":"up","eyes":"shut","feel":"soft"},{"for":0.6,"body":{"squash":0.05},"hands":"rest","eyes":"wide","look":[0,0],"feel":"bouncy","blink":true}]},{"ooo":1,"name":"read","title":"翻书","about":"捧着书一行行看，看完翻一页，偶尔看到妙处","props":{"page":{"on":"face","at":[0,-0.5],"shapes":[{"path":"M.03 -.34 L.03 .22 C.2 .32 .42 .32 .6 .27 L.6 -.29 C.42 -.24 .2 -.24 .03 -.34Z"}]},"book":{"on":"face","at":[0,-0.5],"shapes":[{"path":"M-.03 -.4 L-.03 .24 C-.2 .36 -.45 .36 -.66 .3 L-.66 -.34 C-.45 -.28 -.2 -.28 -.03 -.4Z M.03 -.4 L.03 .24 C.2 .36 .45 .36 .66 .3 L.66 -.34 C.45 -.28 .2 -.28 .03 -.4Z"}]}},"when":{"events":["reading"]},"tags":["work"],"steps":[{"for":0.5,"left":{"on":"book","x":-0.7,"y":-0.08,"size":0.2},"right":{"on":"book","x":0.7,"y":-0.08,"size":0.2},"eyes":"open","look":[0,-0.3]},{"repeat":[2,3],"steps":[{"for":[1.5,2.6],"body":{"tilt":0.03},"left":{"on":"book","x":-0.7,"y":-0.08,"size":0.2},"right":{"on":"book","x":0.7,"y":-0.08,"size":0.2},"eyes":{"pose":"open","y":0.22},"look":[0,-0.25],"wave":{"look.x":{"amp":0.55,"hz":0.75,"shape":"scan"}},"feel":"easy"},{"for":0.18,"left":{"on":"book","x":-0.7,"y":-0.08,"size":0.2},"right":{"on":"book","x":0.5,"y":0.3,"size":0.2},"props":{"page":{"sx":0.6,"y":-0.3}},"look":[0.3,-0.25],"feel":"quick"},{"for":0.2,"left":{"on":"book","x":-0.7,"y":-0.08,"size":0.2},"right":{"on":"book","x":-0.2,"y":0.3,"size":0.2},"props":{"page":{"sx":-0.5,"y":-0.28}},"look":[-0.1,-0.25],"feel":"quick"},{"for":0.24,"left":{"on":"book","x":-0.7,"y":-0.08,"size":0.2},"right":{"on":"book","x":0.7,"y":-0.08,"size":0.2},"props":{"page":{"sx":-1,"y":-0.5}},"look":[-0.5,-0.25],"feel":"quick"},{"for":0.05,"props":{"page":{"sx":1,"now":true}}},{"pick":[[{"for":0.8,"body":{"tilt":0.03},"left":{"on":"book","x":-0.7,"y":-0.08,"size":0.2},"right":{"on":"book","x":0.7,"y":-0.08,"size":0.2},"eyes":{"pose":"open","y":0.22},"look":[0,-0.25],"wave":{"look.x":{"amp":0.55,"hz":0.75,"shape":"scan"}},"feel":"easy"}],[{"for":0.8,"left":{"on":"book","x":-0.7,"y":-0.08,"size":0.2},"right":{"on":"book","x":0.7,"y":-0.08,"size":0.2},"eyes":"wide","look":[0,-0.1],"feel":"bouncy"}],[{"for":0.7,"body":{"tilt":-0.05},"left":{"on":"book","x":-0.7,"y":-0.08,"size":0.2},"right":{"on":"book","x":0.7,"y":-0.08,"size":0.2},"eyes":"squint","look":[0,-0.3]}]]}]},{"for":0.6,"left":{"on":"book","x":-0.7,"y":-0.08,"size":0.2},"right":{"on":"book","x":0.7,"y":-0.08,"size":0.2},"eyes":"happy","look":[0,0]}]},{"ooo":1,"name":"wait","title":"等结果","about":"守着沙漏，手指敲地，凑近看一眼，漏完了翻过来接着等","props":{"glass":{"at":[1.95,-0.39],"shapes":[{"sand":true}]}},"when":{"events":["waiting"]},"tags":["work"],"steps":[{"for":1.6,"body":{"tilt":0.05,"x":-0.35},"left":{"on":"world","x":-1.55,"y":-0.6,"size":0.24},"eyes":"open","look":[0.6,-0.2],"wave":{"left.y":{"amp":0.16,"hz":3.1,"shape":"tap"}},"props":{"glass":{"v":0.25}}},{"for":1,"body":{"x":-0.05,"tilt":0.16},"eyes":"squint","look":[0.9,-0.2],"props":{"glass":{"v":0.42}},"feel":"soft"},{"for":0.9,"body":{"x":-0.35,"tilt":-0.06},"eyes":"sleepy","look":[-0.4,0.5],"props":{"glass":{"v":0.58}},"feel":"soft"},{"for":1.5,"body":{"tilt":0.05,"x":-0.35},"left":{"on":"world","x":-1.55,"y":-0.6,"size":0.24},"eyes":"open","look":[0.2,-0.3],"wave":{"left.y":{"amp":0.16,"hz":3.1,"shape":"tap"}},"props":{"glass":{"v":0.85}}},{"for":0.9,"body":{"x":-0.2,"tilt":0.1},"eyes":"wide","look":[0.9,-0.2],"props":{"glass":{"v":1}}},{"for":0.3,"right":{"on":"glass","x":-0.34,"y":0,"size":0.24},"eyes":"open","look":[0.9,0]},{"for":0.65,"right":{"on":"glass","x":-0.34,"y":0,"size":0.24},"eyes":"open","look":[0.9,0],"props":{"glass":{"tilt":3.1416}},"feel":"easy"},{"for":0.05,"props":{"glass":{"tilt":0,"v":0,"now":true}}},{"for":0.9,"body":{"x":-0.35,"tilt":0},"hands":"rest","eyes":"open","look":[0.5,-0.1],"props":{"glass":{"v":0.14}}}]},{"ooo":1,"name":"peek","title":"探头","about":"跳到屏幕外面，露出半个脸，看见你就缩回去，再慢慢出来","offstage":true,"tags":["fidget"],"weight":0.35,"steps":[{"until":"landed","hop":0.22,"body":{"x":"$edge*0.35"},"eyes":"open","look":[0.8,0],"feel":"easy"},{"until":"landed","hop":0.22,"body":{"x":"$edge*0.72"},"eyes":"open","look":[0.8,0],"feel":"easy"},{"until":"landed","hop":0.22,"body":{"x":"$edge+1.5"},"eyes":"open","look":[0.8,0],"feel":"easy"},{"for":0.7,"body":{"x":"$edge+1.6"}},{"for":1.1,"body":{"x":"$edge+0.35","tilt":-0.22},"left":{"on":"side","x":0.95,"y":-0.35,"size":0.24},"eyes":"open","look":[-0.7,0],"feel":"soft"},{"for":0.35,"body":{"x":"$edge+0.35","tilt":-0.22},"left":{"on":"side","x":0.95,"y":-0.35,"size":0.24},"eyes":"wide","look":[-0.6,0.1],"feel":"quick"},{"for":0.8,"body":{"x":"$edge+1.6","tilt":0},"eyes":"wide","look":[-0.6,0],"feel":"quick"},{"for":1.4,"body":{"x":"$edge+0.6","tilt":-0.18},"left":{"on":"side","x":0.95,"y":-0.35,"size":0.24},"eyes":"open","look":[-0.7,0],"feel":"limp"},{"for":0.8,"body":{"x":"$edge+0.1","tilt":-0.12},"left":{"on":"side","x":0.95,"y":-0.35,"size":0.24},"eyes":"happy","look":[-0.5,0],"feel":"soft"},{"until":"landed","hop":0.22,"body":{"x":"$edge*0.65"},"eyes":"open","look":[-0.6,0],"feel":"easy","hands":"rest"},{"until":"landed","hop":0.22,"body":{"x":"$edge*0.3"},"eyes":"open","look":[-0.6,0],"feel":"easy"},{"until":"landed","hop":0.22,"body":{"x":0},"eyes":"open","look":[-0.3,0],"feel":"easy"},{"for":0.5,"eyes":"happy","look":[0,0]}]},{"ooo":1,"name":"doze","title":"打瞌睡","about":"头一点一点往下沉，猛地惊醒，假装没睡","when":{"hours":[13,15]},"tags":["fidget"],"weight":0.6,"steps":[{"for":0.9,"body":{"tilt":0.05},"eyes":"sleepy","look":[0,-0.2],"feel":"limp"},{"for":0.9,"body":{"tilt":0.2},"eyes":"shut","look":[0.1,-0.5],"feel":"limp"},{"for":0.45,"body":{"tilt":0.08},"eyes":"sleepy","look":[0,-0.2],"feel":"easy"},{"for":1.5,"body":{"tilt":0.36},"eyes":"shut","look":[0.2,-0.7],"feel":"limp","emit":{"z":{"burst":1}}},{"for":1,"body":{"tilt":0.46},"eyes":"shut","look":[0.2,-0.8],"feel":"limp"},{"for":0.55,"hop":0.12,"body":{"tilt":-0.04},"hands":"out","eyes":"wide","look":[0,0.1],"feel":"quick","blink":false},{"for":0.45,"body":{"tilt":0},"hands":"rest","eyes":"wide","look":[-0.8,0],"feel":"quick"},{"for":0.45,"eyes":"wide","look":[0.8,0],"feel":"quick"},{"for":0.9,"eyes":"happy","look":[0,0]}]},{"ooo":1,"name":"rain","title":"打伞","about":"雨点砸在头上，赶紧撑开伞，听雨顺着伞边滴下来","props":{"umbrella":{"on":"right","tilt":-0.17,"sx":0.13,"hidden":true,"roof":{"x":0,"y":1.62,"r":1.7,"h":0.93},"shapes":[{"path":"M-1.7 1.62 C-1.6 2.22 -.8 2.55 0 2.55 C.8 2.55 1.6 2.22 1.7 1.62 Q1.42 1.82 1.13 1.62 Q.85 1.82 .57 1.62 Q.28 1.82 0 1.62 Q-.28 1.82 -.57 1.62 Q-.85 1.82 -1.13 1.62 Q-1.42 1.82 -1.7 1.62Z"},{"line":[[0,2.5],[0,2.68]],"w":0.08},{"line":[[0,1.7],[0,-0.3]],"w":0.08},{"path":"M0 -.3 C0 -.56 .28 -.56 .28 -.34","w":0.08}]}},"when":{"events":["rain"]},"tags":["weather"],"steps":[{"for":0.9,"eyes":"open","look":[0,0.7],"emit":{"rain":{"rate":25}},"feel":"soft"},{"for":0.8,"body":{"squash":0.2},"hands":"cheeks","eyes":"squint","look":[0,0],"emit":{"rain":{"rate":60}}},{"for":0.35,"left":"rest","right":{"on":"side","x":0.92,"y":-0.18,"size":0.25},"eyes":"open","look":[0.6,-0.2],"props":{"umbrella":{"show":1}},"emit":{"rain":{"rate":60}}},{"for":0.3,"right":{"on":"side","x":0.92,"y":-0.18,"size":0.25},"eyes":"shut","props":{"umbrella":{"sx":1}},"emit":{"rain":{"rate":60}},"feel":"bouncy"},{"for":1.8,"body":{"tilt":0.04},"right":{"on":"side","x":0.92,"y":-0.18,"size":0.25},"eyes":"wide","look":[0.1,0.8],"emit":{"rain":{"rate":60}},"feel":"soft"},{"for":2.4,"right":{"on":"side","x":0.92,"y":-0.18,"size":0.25},"eyes":"happy","look":[0,0.2],"wave":{"body.tilt":{"amp":0.05,"hz":0.7}},"emit":{"rain":{"rate":60}}},{"for":1,"right":{"on":"side","x":0.92,"y":-0.18,"size":0.25},"eyes":"open","look":[-0.3,0.7],"emit":{"rain":{"rate":12}},"feel":"soft"},{"for":0.45,"right":{"on":"side","x":0.92,"y":-0.18,"size":0.25},"eyes":"open","look":[0.3,0.3],"props":{"umbrella":{"sx":0.13}},"feel":"easy"},{"for":0.4,"hands":"rest","props":{"umbrella":{"show":0}},"eyes":"happy","look":[0,0]}]},{"ooo":1,"name":"bedtime","title":"催你睡觉","about":"戴上睡帽，打个哈欠，看看你，伸手把灯拉灭，在黑暗里睡着","props":{"cap":{"on":"head","hidden":true,"shapes":[{"path":"M-.6 -.09 C-.33 .19 .33 .19 .6 -.09","w":0.15},{"path":"M.5 .17 C.42 .6 .22 .95 -.1 .95 C-.5 .95 -.85 .75 -1.0 .42 C-.8 .55 -.6 .58 -.45 .5 C-.5 .4 -.52 .3 -.5 .17 C-.2 .32 .2 .32 .5 .17Z"},{"dot":[-1.02,0.32,0.15]}]},"lamp":{"at":[1.35,5],"shapes":[{"line":[[0,0.3],[0,3.5]],"w":0.06},{"path":"M-.2 .35 L.2 .35 L.58 -.1 L-.58 -.1Z"},{"dot":[0,-0.13,0.17]}]},"chain":{"at":[1.72,4.85],"shapes":[{"line":[[0,0],[0,-0.78]],"w":0.035},{"dot":[0,-0.82,0.07]}]}},"when":{"events":["bedtime"],"hours":[22,24]},"steps":[{"for":0.6,"eyes":"sleepy","look":[0,0.1],"feel":"soft"},{"for":0.45,"hands":"up","eyes":"open","look":[0,0.7]},{"for":0.4,"hands":{"on":"side","x":0.6,"y":1.05,"size":0.24},"eyes":"open","look":[0,0.7],"props":{"cap":{"show":1}},"feel":"quick"},{"for":0.5,"hands":"rest","eyes":"happy","look":[0,0]},{"for":1.4,"body":{"tilt":-0.1,"size":1.05},"hands":"out","eyes":"shut","look":[0,0.3],"mouth":0.27,"feel":"soft"},{"for":0.7,"body":{"tilt":0,"size":1},"hands":"rest","eyes":"sleepy","look":[0,0],"mouth":0},{"for":0.7,"right":{"on":"chain","x":0,"y":-0.82,"size":0.24},"eyes":"sleepy","look":[0.6,0.6],"props":{"lamp":{"y":2.35},"chain":{"y":2.2}},"feel":"easy"},{"for":0.18,"right":{"on":"chain","x":0,"y":-0.82,"size":0.24},"eyes":"open","look":[0.5,0.5],"props":{"chain":{"y":1.85}},"feel":"stiff"},{"for":0.5,"right":{"on":"chain","x":0,"y":-0.82,"size":0.24},"eyes":"sleepy","look":[0,0],"dark":[1.35,2.2],"props":{"chain":{"y":2.2}},"feel":"easy"},{"for":0.8,"body":{"tilt":0.1},"hands":"rest","eyes":"sleepy","look":[0,-0.2],"props":{"lamp":{"y":5},"chain":{"y":4.85}},"feel":"soft"},{"repeat":2,"steps":[{"for":1.2,"body":{"tilt":0.18,"size":1.03},"eyes":"shut","look":[0.1,-0.3],"feel":"limp","emit":{"z":{"burst":1,"x":0.8}}},{"for":1.2,"body":{"tilt":0.18,"size":0.98},"eyes":"shut","look":[0.1,-0.3],"feel":"limp"}]}]},{"ooo":1,"name":"helpers","title":"叫帮手","about":"看着自己的手，手睁开眼睛、长出小手，变成一个小的自己跑去干活；身体边上再冒出一只新手","when":{"events":["delegate"]},"tags":["work"],"steps":[{"for":0.5,"right":{"on":"side","x":1.72,"y":0.1,"size":0.27},"body":{"tilt":0.04},"eyes":"open","look":[0.9,0.05],"feel":"easy"},{"for":0.85,"right":{"on":"side","x":1.72,"y":0.1,"size":0.27},"eyes":"wide","look":[0.95,0.1],"emit":{"mini":{"burst":1,"hand":"right"}},"feel":"soft"},{"for":0.5,"right":"rest","body":{"tilt":0},"eyes":"open","look":[0.9,-0.4],"feel":"bouncy"},{"for":0.4,"left":{"on":"side","x":1.72,"y":0.1,"size":0.27},"body":{"tilt":-0.04},"eyes":"open","look":[-0.9,0.05],"feel":"easy"},{"for":0.85,"left":{"on":"side","x":1.72,"y":0.1,"size":0.27},"eyes":"wide","look":[-0.95,0.1],"emit":{"mini":{"burst":1,"hand":"left"}},"feel":"soft"},{"for":0.5,"left":"rest","body":{"tilt":0},"eyes":"open","look":[-0.9,-0.4],"feel":"bouncy"},{"for":0.35,"right":{"on":"side","x":1.72,"y":0.1,"size":0.27},"body":{"tilt":0.04},"eyes":"open","look":[0.9,0.05],"feel":"easy"},{"for":0.85,"right":{"on":"side","x":1.72,"y":0.1,"size":0.27},"eyes":"wide","look":[0.95,0.1],"emit":{"mini":{"burst":1,"hand":"right"}},"feel":"soft"},{"for":0.5,"right":"rest","body":{"tilt":0},"eyes":"open","look":[0.9,-0.4],"feel":"bouncy"},{"for":1.2,"right":{"on":"side","x":1.3,"y":0.85,"size":0.28},"body":{"tilt":0.08},"eyes":"happy","look":[0.4,0],"wave":{"right.x":{"amp":0.25,"hz":2.4}}},{"for":0.4,"hands":"rest","body":{"tilt":0},"eyes":"happy","look":[0,0]}]},{"ooo":1,"name":"high-five","title":"击掌","about":"伸出手等你来点；点到了就开心，没人理就尴尬地收回去","when":{"events":["high-five"]},"tags":["social"],"steps":[{"for":0.4,"right":{"on":"side","x":1.3,"y":0.6,"size":0.3},"eyes":"wide","look":[0,0.1]},{"for":4.5,"until":"$tap","body":{"tilt":0.07},"right":{"on":"side","x":1.3,"y":0.6,"size":0.46},"eyes":"wide","look":[0.1,0.1],"wave":{"right.size":{"amp":0.03,"hz":1.6},"right.y":{"amp":0.05,"hz":0.8}},"feel":"bouncy"},{"if":"$tap","steps":[{"for":0.14,"body":{"tilt":-0.12},"right":{"on":"side","x":1.15,"y":0.5,"size":0.34},"eyes":"shut","emit":{"pop":{"burst":11}},"feel":"stiff"},{"until":"landed","hop":0.5,"hands":"up","eyes":"happy","look":[0,0.2],"feel":"bouncy"},{"for":0.8,"hands":"rest","eyes":"happy","look":[0,0]}],"else":[{"for":0.7,"right":{"on":"side","x":1.3,"y":0.6,"size":0.36},"eyes":"open","look":[0.9,0.4],"feel":"soft"},{"for":0.6,"right":{"on":"side","x":1.3,"y":0.35,"size":0.3},"eyes":"open","look":[0,0],"feel":"soft"},{"for":1.1,"hands":"rest","body":{"tilt":-0.06},"eyes":"sad","look":[-0.6,-0.3],"feel":"limp"},{"for":0.6,"body":{"tilt":0},"eyes":"open","look":[-0.8,0.4]}]}]},{"ooo":1,"name":"poked","title":"被戳到","about":"往另一边一歪，看看是谁戳的","when":{"events":["poked"]},"steps":[{"for":0.22,"body":{"tilt":"$pokex*-0.3","x":"$pokex*-0.22"},"eyes":"shut","look":["$pokex*0.5","$pokey*0.5"],"feel":"stiff"},{"for":0.75,"body":{"tilt":"$pokex*-0.05","x":0},"eyes":"wide","look":["$pokex*0.9","$pokey*0.8"],"feel":"bouncy"},{"for":0.5,"body":{"tilt":0},"eyes":"open","look":[0,0]}]},{"ooo":1,"name":"dodge","title":"躲开","about":"被戳烦了，跳到一边，眯眼盯着你，过一会儿再挪回来","when":{"events":["poked-lots"]},"steps":[{"until":"landed","hop":0.35,"body":{"x":"$pokex*-1.4","tilt":0},"hands":"up","eyes":"wide","look":["$pokex*0.8",0],"feel":"quick","hold":true},{"for":1.1,"body":{"x":"$pokex*-1.4","tilt":"$pokex*-0.08"},"hands":"rest","eyes":"angry","look":["$pokex*0.7",0],"feel":"easy"},{"for":0.8,"body":{"x":"$pokex*-1.4"},"eyes":"squint","look":["$pokex*-0.7",0.2]},{"for":1,"body":{"x":0,"tilt":0},"eyes":"open","look":[0,0],"feel":"limp"}]},{"ooo":1,"name":"wave","title":"打招呼","about":"举起一只手挥一挥","when":{"events":["greet"]},"tags":["social"],"steps":[{"for":0.22,"body":{"tilt":-0.1,"squash":0.08},"eyes":"wide","look":[0.2,0.1]},{"for":[1.1,1.5],"body":{"tilt":0.13,"squash":-0.05},"right":{"on":"side","x":1.3,"y":0.85,"size":0.28},"eyes":"happy","look":[0.1,0.1],"wave":{"right.x":{"amp":0.28,"hz":2.6},"right.y":{"amp":0.06,"hz":5.2}},"feel":"bouncy"},{"for":0.4,"hands":"rest","body":{"tilt":0,"squash":0},"eyes":"open"}]},{"ooo":1,"name":"computer","title":"玩电脑","about":"噼里啪啦敲键盘，停下来凑近看，看懂了接着敲","props":{"laptop":{"at":[1.35,-1],"shapes":[{"line":[[-0.55,0.05],[0.5,0.05]],"w":0.1},{"line":[[0.5,0.05],[0.86,1.12]],"w":0.1}]}},"when":{"events":["working"]},"tags":["work"],"steps":[{"for":0.6,"body":{"x":-0.75},"left":{"on":"laptop","size":0.2,"x":-0.36,"y":0.36},"right":{"on":"laptop","size":0.2,"x":0.1,"y":0.36},"eyes":"open","look":[0.9,-0.4],"feel":"soft"},{"repeat":[2,3],"steps":[{"for":[1,1.9],"body":{"x":-0.75,"tilt":0.13,"squash":0.05},"left":{"on":"laptop","size":0.2,"x":-0.36,"y":0.36},"right":{"on":"laptop","size":0.2,"x":0.1,"y":0.36},"eyes":"open","look":[0.75,-0.25],"wave":{"left.y":{"amp":0.2,"hz":4.7,"shape":"tap"},"right.y":{"amp":0.2,"hz":5.3,"shape":"tap","phase":0.4},"body.squash":{"amp":0.02,"hz":2.5},"look.x":{"amp":0.09,"hz":0.8}},"feel":"quick"},{"pick":[[{"for":[0.7,1.1],"body":{"x":-0.62,"tilt":0.26},"left":{"on":"laptop","size":0.2,"x":-0.36,"y":0.36},"right":{"on":"laptop","size":0.2,"x":0.1,"y":0.36},"wave":{},"eyes":"squint","look":[0.95,-0.05],"feel":"easy"}],[{"for":0.9,"body":{"x":-0.8,"tilt":-0.04},"left":{"on":"laptop","size":0.2,"x":-0.36,"y":0.36},"right":"chin","eyes":"open","look":[0.4,0.8],"feel":"easy"}],[{"for":0.6,"body":{"x":-0.75,"tilt":0,"squash":-0.08},"left":{"on":"laptop","size":0.2,"x":-0.36,"y":0.36},"right":{"on":"laptop","size":0.2,"x":0.1,"y":0.36},"wave":{},"eyes":"wide","look":[0.8,0.1],"feel":"bouncy"}]]}]},{"for":0.8,"body":{"x":-0.75,"tilt":0.13,"squash":0.05},"left":{"on":"laptop","size":0.2,"x":-0.36,"y":0.36},"right":{"on":"laptop","size":0.2,"x":0.1,"y":0.36},"eyes":"open","look":[0.75,-0.25],"wave":{"left.y":{"amp":0.2,"hz":4.7,"shape":"tap"},"right.y":{"amp":0.2,"hz":5.3,"shape":"tap","phase":0.4},"body.squash":{"amp":0.02,"hz":2.5},"look.x":{"amp":0.09,"hz":0.8}},"feel":"quick"},{"for":0.6,"body":{"x":-0.75,"tilt":0},"hands":"rest","eyes":"happy","look":[0.3,0]}]},{"ooo":1,"name":"shake-off","title":"抖一抖","about":"像小狗甩水：先蹲稳闭眼，再从慢到快拧身体，越甩越小，最后睁眼。身上有雪就真的会甩掉","when":{"events":["clear"]},"tags":["weather"],"steps":[{"for":0.35,"body":{"squash":0.2},"eyes":"shut","look":[0,-0.2],"feel":"soft"},{"for":0.35,"body":{"squash":0.14},"hands":{"on":"side","x":1.12,"y":-0.25,"size":0.23},"eyes":"squint","wave":{"body.tilt":{"amp":0.35,"hz":3.2}},"feel":"quick","hold":true},{"for":[0.75,1],"body":{"squash":0.06},"hands":{"on":"side","x":1.22,"y":0,"size":0.23},"eyes":{"pose":"squint","squash":0.8},"wave":{"body.tilt":{"amp":0.6,"hz":4.8},"body.squash":{"amp":0.07,"hz":9.6},"body.x":{"amp":0.07,"hz":4.8,"phase":0.25}},"emit":{"drop":{"rate":34}},"feel":"stiff","hold":true},{"for":0.3,"body":{"squash":0.08},"hands":"rest","wave":{"body.tilt":{"amp":0.18,"hz":6}},"feel":"easy"},{"for":0.35,"body":{"squash":-0.08},"eyes":"wide","look":[0,0],"blink":true,"shed":0.8,"feel":"bouncy"},{"for":0.5,"body":{"squash":0},"eyes":"happy"}]},{"ooo":1,"name":"snow","title":"下雪","about":"雪花飘下来，在头顶堆成一顶帽子；抬头看，伸手去接","when":{"dates":["12-20..12-26"],"events":["snow"]},"tags":["weather","festival"],"steps":[{"for":2.4,"eyes":"wide","look":[0,0.8],"emit":{"snow":{"rate":12}},"feel":"soft"},{"for":2.4,"body":{"tilt":0.07},"right":{"on":"side","x":1.5,"y":0.15,"size":0.27},"eyes":"wide","look":[0.8,0.3],"emit":{"snow":{"rate":15}},"feel":"soft"},{"for":2.2,"body":{"tilt":0},"hands":"rest","eyes":"happy","look":[0,0.2],"emit":{"snow":{"rate":12}}}]},{"ooo":1,"name":"aha","title":"想到了","about":"突然睁大眼跳起来，竖起一只手","when":{"events":["idea"]},"steps":[{"for":0.12,"body":{"squash":0.15},"eyes":"open","feel":"quick"},{"for":0.45,"hop":0.35,"body":{"squash":-0.12},"eyes":"wide","right":{"on":"side","x":1.05,"y":1.05,"size":0.25},"look":[0,0.3],"emit":{"bang":{"burst":1,"x":0,"y":2}},"feel":"quick"},{"for":0.7,"body":{"squash":0},"eyes":"wide","look":[0,0.1]}]},{"ooo":1,"name":"cheer","title":"欢呼","about":"举着手连跳三下","when":{"events":["done"]},"tags":["social"],"steps":[{"repeat":3,"steps":[{"until":"landed","hop":[0.4,0.6],"hands":"up","eyes":"happy","look":[0,0.2],"emit":{"dust":{"burst":2}},"feel":"bouncy","hold":true},{"for":0.08,"hands":"up"}]},{"for":0.8,"hands":"rest","eyes":"happy","body":{"squash":-0.05},"wave":{"body.tilt":{"amp":0.09,"hz":2}},"feel":"bouncy"}]},{"ooo":1,"name":"dance","title":"跟着拍子跳","about":"每拍压一下，手左右摆；拍速用信号 bpm 给","when":{"events":["music"]},"tags":["social"],"steps":[{"repeat":[2,3],"steps":[{"for":1.1,"hands":"out","eyes":"happy","wave":{"body.squash":{"amp":0.13,"hz":1,"sync":"beat"},"body.tilt":{"amp":0.2,"hz":0.5,"sync":"beat"},"hands.y":{"amp":0.25,"hz":0.5,"sync":"beat","alt":true}},"emit":{"note":{"rate":1.4}},"feel":"bouncy"},{"for":1.1,"hands":"up","eyes":"happy","wave":{"body.squash":{"amp":0.13,"hz":1,"sync":"beat"},"body.tilt":{"amp":0.2,"hz":0.5,"sync":"beat"},"hands.y":{"amp":0.2,"hz":1,"sync":"beat","alt":true}},"feel":"bouncy"}]}]},{"ooo":1,"name":"follow","title":"盯着你的手指","about":"眼睛和身体跟着指针走","when":{"events":["pointer"]},"steps":[{"for":4,"body":{"tilt":"$px*0.18","x":"$px*0.25"},"eyes":"wide","look":"$pointer"}]},{"ooo":1,"name":"juggle","title":"玩自己的手","about":"两只手在头顶转圈，眼睛跟着转","tags":["fidget"],"steps":[{"for":0.3,"body":{"squash":0.1},"eyes":"open","look":[0,0.6]},{"for":[1.8,2.6],"left":{"on":"side","x":0,"y":1.55,"size":0.22},"right":{"on":"side","x":0,"y":1.55,"size":0.22},"eyes":"wide","look":[0,0.5],"wave":{"left.x":{"amp":-0.55,"hz":1.3},"left.y":{"amp":0.34,"hz":1.3,"phase":0.25},"right.x":{"amp":0.55,"hz":1.3,"phase":0.5},"right.y":{"amp":0.34,"hz":1.3,"phase":0.75},"look.x":{"amp":0.5,"hz":1.3},"look.y":{"amp":0.25,"hz":1.3,"phase":0.25},"body.x":{"amp":0.05,"hz":1.3}},"feel":"easy"},{"for":0.5,"hands":"rest","body":{"squash":0},"eyes":"happy","look":[0,0],"feel":"bouncy"}]},{"ooo":1,"name":"knock","title":"敲屏幕","about":"有事找你：凑近，用手敲两下玻璃","when":{"events":["notify"]},"tags":["social"],"steps":[{"for":0.35,"body":{"size":1.22,"tilt":0.08},"eyes":"wide","look":[0,0.1]},{"repeat":2,"steps":[{"for":0.42,"body":{"size":1.22,"tilt":0.08},"right":{"on":"face","x":1,"y":-0.25,"size":0.36},"eyes":"wide","look":[0.1,0.1],"wave":{"right.size":{"amp":0.12,"hz":4.8}},"feel":"quick"},{"for":0.42,"body":{"size":1.22,"tilt":0.03},"right":{"on":"side","x":1.25,"y":-0.15,"size":0.26},"eyes":"open","look":[0,0.1],"blink":true}]},{"for":0.6,"body":{"size":1.08,"tilt":0},"hands":"rest","eyes":"wide","look":[0,0]}]},{"ooo":1,"name":"listen","title":"听你说话","about":"一只手拢在耳边，随声音大小起伏（信号 loud）","when":{"events":["listen"]},"tags":["work"],"steps":[{"for":2.6,"body":{"tilt":0.12,"squash":"$loud*-0.25"},"right":{"on":"side","x":1.02,"y":0.4,"size":0.28},"eyes":"open","look":[0.3,0.1],"feel":"quick"}]},{"ooo":1,"name":"look-around","title":"找东西","about":"把手搭在额头上左右张望","when":{"events":["search"]},"tags":["fidget","work"],"steps":[{"for":0.8,"body":{"tilt":-0.16,"x":-0.12},"right":"brow","eyes":"squint","look":[-0.9,0]},{"for":0.9,"body":{"tilt":0.18,"x":0.12},"right":"brow","eyes":"open","look":[0.9,0]},{"for":0.4,"body":{"tilt":0,"x":0},"hands":"rest","eyes":"open","look":[0,0],"blink":true}]},{"ooo":1,"name":"new-year","title":"放烟花","about":"看着烟花升上去、炸开，跟着跳起来","when":{"dates":["12-31..01-02"],"events":["festival"]},"tags":["festival"],"steps":[{"for":0.55,"eyes":"open","look":[-0.7,-0.1],"emit":{"firework":{"burst":1,"at":[[-2.1,-1.7],[1.9,2.3]]}}},{"for":0.6,"eyes":"wide","look":[-0.8,0.8],"feel":"soft"},{"for":0.55,"eyes":"wide","look":[0.7,0.1],"emit":{"firework":{"burst":1,"at":[[1.6,2.1],[1.8,2.3]]}}},{"for":0.45,"hands":"cheeks","eyes":"wide","look":[0.8,0.8],"emit":{"firework":{"burst":1,"at":[[-0.4,0.4],[2.2,2.5]]}}},{"until":"landed","hop":0.6,"hands":"up","eyes":"happy","look":[0,0.4],"emit":{"firework":{"burst":1,"at":[[-2,-1.4],[1.7,2.1]]}},"hold":true},{"for":1,"hands":"up","eyes":"happy","look":[0,0.6],"emit":{"firework":{"burst":1,"at":[[1.2,1.9],[2,2.4]]}},"feel":"soft"},{"for":1,"hands":"rest","eyes":"happy","look":[0,0.3]}]},{"ooo":1,"name":"nod","title":"点头","about":"好的","when":{"events":["ok"]},"tags":["social"],"steps":[{"repeat":2,"steps":[{"for":0.17,"body":{"squash":0.16},"eyes":"open","look":[0,-0.8],"feel":"quick"},{"for":0.19,"body":{"squash":-0.03},"look":[0,0.25],"feel":"quick"}]},{"for":0.45,"eyes":"happy","look":[0,0]}]},{"ooo":1,"name":"nope","title":"摇头","about":"像 iOS 输错密码那样整个左右晃，越晃越小","when":{"events":["fail"]},"tags":["social"],"steps":[{"for":0.08,"eyes":"squint","look":[0,0],"feel":"quick"},{"for":0.75,"hands":{"on":"face","x":1.27,"y":-0.5},"eyes":"squint","look":[0,0],"wave":{"body.x":{"amp":0.42,"hz":5.2,"fade":true}},"feel":"stiff","hold":true},{"for":0.6,"hands":"rest","eyes":"sad","look":[0,-0.2]}]},{"ooo":1,"name":"puzzled","title":"疑惑","about":"歪头，一只眼大一只眼小，挠头","when":{"events":["confused"]},"tags":["work"],"steps":[{"for":1.6,"body":{"tilt":0.24},"right":{"on":"side","x":0.72,"y":0.86,"size":0.24},"eyes":{"pose":"open","left":{"size":0.2},"right":{"size":0.13}},"look":[0.1,0.3],"wave":{"right.x":{"amp":0.09,"hz":4}},"emit":{"ask":{"burst":1,"x":-0.5,"y":1.62}},"feel":"bouncy"},{"for":0.4,"body":{"tilt":0},"hands":"rest","eyes":"open","look":[0,0],"blink":true}]},{"ooo":1,"name":"shy","title":"害羞","about":"别过脸，捧着脸闭上眼，偷偷看你一眼又躲开","when":{"events":["praise"]},"tags":["social"],"steps":[{"for":0.3,"body":{"tilt":-0.12,"squash":0.08},"eyes":"open","look":[-0.7,-0.1]},{"for":1.1,"body":{"tilt":-0.17,"squash":0.16},"hands":"cheeks","eyes":{"pose":"shut","y":0.24},"look":[-0.3,0.1],"wave":{"body.tilt":{"amp":0.035,"hz":2.6}},"feel":"easy"},{"for":0.75,"body":{"tilt":-0.1,"squash":0.12},"hands":"cheeks","eyes":{"pose":"open","y":0.24},"look":[0.45,0.2]},{"for":0.5,"body":{"tilt":-0.17,"squash":0.17},"hands":"cheeks","eyes":{"pose":"shut","y":0.24},"look":[-0.4,0.1],"feel":"quick"},{"for":0.7,"body":{"tilt":0,"squash":0},"hands":"rest","eyes":"happy","look":[0,0]}]},{"ooo":1,"name":"sleep","title":"睡觉","about":"瘫下去打呼噜","when":{"events":["sleep"],"hours":[0,6]},"steps":[{"for":0.9,"eyes":"sleepy","body":{"squash":0.12},"feel":"soft","look":[0,-0.3]},{"repeat":[3,4],"steps":[{"for":1.3,"body":{"squash":0.2,"size":1.05},"eyes":"shut","look":[0,-0.4],"feel":"limp"},{"for":1.3,"body":{"squash":0.32,"size":0.98},"eyes":"shut","look":[0,-0.4],"feel":"limp","emit":{"z":{"burst":1}}}]}]},{"ooo":1,"name":"sneeze","title":"打喷嚏","about":"憋气，再憋，喷出去，愣一下","tags":["fidget"],"weight":0.5,"steps":[{"for":0.45,"body":{"squash":-0.08,"size":1.05},"eyes":"squint","look":[0,0.4],"feel":"soft"},{"for":0.45,"body":{"squash":-0.16,"size":1.12,"tilt":-0.18},"hands":"out","eyes":{"pose":"squint","squash":0.8},"look":[-0.2,0.7],"feel":"soft"},{"for":0.28,"body":{"tilt":0.3,"x":0.12,"size":0.95},"hands":"rest","eyes":"shut","emit":{"gust":{"burst":3},"drop":{"from":"mouth","burst":5,"speed":3.2}},"look":[0.5,-0.3],"shed":0.6,"feel":"stiff","hold":true},{"for":1.1,"body":{"tilt":0,"squash":0,"size":1,"x":0},"eyes":"wide","look":[0,0],"feel":"bouncy","blink":true}]},{"ooo":1,"name":"stretch","title":"伸懒腰","about":"往上抻长，再啪地松下来","tags":["fidget"],"steps":[{"for":0.4,"body":{"squash":0.18},"eyes":"sleepy","feel":"soft"},{"for":1,"body":{"squash":-0.3,"size":1.06},"hands":{"on":"side","x":0.62,"y":1.3,"size":0.25},"eyes":"shut","look":[0,0.3],"wave":{"body.tilt":{"amp":0.03,"hz":7}},"feel":"soft"},{"for":0.6,"body":{"squash":0.05,"size":1},"hands":"rest","eyes":"happy","look":[0,0],"feel":"bouncy"}]},{"ooo":1,"name":"think","title":"想事情","about":"一只手托着下巴，眼睛往上瞟","when":{"events":["think"]},"tags":["work"],"steps":[{"for":0.4,"body":{"tilt":-0.08},"eyes":"open","look":[0.3,0.5]},{"repeat":[2,3],"steps":[{"for":[0.8,1.3],"body":{"tilt":0.13,"squash":0.05},"right":"chin","eyes":"open","look":[[0.4,0.8],[0.6,0.9]],"feel":"soft"},{"for":[0.6,1],"body":{"tilt":0.05},"right":"chin","eyes":"squint","look":[[-0.8,-0.4],[0.5,0.9]],"feel":"soft"}]}]}];
+const $ = s => document.querySelector(s), narrow = () => innerWidth < 760, main = $('#main'), pages = $('#pages'), panel = $('#panel'), ask = $('#ask'), sideEl = $('#side');
+const TALK = [
+  ['g', '家里的事'], ['trip', '周末去哪儿', '附近能当天来回的有三个地方：湖边、旧城和植物园。', '湖边最省事，坐一趟车就到。旧城要走很多路，但好吃的多。植物园这个季节花不多，温室值得看。', '我倾向湖边。天气预报说周六晴，周日下午有雨。'],
+  ['cook', '冰箱里还剩什么', '还有半颗白菜、三个鸡蛋、一块豆腐。', '够做一锅白菜豆腐汤，再炒个蛋。二十分钟。'],
+  ['g', '项目'], ['dots', '会走路的小圆点', '它住在聊天区最上面这条线上，平时不动。', '有事的时候才离开：带你去别的对话，把侧面的分区拉开，或者替别人来敲门。', '它停下来的时候只停在边上，不停在字上。你打字、滚动的时候它也不动。', '点空白的地方，它会过去；按住它可以拎起来，松手会掉到下面最近的一条边上。'],
+  ['read', '读一篇论文', '这篇讲的是怎么让动画在被打断的时候也不跳。', '做法是记住当时的位置和速度，新的动作从那里接着走。', '另一半是节奏：起步慢一点，中间快，到的时候收住。'], ['site', '做一个网页', '首页已经能打开了，还差手机上的排版。', '下一步先把图片换小一点，现在第一屏要等两秒。'], ['bench', '跑一批测试', '一共六十四组，跑完四十一组。', '目前没有失败的。剩下的大约还要二十分钟。'],
+  ['g', '学习'], ['net', '计算机网络', '滑动窗口解决的是等待的问题：不用等上一个确认回来，就能接着发。', '窗口越大，路上能同时跑的东西越多。'], ['opt', '线性规划', '单纯形法从一个顶点走到相邻的、更好的顶点。', '走不动的时候，就是最优。'] ];
+$('#list').innerHTML = TALK.map(([id, t]) => id === 'g' ? `<div class="g">${t}</div>` : `<button class="row" data-id="${id}"><b></b><span>${t}</span></button>`).join('');
+const rowOf = id => $(`.row[data-id="${id}"]`), mark = (id, c, word = '') => { const r = rowOf(id); r.classList.remove('run', 'new', 'ask'); if (c) r.classList.add(c); r.querySelector('em')?.remove(); if (word) r.insertAdjacentHTML('beforeend', `<em>${word}</em>`); }; mark('bench', 'run'); mark('site', 'run');
+
+// —— 版面：侧面分区的边、聊天页的边都是帘子 ——
+let open = false, cur = 'dots', tab = 'web', subs = [], shift = { v: 0, d: 0 };
+const box = () => main.getBoundingClientRect(), openX = () => narrow() ? main.clientWidth * .12 : Math.round(main.clientWidth * (main.clientWidth > 900 ? .56 : .5)), edge = new Curtain(9999), sheets = [];
+const colW = () => Math.min(640, narrow() ? main.clientWidth : openX());
+function layout() { edge.H = main.clientHeight - 54; edge.jump(open ? openX() : main.clientWidth + 2); for (const s of sheets) { s.c.H = edge.H; if (!s.old) s.c.jump(main.clientWidth + 2); } for (const e of document.querySelectorAll('.col')) e.style.width = colW() + 'px'; ask.style.width = colW() + 'px'; shift.v = room(); paint(true); }
+const room = () => narrow() ? 0 : Math.max(0, ((open ? openX() : main.clientWidth) - colW()) / 2);
+function page(id) { const t = TALK.find(x => x[0] === id), el = document.createElement('div'); el.className = 'sheet'; el.innerHTML = `<div class="in"><div class="col"><h2>${t[1]}</h2>${t.slice(2).map(p => `<p>${p}</p>`).join('')}</div></div><svg><path/></svg>`; el.querySelector('.col').style.width = colW() + 'px'; pages.append(el); return el; }
+/** 换到另一个对话。pull 为真时从左边拉进来（返回那条边，手可以拉着它），不然立刻换 */
+function show(id, pull) {
+  document.querySelector('.row.cur')?.classList.remove('cur'); rowOf(id).classList.add('cur'); if (rowOf(id).matches('.new,.ask')) mark(id, ''); cur = id; const el = page(id), c = new Curtain(pull ? 0 : main.clientWidth + 2); c.H = edge.H; c.rest = main.clientWidth + 2; for (const s of sheets) s.old = true; sheets.push({ el, c }); roam.curtains.add(c); paint(true); return c;
+}
+function paint(force) {
+  const W = main.clientWidth, H = edge.H; if (force || !edge.still || panel.busy) { const busy = !edge.still, x = edge.at(edge.gy), shown = Math.min(...edge.pts.map(p => p.v)) < W + 1; panel.busy = busy; panel.style.visibility = shown ? '' : 'hidden'; panel.style.clipPath = busy ? `path("M${edge.line()}L${W + 9} ${H}L${W + 9} 0Z")` : `inset(0 0 0 ${edge.rest}px)`; panel.querySelector('path').setAttribute('d', 'M' + edge.line()); const inn = panel.querySelector('.in'); inn.style.transform = `translateX(${x}px)`; inn.style.width = W - openX() + 'px'; }
+  const top = sheets.at(-1); if (top && (force || !top.done)) { const c = top.c, done = c.still, x = Math.min(W, c.at(c.gy)); top.el.style.clipPath = done ? '' : `path("M-2 0L${c.line()}L-2 ${H}Z")`; top.el.querySelector('path').setAttribute('d', done ? '' : 'M' + c.line()); top.el.querySelector('.in').style.transform = done ? '' : `translateX(${((x - W) * .3).toFixed(1)}px)`; if (done) { top.done = true; for (const s of sheets.splice(0, sheets.length - 1)) { s.el.remove(); roam.curtains.delete(s.c); } } }
+  const goal = room(); if (force || Math.abs(goal - shift.v) > .05 || Math.abs(shift.d) > 1) { for (const e of document.querySelectorAll('.col')) e.style.transform = `translateX(${shift.v.toFixed(2)}px)`; ask.style.transform = `translateX(${shift.v.toFixed(2)}px)`; }
+}
+function setPanel(on) { open = on; edge.rest = on ? openX() : main.clientWidth + 2; $('#tog').classList.toggle('on', on); $('[data-do=web]').textContent = on ? '推回浏览器' : '拉开浏览器'; }
+function setTab(t) { tab = t; for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.t === t); $('#pg').innerHTML = t === 'web' ? '<div class="url">localhost:8080</div><div class="pic"></div><div class="ln" style="width:82%"></div><div class="ln" style="width:94%"></div><div class="ln" style="width:61%"></div>' : subs.map(s => `<div class="sub ${s.ok ? 'ok' : ''}"><b></b>${s.name}${s.ok ? ' · 做完了' : ''}</div>`).join('') || '<div class="sub ok">还没有派出去的</div>'; }
+
+// —— 它能站的边 ——
+const rect = e => e.getBoundingClientRect(), RAIL = () => box().top + 54, rail = f => () => { const b = box(); return [b.left + f(b.width), b.top + 54]; };
+const ledge = (el, f) => { const now = () => { const r = rect(el); return f ? f(r) : { x0: r.left, x1: r.right, y: r.top }; }; return { el, now, ...now() }; };
+function ledges() { const l = [ledge(main, r => ({ x0: r.left, x1: r.right, y: r.top + 54 })), ledge(ask.firstElementChild, r => ({ x0: r.left + 16, x1: r.right - 16, y: r.top }))]; if (!narrow()) l.push(...[...document.querySelectorAll('.row')].map(e => ledge(e))); if (open) for (const e of document.querySelectorAll('#tabs button')) l.push(ledge(e)); return l; }
+const HOME = rail(() => 38), roam = new Roam({ canvas: $('#ooo'), actions: ACTIONS.map(a => ({ ...a, when: { ...a.when, dates: undefined, hours: undefined } })), k: 18, ceil: () => box().top, ledges, home: HOME }); let home = HOME; roam.curtains.add(edge);
+const onRow = (id, off = 44) => { const r = rowOf(id); return () => { const b = rect(r); return [b.right - off, b.top]; }; };
+// —— 它会替你做的事 ——
+const back = async () => { await roam.go(home); }, other = () => { const l = TALK.filter(t => t[0] !== 'g' && t[0] !== cur).map(t => t[0]), urgent = l.find(id => rowOf(id).matches('.ask,.new')); return urgent || l[Math.floor(Math.random() * l.length)]; };
+const smile = (s = .5) => ({ name: '好了', title: '好了', steps: [{ for: s, eyes: 'happy', hands: 'rest', feel: 'easy' }] });
+const DO = {
+  take: () => roam.run(async () => { const id = other(), b = box(), W = b.width; let h = 0;
+    if (narrow()) { await roam.go(rail(() => 30)); await roam.reach(0, () => [b.left + 4, RAIL() + 8], .1); }
+    else { await roam.go(onRow(id)); const r = rowOf(id), tap = () => { const q = rect(r); return [q.right - 44 - 25, q.top + 9]; }; await roam.reach(0, tap, .09, -.5); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); await roam.wait(.07); }
+    const c = show(id, true); await roam.go(rail(w => Math.min(w * .62, 330)), { hold: { hand: h, curtain: c, dx: -30, x0: b.left, y0: RAIL(), until: .66 } }); roam.act(smile(.4)); await roam.wait(.3); await back(); }),
+  web: () => roam.run(async () => { const on = !open, b = box(), e = () => (on ? b.right : b.left + edge.at(12)), R = RAIL();
+    if (on && !open) setTab(tab); await roam.go(() => [e() - 32, R], { grip: { at: () => [e(), R + 12, -1, 0], keep: true } }); await roam.wait(.06); const x = on ? openX() - 32 : b.width - 34; edge.hold = null; setPanel(on);
+    await roam.go(() => [b.left + x, R], { hold: { hand: 1, curtain: edge, dx: 30, dy: 12, x0: b.left, y0: R, until: .7 } }); roam.act(smile(.5)); await roam.wait(.45); await back(); }),
+  sub: () => roam.run(async () => { roam.act({ name: '派活', title: '派活', steps: [{ for: .38, right: { on: 'side', x: 1.75, y: .1, size: .3 }, body: { tilt: .05 }, eyes: 'open', look: [.95, .05], feel: 'easy' }, { for: 1, eyes: 'wide', look: [.95, .1], feel: 'soft' }, { for: .6, right: { on: 'side', x: 1.3, y: .85, size: .28 }, left: 'rest', eyes: 'happy', look: [.5, 0], wave: { 'right.x': { amp: .22, hz: 2.6 } } }] }); await roam.wait(.36);
+    const s = { name: ['找资料', '改样式', '跑测试', '查重', '写说明'][subs.length % 5], ok: false }, i = subs.length; subs.push(s); if (open) setTab('sub'); s.m = roam.send(1, () => seat(s)); s.m.idle = true; setTimeout(() => finish(s), 7000 + Math.random() * 5000); await roam.wait(1.9); }),
+  done: () => roam.run(async () => { const id = other(); mark(id, 'new'); if (narrow()) { roam.act('wave'); return; } await roam.go(onRow(id)); roam.act({ name: '做完了', title: '做完了', steps: [{ for: .9, right: { on: 'side', x: 1.1, y: 1, size: .27 }, left: 'rest', eyes: 'happy', wave: { 'right.x': { amp: .24, hz: 3 } }, feel: 'bouncy' }, { for: .3, hands: 'rest', eyes: 'open' }] }); await roam.wait(1.3); await back(); }),
+  knock: () => roam.run(async () => { const id = other(); mark(id, 'ask', '等你确认'); if (narrow()) { roam.act('knock'); return; } await roam.go(onRow(id, 100)); const r = rowOf(id), up = () => { const q = rect(r); return [q.right - 100 + 29, q.top - 30]; }, dn = () => { const q = rect(r); return [q.right - 100 + 25, q.top - 1]; }; roam.act({ name: '敲门', title: '敲门', steps: [{ for: 2, eyes: 'wide', look: [.5, .1], feel: 'quick' }] });
+    for (let i = 0; i < 3; i++) { await roam.reach(1, up, .15, 0); await roam.reach(1, dn, .07, 0); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); await roam.wait(.05); } roam.drop(1); await roam.wait(.9); await back(); }),
+  say: async () => { const i = $('#ask input'), text = i.value.trim() || '帮我看看这个'; i.value = ''; const col = sheets.at(-1).el.querySelector('.col'), add = h => { col.insertAdjacentHTML('beforeend', h); col.scrollTo({ top: 1e6, behavior: 'smooth' }); return col.lastElementChild; }; add('<div class="me pop"></div>').textContent = text;
+    roam.run(async () => { if (roam.where !== home) await back(); roam.act({ ...ACTIONS.find(a => a.name === 'computer'), autonomy: false }); await roam.wait(2.6); const p = add('<p></p>'), s = '看过了。有两处要改，我先改第一处，改完给你看。'; for (const ch of s) { p.textContent += ch; await roam.wait(.03); } col.scrollTo({ top: 1e6, behavior: 'smooth' }); roam.act('nod'); }); } };
+/** 小人站哪：分区开着就站在“子 agent”标签上，不然站在右上角的按钮旁边 */
+const seat = s => { const n = subs.filter(q => q.m && !q.ok).indexOf(s), b = box(); if (open) { const r = rect($('[data-t=sub]')); return [r.right - 14 - n * 17, r.top]; } return [b.right - 26 - n * 17, b.top + 54]; };
+function finish(s) { s.ok = true; if (tab === 'sub') setTab('sub'); const m = s.m; m.idle = false; m.to = () => [roam.mid()[0] + 15, roam.foot[1]]; m.then = () => { m.gone = true; const h = roam.o.hands[1]; h.size.v = .5; h.size.d = 3; roam.o.crouch.d += 2.5; if (!roam.flight && roam.waits.length === 0) roam.act(smile(.7)); }; }
+
+// —— 你的手 ——
+for (const b of document.querySelectorAll('[data-do]')) b.onclick = () => { touch(); DO[b.dataset.do](); };
+for (const b of document.querySelectorAll('#style button')) b.onclick = () => { roam.style = b.dataset.v; for (const x of document.querySelectorAll('#style button')) x.classList.toggle('on', x === b); };
+$('#slow').onclick = e => { roam.rate = roam.rate === 1 ? .2 : 1; e.target.classList.toggle('on', roam.rate !== 1); };
+$('#tone').onclick = e => { const l = document.documentElement.classList.toggle('light'); e.target.textContent = l ? '深色' : '浅色'; roam.ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(); };
+$('#list').onclick = e => { const r = e.target.closest('.row'); if (r && r.dataset.id !== cur) { show(r.dataset.id); touch(); } }; // 你自己点的立刻换，不等它
+$('#tog').onclick = () => { setTab(tab); setPanel(!open); }; $('#tabs').onclick = e => e.target.dataset.t && setTab(e.target.dataset.t); $('#ask form').onsubmit = e => { e.preventDefault(); touch(); DO.say(); };
+let last = 0, press = null; const touch = () => { last = roam.time; }, over = e => { const [x, y] = roam.mid(); return Math.hypot(e.clientX - x, e.clientY - y) < roam.k * 1.35; };
+addEventListener('pointerdown', e => { touch(); if (over(e)) { e.preventDefault(); e.stopPropagation(); press = { x: e.clientX, y: e.clientY, id: e.pointerId, on: true }; } else press = { x: e.clientX, y: e.clientY }; }, true);
+addEventListener('pointermove', e => { document.body.style.cursor = over(e) ? 'grab' : ''; if (!press?.on) return; if (!press.drag && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) { press.drag = true; roam.pull = [press.x, press.y]; roam.grab(); } if (press.drag) roam.pull = [e.clientX, e.clientY + roam.k * .8]; }, true);
+addEventListener('pointerup', e => { const p = press; press = null; if (!p) return; if (p.on) { if (p.drag) roam.release(); else roam.o.poke(e.clientX / roam.k, -e.clientY / roam.k); return; }
+  if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6 || !e.target.closest?.('#main,#side') || e.target.closest('button,input,p,h2,.me,.url,.pic') || String(getSelection())) return;
+  const l = ledges().map(l => ({ l, d: Math.abs(l.y - e.clientY) + Math.max(0, l.x0 - e.clientX, e.clientX - l.x1) * 1.5 })).sort((a, b) => a.d - b.d)[0].l; roam.run(async () => { home = roam.spot(l, e.clientX); await roam.go(home); }); }, true);
+addEventListener('click', e => { if (over(e) && e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }, true); addEventListener('touchstart', e => { if (over(e.touches[0])) e.preventDefault(); }, { passive: false, capture: true });
+roam.dropped = () => { home = roam.where; }; for (const n of ['keydown', 'wheel', 'scroll']) addEventListener(n, touch, { capture: true, passive: true });
+/** 很久没人理它：走去别的边上待一会儿，再回来 */
+function wander() { last = roam.time; roam.run(async () => { const l = ledges().filter(l => l.x1 - l.x0 > 60), q = l[Math.floor(Math.random() * l.length)]; await roam.go(roam.spot(q, q.x0 + (q.x1 - q.x0) * (.55 + .4 * Math.random()))); await roam.wait(5 + Math.random() * 4); await back(); }); }
+addEventListener('resize', () => { roam.size(); layout(); });
+let was = 0; function loop(t) { const dt = Math.min(.05, (t - was) / 1000 || 0); was = t; const w = 6.283 * 2.6, n = 4; for (let i = 0; i < n; i++) { const h = dt * roam.rate / n; shift.d += (w * w * (room() - shift.v) - 1.7 * w * shift.d) * h; shift.v += shift.d * h; } roam.frame(dt); paint(); if (roam.time - last > 25 && !roam.flight && !roam.mode && document.activeElement !== $('#ask input')) wander(); if (!window.HOLD) requestAnimationFrame(loop); }
+setTab('web'); show('dots'); setPanel(false); if (matchMedia('(prefers-color-scheme: light)').matches) $('#tone').click(); else roam.ink = '#faf9f5'; layout(); requestAnimationFrame(loop);
+</script></html>

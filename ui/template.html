@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>OooOo 在界面里</title>
+<style>
+:root{--bg:#262624;--side:#1f1e1d;--ink:#faf9f5;--dim:#a3a199;--line:#3d3c39;--card:#30302e;--hot:#d97757;--run:#6a9c4a;color-scheme:dark}
+:root.light{--bg:#faf9f5;--side:#f1efe8;--ink:#1f1e1d;--dim:#77756d;--line:#dcd9cf;--card:#fff;--hot:#c6613f;--run:#5b8a3c;color-scheme:light}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#bar{height:46px;display:flex;gap:6px;align-items:center;padding:0 12px;overflow-x:auto;scrollbar-width:none;background:var(--side);border-bottom:1px solid var(--line);white-space:nowrap}#bar::-webkit-scrollbar{display:none}
+#bar button{padding:4px 11px;border-radius:9px;background:var(--card);font-size:13px;flex:none}#bar button:active{opacity:.6}#bar i{flex:none;width:1px;height:18px;background:var(--line);margin:0 5px}
+.seg{display:flex;background:var(--card);border-radius:9px;flex:none}#bar .seg button{background:none;color:var(--dim)}#bar .seg button.on,#bar button.on{background:var(--ink);color:var(--bg)}
+#app{position:absolute;inset:46px 0 0;display:flex}
+#side{width:236px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:0 8px;overflow:hidden}
+#side h1{font-size:17px;height:52px;line-height:52px;padding:0 10px}#side .g{color:var(--dim);font-size:12.5px;padding:16px 10px 5px}
+.row{display:flex;align-items:center;gap:9px;width:100%;height:33px;padding:0 10px;border-radius:9px;text-align:left;position:relative}.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.row b{width:6px;height:6px;border-radius:9px;flex:none}
+.row.cur{background:var(--card)}.row.run b{background:var(--run)}.row.new b,.row.ask b{background:var(--hot)}.row.new,.row.ask{font-weight:600}.row em{font:12px/1 inherit;font-style:normal;color:var(--hot);flex:none}
+.row.hit{animation:hit .34s}@keyframes hit{25%{transform:translateY(3px) scale(.985)}60%{transform:translateY(-1px)}}
+#main{flex:1;position:relative;overflow:hidden;min-width:0}
+#top{position:absolute;inset:0 0 auto;height:54px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:4px;z-index:5;background:var(--bg)}#top u{text-decoration:none;color:var(--dim);padding:3px 11px;border-radius:9px}#top u.on{background:var(--card);color:var(--ink)}
+#tog{position:absolute;right:12px;top:10px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center}#tog.on{background:var(--card)}
+.sheet{position:absolute;inset:54px 0 0;background:var(--bg)}.sheet>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.sheet path{fill:none;stroke:var(--line);stroke-width:1.5}
+.in{position:absolute;inset:0;will-change:transform}.col{position:absolute;top:0;bottom:0;left:0;overflow-y:auto;padding:26px 24px 150px;scrollbar-width:none;overflow-wrap:break-word}.col p{margin:0 0 14px}.col .me{margin:6px 0 18px auto;width:fit-content;max-width:84%;background:var(--card);border-radius:16px;padding:8px 14px}.col h2{font-size:17px;margin:0 0 14px}
+#ask{position:absolute;bottom:16px;left:0;height:52px;padding:0 14px;z-index:3}#ask form{height:52px;border-radius:26px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;padding:0 8px 0 18px;gap:8px}#ask input{flex:1;min-width:0;font:inherit;font-size:16px;color:inherit;background:none;border:0;outline:0}#ask button{width:36px;height:36px;border-radius:50%;background:var(--hot);color:#fff;font-size:17px;line-height:1}
+#panel{z-index:4;background:var(--side)}#tabs{display:flex;gap:6px;padding:20px 14px 10px}#tabs button{padding:4px 14px;border-radius:15px;color:var(--dim)}#tabs button.on{background:var(--card);color:var(--ink)}
+.pg{padding:8px 18px;color:var(--dim)}.pg .url{background:var(--card);border-radius:10px;padding:6px 12px;font-size:13px}.pg .pic{height:150px;border-radius:12px;background:var(--card);margin:14px 0}.pg .ln{height:9px;border-radius:9px;background:var(--card);margin:11px 0}.pg .sub{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink)}.pg .sub b{width:6px;height:6px;border-radius:9px;background:var(--run)}.pg .sub.ok b{background:var(--dim)}.pg .sub.ok{color:var(--dim)}
+#ooo{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20}
+.pop{animation:pop .3s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{transform:translateY(14px) scale(.96);opacity:0}}
+@media(max-width:759px){#side{display:none}#top{justify-content:flex-end;padding-right:54px}}
+</style>
+<div id="bar">
+<button data-do="say">发消息</button><button data-do="take">带我去另一个对话</button><button data-do="web">拉开浏览器</button><button data-do="sub">派 subagent</button><button data-do="done">有对话做完了</button><button data-do="knock">要我确认</button><i></i>
+<div class="seg" id="style"><button data-v="swing" class="on">甩手</button><button data-v="jump">跳</button><button data-v="line">直线</button></div><button id="slow">慢放</button><button id="tone">浅色</button></div>
+<div id="app"><div id="side"><h1>me</h1><div id="list"></div></div>
+<div id="main"><div id="top"><u class="on">工作区</u><u>时间线</u><u>监控</u><button id="tog" aria-label="侧面分区"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="15" height="13" rx="2.5"/><path d="M11 3v12"/></svg></button></div>
+<div id="pages"></div><div id="ask"><form><input placeholder="有什么可以帮你的？" aria-label="输入"><button aria-label="发送">↑</button></form></div>
+<div class="sheet" id="panel"><svg><path/></svg><div class="in"><div id="tabs"><button class="on" data-t="web">浏览器</button><button data-t="sub">子 agent</button></div><div class="pg" id="pg"></div></div></div>
+</div></div><canvas id="ooo"></canvas>
+<script>
+/*CODE*/
+const ACTIONS = /*ACTIONS*/[];
+const $ = s => document.querySelector(s), narrow = () => innerWidth < 760, main = $('#main'), pages = $('#pages'), panel = $('#panel'), ask = $('#ask'), sideEl = $('#side');
+const TALK = [
+  ['g', '家里的事'], ['trip', '周末去哪儿', '附近能当天来回的有三个地方：湖边、旧城和植物园。', '湖边最省事，坐一趟车就到。旧城要走很多路，但好吃的多。植物园这个季节花不多，温室值得看。', '我倾向湖边。天气预报说周六晴，周日下午有雨。'],
+  ['cook', '冰箱里还剩什么', '还有半颗白菜、三个鸡蛋、一块豆腐。', '够做一锅白菜豆腐汤，再炒个蛋。二十分钟。'],
+  ['g', '项目'], ['dots', '会走路的小圆点', '它住在聊天区最上面这条线上，平时不动。', '有事的时候才离开：带你去别的对话，把侧面的分区拉开，或者替别人来敲门。', '它停下来的时候只停在边上，不停在字上。你打字、滚动的时候它也不动。', '点空白的地方，它会过去；按住它可以拎起来，松手会掉到下面最近的一条边上。'],
+  ['read', '读一篇论文', '这篇讲的是怎么让动画在被打断的时候也不跳。', '做法是记住当时的位置和速度，新的动作从那里接着走。', '另一半是节奏：起步慢一点，中间快，到的时候收住。'], ['site', '做一个网页', '首页已经能打开了，还差手机上的排版。', '下一步先把图片换小一点，现在第一屏要等两秒。'], ['bench', '跑一批测试', '一共六十四组，跑完四十一组。', '目前没有失败的。剩下的大约还要二十分钟。'],
+  ['g', '学习'], ['net', '计算机网络', '滑动窗口解决的是等待的问题：不用等上一个确认回来，就能接着发。', '窗口越大，路上能同时跑的东西越多。'], ['opt', '线性规划', '单纯形法从一个顶点走到相邻的、更好的顶点。', '走不动的时候，就是最优。'] ];
+$('#list').innerHTML = TALK.map(([id, t]) => id === 'g' ? `<div class="g">${t}</div>` : `<button class="row" data-id="${id}"><b></b><span>${t}</span></button>`).join('');
+const rowOf = id => $(`.row[data-id="${id}"]`), mark = (id, c, word = '') => { const r = rowOf(id); r.classList.remove('run', 'new', 'ask'); if (c) r.classList.add(c); r.querySelector('em')?.remove(); if (word) r.insertAdjacentHTML('beforeend', `<em>${word}</em>`); }; mark('bench', 'run'); mark('site', 'run');
+
+// —— 版面：侧面分区的边、聊天页的边都是帘子 ——
+let open = false, cur = 'dots', tab = 'web', subs = [], shift = { v: 0, d: 0 };
+const box = () => main.getBoundingClientRect(), openX = () => narrow() ? main.clientWidth * .12 : Math.round(main.clientWidth * (main.clientWidth > 900 ? .56 : .5)), edge = new Curtain(9999), sheets = [];
+const colW = () => Math.min(640, narrow() ? main.clientWidth : openX());
+function layout() { edge.H = main.clientHeight - 54; edge.jump(open ? openX() : main.clientWidth + 2); for (const s of sheets) { s.c.H = edge.H; if (!s.old) s.c.jump(main.clientWidth + 2); } for (const e of document.querySelectorAll('.col')) e.style.width = colW() + 'px'; ask.style.width = colW() + 'px'; shift.v = room(); paint(true); }
+const room = () => narrow() ? 0 : Math.max(0, ((open ? openX() : main.clientWidth) - colW()) / 2);
+function page(id) { const t = TALK.find(x => x[0] === id), el = document.createElement('div'); el.className = 'sheet'; el.innerHTML = `<div class="in"><div class="col"><h2>${t[1]}</h2>${t.slice(2).map(p => `<p>${p}</p>`).join('')}</div></div><svg><path/></svg>`; el.querySelector('.col').style.width = colW() + 'px'; pages.append(el); return el; }
+/** 换到另一个对话。pull 为真时从左边拉进来（返回那条边，手可以拉着它），不然立刻换 */
+function show(id, pull) {
+  document.querySelector('.row.cur')?.classList.remove('cur'); rowOf(id).classList.add('cur'); if (rowOf(id).matches('.new,.ask')) mark(id, ''); cur = id; const el = page(id), c = new Curtain(pull ? 0 : main.clientWidth + 2); c.H = edge.H; c.rest = main.clientWidth + 2; for (const s of sheets) s.old = true; sheets.push({ el, c }); roam.curtains.add(c); paint(true); return c;
+}
+function paint(force) {
+  const W = main.clientWidth, H = edge.H; if (force || !edge.still || panel.busy) { const busy = !edge.still, x = edge.at(edge.gy), shown = Math.min(...edge.pts.map(p => p.v)) < W + 1; panel.busy = busy; panel.style.visibility = shown ? '' : 'hidden'; panel.style.clipPath = busy ? `path("M${edge.line()}L${W + 9} ${H}L${W + 9} 0Z")` : `inset(0 0 0 ${edge.rest}px)`; panel.querySelector('path').setAttribute('d', 'M' + edge.line()); const inn = panel.querySelector('.in'); inn.style.transform = `translateX(${x}px)`; inn.style.width = W - openX() + 'px'; }
+  const top = sheets.at(-1); if (top && (force || !top.done)) { const c = top.c, done = c.still, x = Math.min(W, c.at(c.gy)); top.el.style.clipPath = done ? '' : `path("M-2 0L${c.line()}L-2 ${H}Z")`; top.el.querySelector('path').setAttribute('d', done ? '' : 'M' + c.line()); top.el.querySelector('.in').style.transform = done ? '' : `translateX(${((x - W) * .3).toFixed(1)}px)`; if (done) { top.done = true; for (const s of sheets.splice(0, sheets.length - 1)) { s.el.remove(); roam.curtains.delete(s.c); } } }
+  const goal = room(); if (force || Math.abs(goal - shift.v) > .05 || Math.abs(shift.d) > 1) { for (const e of document.querySelectorAll('.col')) e.style.transform = `translateX(${shift.v.toFixed(2)}px)`; ask.style.transform = `translateX(${shift.v.toFixed(2)}px)`; }
+}
+function setPanel(on) { open = on; edge.rest = on ? openX() : main.clientWidth + 2; $('#tog').classList.toggle('on', on); $('[data-do=web]').textContent = on ? '推回浏览器' : '拉开浏览器'; }
+function setTab(t) { tab = t; for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.t === t); $('#pg').innerHTML = t === 'web' ? '<div class="url">localhost:8080</div><div class="pic"></div><div class="ln" style="width:82%"></div><div class="ln" style="width:94%"></div><div class="ln" style="width:61%"></div>' : subs.map(s => `<div class="sub ${s.ok ? 'ok' : ''}"><b></b>${s.name}${s.ok ? ' · 做完了' : ''}</div>`).join('') || '<div class="sub ok">还没有派出去的</div>'; }
+
+// —— 它能站的边 ——
+const rect = e => e.getBoundingClientRect(), RAIL = () => box().top + 54, rail = f => () => { const b = box(); return [b.left + f(b.width), b.top + 54]; };
+const ledge = (el, f) => { const now = () => { const r = rect(el); return f ? f(r) : { x0: r.left, x1: r.right, y: r.top }; }; return { el, now, ...now() }; };
+function ledges() { const l = [ledge(main, r => ({ x0: r.left, x1: r.right, y: r.top + 54 })), ledge(ask.firstElementChild, r => ({ x0: r.left + 16, x1: r.right - 16, y: r.top }))]; if (!narrow()) l.push(...[...document.querySelectorAll('.row')].map(e => ledge(e))); if (open) for (const e of document.querySelectorAll('#tabs button')) l.push(ledge(e)); return l; }
+const HOME = rail(() => 38), roam = new Roam({ canvas: $('#ooo'), actions: ACTIONS.map(a => ({ ...a, when: { ...a.when, dates: undefined, hours: undefined } })), k: 18, ceil: () => box().top, ledges, home: HOME }); let home = HOME; roam.curtains.add(edge);
+const onRow = (id, off = 44) => { const r = rowOf(id); return () => { const b = rect(r); return [b.right - off, b.top]; }; };
+// —— 它会替你做的事 ——
+const back = async () => { await roam.go(home); }, other = () => { const l = TALK.filter(t => t[0] !== 'g' && t[0] !== cur).map(t => t[0]), urgent = l.find(id => rowOf(id).matches('.ask,.new')); return urgent || l[Math.floor(Math.random() * l.length)]; };
+const smile = (s = .5) => ({ name: '好了', title: '好了', steps: [{ for: s, eyes: 'happy', hands: 'rest', feel: 'easy' }] });
+const DO = {
+  take: () => roam.run(async () => { const id = other(), b = box(), W = b.width; let h = 0;
+    if (narrow()) { await roam.go(rail(() => 30)); await roam.reach(0, () => [b.left + 4, RAIL() + 8], .1); }
+    else { await roam.go(onRow(id)); const r = rowOf(id), tap = () => { const q = rect(r); return [q.right - 44 - 25, q.top + 9]; }; await roam.reach(0, tap, .09, -.5); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); await roam.wait(.07); }
+    const c = show(id, true); await roam.go(rail(w => Math.min(w * .62, 330)), { hold: { hand: h, curtain: c, dx: -30, x0: b.left, y0: RAIL(), until: .66 } }); roam.act(smile(.4)); await roam.wait(.3); await back(); }),
+  web: () => roam.run(async () => { const on = !open, b = box(), e = () => (on ? b.right : b.left + edge.at(12)), R = RAIL();
+    if (on && !open) setTab(tab); await roam.go(() => [e() - 32, R], { grip: { at: () => [e(), R + 12, -1, 0], keep: true } }); await roam.wait(.06); const x = on ? openX() - 32 : b.width - 34; edge.hold = null; setPanel(on);
+    await roam.go(() => [b.left + x, R], { hold: { hand: 1, curtain: edge, dx: 30, dy: 12, x0: b.left, y0: R, until: .7 } }); roam.act(smile(.5)); await roam.wait(.45); await back(); }),
+  sub: () => roam.run(async () => { roam.act({ name: '派活', title: '派活', steps: [{ for: .38, right: { on: 'side', x: 1.75, y: .1, size: .3 }, body: { tilt: .05 }, eyes: 'open', look: [.95, .05], feel: 'easy' }, { for: 1, eyes: 'wide', look: [.95, .1], feel: 'soft' }, { for: .6, right: { on: 'side', x: 1.3, y: .85, size: .28 }, left: 'rest', eyes: 'happy', look: [.5, 0], wave: { 'right.x': { amp: .22, hz: 2.6 } } }] }); await roam.wait(.36);
+    const s = { name: ['找资料', '改样式', '跑测试', '查重', '写说明'][subs.length % 5], ok: false }, i = subs.length; subs.push(s); if (open) setTab('sub'); s.m = roam.send(1, () => seat(s)); s.m.idle = true; setTimeout(() => finish(s), 7000 + Math.random() * 5000); await roam.wait(1.9); }),
+  done: () => roam.run(async () => { const id = other(); mark(id, 'new'); if (narrow()) { roam.act('wave'); return; } await roam.go(onRow(id)); roam.act({ name: '做完了', title: '做完了', steps: [{ for: .9, right: { on: 'side', x: 1.1, y: 1, size: .27 }, left: 'rest', eyes: 'happy', wave: { 'right.x': { amp: .24, hz: 3 } }, feel: 'bouncy' }, { for: .3, hands: 'rest', eyes: 'open' }] }); await roam.wait(1.3); await back(); }),
+  knock: () => roam.run(async () => { const id = other(); mark(id, 'ask', '等你确认'); if (narrow()) { roam.act('knock'); return; } await roam.go(onRow(id, 100)); const r = rowOf(id), up = () => { const q = rect(r); return [q.right - 100 + 29, q.top - 30]; }, dn = () => { const q = rect(r); return [q.right - 100 + 25, q.top - 1]; }; roam.act({ name: '敲门', title: '敲门', steps: [{ for: 2, eyes: 'wide', look: [.5, .1], feel: 'quick' }] });
+    for (let i = 0; i < 3; i++) { await roam.reach(1, up, .15, 0); await roam.reach(1, dn, .07, 0); r.classList.remove('hit'); void r.offsetWidth; r.classList.add('hit'); await roam.wait(.05); } roam.drop(1); await roam.wait(.9); await back(); }),
+  say: async () => { const i = $('#ask input'), text = i.value.trim() || '帮我看看这个'; i.value = ''; const col = sheets.at(-1).el.querySelector('.col'), add = h => { col.insertAdjacentHTML('beforeend', h); col.scrollTo({ top: 1e6, behavior: 'smooth' }); return col.lastElementChild; }; add('<div class="me pop"></div>').textContent = text;
+    roam.run(async () => { if (roam.where !== home) await back(); roam.act({ ...ACTIONS.find(a => a.name === 'computer'), autonomy: false }); await roam.wait(2.6); const p = add('<p></p>'), s = '看过了。有两处要改，我先改第一处，改完给你看。'; for (const ch of s) { p.textContent += ch; await roam.wait(.03); } col.scrollTo({ top: 1e6, behavior: 'smooth' }); roam.act('nod'); }); } };
+/** 小人站哪：分区开着就站在“子 agent”标签上，不然站在右上角的按钮旁边 */
+const seat = s => { const n = subs.filter(q => q.m && !q.ok).indexOf(s), b = box(); if (open) { const r = rect($('[data-t=sub]')); return [r.right - 14 - n * 17, r.top]; } return [b.right - 26 - n * 17, b.top + 54]; };
+function finish(s) { s.ok = true; if (tab === 'sub') setTab('sub'); const m = s.m; m.idle = false; m.to = () => [roam.mid()[0] + 15, roam.foot[1]]; m.then = () => { m.gone = true; const h = roam.o.hands[1]; h.size.v = .5; h.size.d = 3; roam.o.crouch.d += 2.5; if (!roam.flight && roam.waits.length === 0) roam.act(smile(.7)); }; }
+
+// —— 你的手 ——
+for (const b of document.querySelectorAll('[data-do]')) b.onclick = () => { touch(); DO[b.dataset.do](); };
+for (const b of document.querySelectorAll('#style button')) b.onclick = () => { roam.style = b.dataset.v; for (const x of document.querySelectorAll('#style button')) x.classList.toggle('on', x === b); };
+$('#slow').onclick = e => { roam.rate = roam.rate === 1 ? .2 : 1; e.target.classList.toggle('on', roam.rate !== 1); };
+$('#tone').onclick = e => { const l = document.documentElement.classList.toggle('light'); e.target.textContent = l ? '深色' : '浅色'; roam.ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(); };
+$('#list').onclick = e => { const r = e.target.closest('.row'); if (r && r.dataset.id !== cur) { show(r.dataset.id); touch(); } }; // 你自己点的立刻换，不等它
+$('#tog').onclick = () => { setTab(tab); setPanel(!open); }; $('#tabs').onclick = e => e.target.dataset.t && setTab(e.target.dataset.t); $('#ask form').onsubmit = e => { e.preventDefault(); touch(); DO.say(); };
+let last = 0, press = null; const touch = () => { last = roam.time; }, over = e => { const [x, y] = roam.mid(); return Math.hypot(e.clientX - x, e.clientY - y) < roam.k * 1.35; };
+addEventListener('pointerdown', e => { touch(); if (over(e)) { e.preventDefault(); e.stopPropagation(); press = { x: e.clientX, y: e.clientY, id: e.pointerId, on: true }; } else press = { x: e.clientX, y: e.clientY }; }, true);
+addEventListener('pointermove', e => { document.body.style.cursor = over(e) ? 'grab' : ''; if (!press?.on) return; if (!press.drag && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) { press.drag = true; roam.pull = [press.x, press.y]; roam.grab(); } if (press.drag) roam.pull = [e.clientX, e.clientY + roam.k * .8]; }, true);
+addEventListener('pointerup', e => { const p = press; press = null; if (!p) return; if (p.on) { if (p.drag) roam.release(); else roam.o.poke(e.clientX / roam.k, -e.clientY / roam.k); return; }
+  if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6 || !e.target.closest?.('#main,#side') || e.target.closest('button,input,p,h2,.me,.url,.pic') || String(getSelection())) return;
+  const l = ledges().map(l => ({ l, d: Math.abs(l.y - e.clientY) + Math.max(0, l.x0 - e.clientX, e.clientX - l.x1) * 1.5 })).sort((a, b) => a.d - b.d)[0].l; roam.run(async () => { home = roam.spot(l, e.clientX); await roam.go(home); }); }, true);
+addEventListener('click', e => { if (over(e) && e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }, true); addEventListener('touchstart', e => { if (over(e.touches[0])) e.preventDefault(); }, { passive: false, capture: true });
+roam.dropped = () => { home = roam.where; }; for (const n of ['keydown', 'wheel', 'scroll']) addEventListener(n, touch, { capture: true, passive: true });
+/** 很久没人理它：走去别的边上待一会儿，再回来 */
+function wander() { last = roam.time; roam.run(async () => { const l = ledges().filter(l => l.x1 - l.x0 > 60), q = l[Math.floor(Math.random() * l.length)]; await roam.go(roam.spot(q, q.x0 + (q.x1 - q.x0) * (.55 + .4 * Math.random()))); await roam.wait(5 + Math.random() * 4); await back(); }); }
+addEventListener('resize', () => { roam.size(); layout(); });
+let was = 0; function loop(t) { const dt = Math.min(.05, (t - was) / 1000 || 0); was = t; const w = 6.283 * 2.6, n = 4; for (let i = 0; i < n; i++) { const h = dt * roam.rate / n; shift.d += (w * w * (room() - shift.v) - 1.7 * w * shift.d) * h; shift.v += shift.d * h; } roam.frame(dt); paint(); if (roam.time - last > 25 && !roam.flight && !roam.mode && document.activeElement !== $('#ask input')) wander(); if (!window.HOLD) requestAnimationFrame(loop); }
+setTab('web'); show('dots'); setPanel(false); if (matchMedia('(prefers-color-scheme: light)').matches) $('#tone').click(); else roam.ink = '#faf9f5'; layout(); requestAnimationFrame(loop);
+</script></html>
