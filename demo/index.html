@@ -187,7 +187,7 @@ class Ooo {
 
   // —— 推进时间 ——
   /** base 是它在世界里站的地方（脚下是 base.y - 1），界面里到处走时改它；hands[i].pin 把一只手钉在世界里的某处 */
-  update(dt) { dt = Math.min(dt, .1); const n = Math.ceil(dt * 240), [x, y] = this.at; for (let i = 1; i <= n; i++) { this.at = [x + (this.base[0] - x) * i / n, y + (this.base[1] - y) * i / n]; this.tick(dt / n); } return this; }
+  update(dt) { dt = Math.min(dt, .1); const n = Math.ceil(dt * 240), [x, y] = this.at; this.gait = n ? [(this.base[0] - x) / n, (this.base[1] - y) / n] : [0, 0]; for (let i = 1; i <= n; i++) { this.at = [x + (this.base[0] - x) * i / n, y + (this.base[1] - y) * i / n]; this.tick(dt / n); } return this; }
   tick(dt) {
     this.time += dt; this.left -= dt; this.advance(); const k = .75 + .25 * this.energy;
     for (const [v, set] of this.binds || []) set(this.num(v)); this.beat += dt * (this.signals.bpm || 110) / 60;
@@ -203,14 +203,14 @@ class Ooo {
     if ((this.nextBlink -= dt) < 0) { this.lid.t = 1; if (this.nextBlink < -.09) { this.lid.t = 0; this.nextBlink = this.rnd() < .2 ? .22 : 1.8 + this.rnd() * 3.5; } } this.lid.step(dt);
     this.mouth.step(dt, k); this.dark.v.step(dt); const S = this.S = this.shape(), held = p => p.def.on === 'left' || p.def.on === 'right';
     for (const [n, p] of this.props) { p.show.step(dt); for (const q of ['x', 'y', 'tilt', 'size', 'sx']) p[q].step(dt, k); if (p.rate) { p.v += p.rate * dt; if ((p.goal - p.v) * p.rate <= 0) { p.v = p.goal; p.rate = 0; } } if (p.show.t === 0 && p.show.v < .01 && !this.now?.props?.[n]) this.props.delete(n); else if (!held(p)) this.place(p, S); }
-    for (const h of this.hands) { h.size.t = h.to.size; if (h.gone > 0) { h.gone -= dt; h.size.v = h.size.d = 0; if (h.gone <= 0) { h.q = [S.x + h.side * S.rx * .8, S.y - S.ry * .3]; h.qv = [0, 0]; h.re = true; } } h.size.step(dt, k); h.attach.step(dt);
-      if (h.pin) { h.qv = [(h.pin[0] - h.q[0]) * 20, (h.pin[1] - h.q[1]) * 20]; h.q = [...h.pin]; h.re = true; h.kick = 0; continue; }
+    for (const h of this.hands) { h.size.t = h.to.size; if (h.gone > 0) { h.gone -= dt; h.size.v = h.size.d = 0; if (h.gone <= 0) { h.q = [S.x + h.side * S.rx * .8, S.y - S.ry * .3]; h.qv = [0, 0]; h.re = true; h.tv = null; } } h.size.step(dt, k); h.attach.step(dt);
+      if (h.pin) { h.qv = [(h.pin[0] - h.q[0]) * 20, (h.pin[1] - h.q[1]) * 20]; h.q = [...h.pin]; h.re = true; h.kick = 0; h.tv = null; continue; }
       const g = this.goal(h, S); if (h.re || !h.tq) { // 换了目标：位置和速度都接着现在的，路上走一道弧
-        h.e = [h.q[0] - g[0], h.q[1] - g[1]]; const d = Math.hypot(...h.e), c = h.kick * Math.min(h.hz * k * 1.5, 10 / (d || 1)); h.ev = [h.qv[0], h.qv[1]]; if (d > .5) { h.ev[0] += h.side * Math.abs(h.e[1]) * c * .5; h.ev[1] += Math.abs(h.e[0]) * c * .5; } h.tq = g; h.tv = null; h.lv = [0, 0]; h.re = false; h.kick = 0; }
-      const tv = [(g[0] - h.tq[0]) / dt, (g[1] - h.tq[1]) / dt], w = TAU * h.hz * k * Math.min(1, 6 / (h.hz * Math.hypot(...h.e) || 1)), lag = clamp(1 - h.attach.v, 0, 1);
-      if (h.tv && h.fresh) { h.ev[0] -= tv[0]; h.ev[1] -= tv[1]; h.lv = [...tv]; } h.fresh = !h.tv; // 刚换目标：目标自己的速度不重复算
-      for (let i = 0; i < 2; i++) { const a = (tv[i] - h.lv[i]) / .025; h.lv[i] += a * dt; // 手被身体带着走：身体猛地一动，手会慢半拍
-        h.ev[i] += (-w * w * h.e[i] - 2 * h.z * w * h.ev[i] - lag * a) * dt; h.e[i] += h.ev[i] * dt; const q = g[i] + h.e[i]; h.qv[i] = tv[i] + h.ev[i]; h.q[i] = q; } h.tv = tv; h.tq = g; }
+        const [mx, my] = h.tv && this.gait || [0, 0]; h.e = [h.q[0] + mx - g[0], h.q[1] + my - g[1]]; const d = Math.hypot(...h.e), c = h.kick * Math.min(h.hz * k * 1.5, 10 / (d || 1)); if (!h.tv) { h.ev = [h.qv[0], h.qv[1]]; h.lv = [0, 0]; } if (d > .5) { h.ev[0] += h.side * Math.abs(h.e[1]) * c * .5; h.ev[1] += Math.abs(h.e[0]) * c * .5; } h.tq = [g[0] - mx, g[1] - my]; h.re = false; h.kick = 0; }
+      const tv = [(g[0] - h.tq[0]) / dt, (g[1] - h.tq[1]) / dt], far = Math.hypot(...h.e), w = TAU * h.hz * k * Math.min(1, Math.max(6 / (far || 1), 1.5) / h.hz), lag = clamp(1 - h.attach.v, 0, 1), cap = Math.min(1, 200 / (Math.hypot(...tv) || 1)); // 离得很远也要 0.5 秒左右拉回来；身体瞬移时手跟着走，不按那个速度甩
+      if (h.tv && h.fresh) { h.lv = tv.map(v => v * cap); h.ev[0] -= h.lv[0]; h.ev[1] -= h.lv[1]; } h.fresh = !h.tv; // 刚换目标：目标自己的速度不重复算
+      for (let i = 0; i < 2; i++) { const a = (tv[i] * cap - h.lv[i]) / .025; h.lv[i] += a * dt; // 手被身体带着走：身体猛地一动，手会慢半拍
+        h.ev[i] += (-w * w * h.e[i] - 2 * h.z * w * h.ev[i] - lag * a) * dt; h.e[i] += h.ev[i] * dt; const q = g[i] + h.e[i]; h.qv[i] = tv[i] * cap + h.ev[i]; h.q[i] = q; } h.tv = tv; h.tq = g; }
     for (const p of this.props.values()) if (held(p)) this.place(p, S);
     this.particles(dt, S);
   }
