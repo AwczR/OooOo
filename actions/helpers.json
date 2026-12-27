@@ -1,0 +1,18 @@
+{
+  "ooo": 1,
+  "name": "helpers",
+  "title": "叫帮手",
+  "about": "使劲一鼓，身后蹦出几个小号的自己，各自跑去干活",
+  "when": {"events": ["delegate"]},
+  "tags": ["work"],
+  "steps": [
+    {"for": 0.4, "body": {"size": 0.95}, "eyes": "squint", "look": [0, 0], "feel": "soft"},
+    {"for": 0.2, "body": {"size": 1.08}, "hands": "up", "eyes": "wide", "emit": {"mini": {"burst": 1}}, "feel": "quick"},
+    {"for": 0.35, "body": {"size": 1.02}, "hands": "up", "eyes": "wide", "look": [0.9, -0.4]},
+    {"for": 0.4, "body": {"size": 1.06}, "hands": "up", "eyes": "wide", "look": [-0.9, -0.4], "emit": {"mini": {"burst": 1}}, "feel": "quick"},
+    {"for": 0.4, "hands": "up", "eyes": "wide", "look": [0.9, -0.4], "emit": {"mini": {"burst": 1}}, "feel": "quick"},
+    {"for": 0.45, "hands": "up", "eyes": "open", "look": [-0.9, -0.4], "emit": {"mini": {"burst": 1}}, "feel": "quick"},
+    {"for": 1.3, "right": {"on": "side", "x": 1.3, "y": 0.85, "size": 0.28}, "body": {"size": 1, "tilt": 0.08}, "eyes": "happy", "look": [0.4, 0], "wave": {"right.x": {"amp": 0.25, "hz": 2.4}}},
+    {"for": 0.5, "hands": "rest", "eyes": "happy", "look": [0, 0]}
+  ]
+}

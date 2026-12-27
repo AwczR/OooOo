@@ -12,6 +12,7 @@ const o = new Ooo({ actions: await (await fetch('./actions/index.json')).json() 
 o.play('wave');                       // 放一个
 o.play(['computer', 'aha', 'cheer']); // 连着放
 o.event('done');                      // 告诉它发生了什么，它自己挑动作
+o.poke(x, y);                         // 用户点了它（世界坐标，用 toWorld 换算）
 o.signal('loud', .4);                 // 实时信号，动作里用 $loud 读
 o.feed('{"play":"wave"}');            // 流式：一行一个 JSON
 // 每帧：o.update(秒); draw(ctx, 宽, 高, o.frame(), { color })

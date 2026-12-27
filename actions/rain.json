@@ -1,0 +1,20 @@
+{
+  "ooo": 1,
+  "name": "rain",
+  "title": "打伞",
+  "about": "雨点砸在头上，赶紧撑开伞，听雨顺着伞边滴下来",
+  "props": {"umbrella": {"on": "right", "tilt": -0.17, "sx": 0.13, "hidden": true, "roof": {"x": 0, "y": 1.62, "r": 1.7, "h": 0.93}, "shapes": [{"path": "M-1.7 1.62 C-1.6 2.22 -.8 2.55 0 2.55 C.8 2.55 1.6 2.22 1.7 1.62 Q1.42 1.82 1.13 1.62 Q.85 1.82 .57 1.62 Q.28 1.82 0 1.62 Q-.28 1.82 -.57 1.62 Q-.85 1.82 -1.13 1.62 Q-1.42 1.82 -1.7 1.62Z"}, {"line": [[0, 2.5], [0, 2.68]], "w": 0.08}, {"line": [[0, 1.7], [0, -0.3]], "w": 0.08}, {"path": "M0 -.3 C0 -.56 .28 -.56 .28 -.34", "w": 0.08}]}},
+  "when": {"events": ["rain"]},
+  "tags": ["weather"],
+  "steps": [
+    {"for": 0.9, "eyes": "open", "look": [0, 0.7], "emit": {"rain": {"rate": 25}}, "feel": "soft"},
+    {"for": 0.8, "body": {"squash": 0.2}, "hands": "cheeks", "eyes": "squint", "look": [0, 0], "emit": {"rain": {"rate": 60}}},
+    {"for": 0.35, "left": "rest", "right": {"on": "side", "x": 0.92, "y": -0.18, "size": 0.25}, "eyes": "open", "look": [0.6, -0.2], "props": {"umbrella": {"show": 1}}, "emit": {"rain": {"rate": 60}}},
+    {"for": 0.3, "right": {"on": "side", "x": 0.92, "y": -0.18, "size": 0.25}, "eyes": "shut", "props": {"umbrella": {"sx": 1}}, "emit": {"rain": {"rate": 60}}, "feel": "bouncy"},
+    {"for": 1.8, "body": {"tilt": 0.04}, "right": {"on": "side", "x": 0.92, "y": -0.18, "size": 0.25}, "eyes": "wide", "look": [0.1, 0.8], "emit": {"rain": {"rate": 60}}, "feel": "soft"},
+    {"for": 2.4, "right": {"on": "side", "x": 0.92, "y": -0.18, "size": 0.25}, "eyes": "happy", "look": [0, 0.2], "wave": {"body.tilt": {"amp": 0.05, "hz": 0.7}}, "emit": {"rain": {"rate": 60}}},
+    {"for": 1.0, "right": {"on": "side", "x": 0.92, "y": -0.18, "size": 0.25}, "eyes": "open", "look": [-0.3, 0.7], "emit": {"rain": {"rate": 12}}, "feel": "soft"},
+    {"for": 0.45, "right": {"on": "side", "x": 0.92, "y": -0.18, "size": 0.25}, "eyes": "open", "look": [0.3, 0.3], "props": {"umbrella": {"sx": 0.13}}, "feel": "easy"},
+    {"for": 0.4, "hands": "rest", "props": {"umbrella": {"show": 0}}, "eyes": "happy", "look": [0, 0]}
+  ]
+}

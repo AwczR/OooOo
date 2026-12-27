@@ -1,0 +1,20 @@
+{
+  "ooo": 1,
+  "name": "doze",
+  "title": "打瞌睡",
+  "about": "头一点一点往下沉，猛地惊醒，假装没睡",
+  "when": {"hours": [13, 15]},
+  "tags": ["fidget"],
+  "weight": 0.6,
+  "steps": [
+    {"for": 0.9, "body": {"tilt": 0.05}, "eyes": "sleepy", "look": [0, -0.2], "feel": "limp"},
+    {"for": 0.9, "body": {"tilt": 0.2}, "eyes": "shut", "look": [0.1, -0.5], "feel": "limp"},
+    {"for": 0.45, "body": {"tilt": 0.08}, "eyes": "sleepy", "look": [0, -0.2], "feel": "easy"},
+    {"for": 1.5, "body": {"tilt": 0.36}, "eyes": "shut", "look": [0.2, -0.7], "feel": "limp", "emit": {"z": {"burst": 1}}},
+    {"for": 1.0, "body": {"tilt": 0.46}, "eyes": "shut", "look": [0.2, -0.8], "feel": "limp"},
+    {"for": 0.55, "hop": 0.12, "body": {"tilt": -0.04}, "hands": "out", "eyes": "wide", "look": [0, 0.1], "feel": "quick", "blink": false},
+    {"for": 0.45, "body": {"tilt": 0}, "hands": "rest", "eyes": "wide", "look": [-0.8, 0], "feel": "quick"},
+    {"for": 0.45, "eyes": "wide", "look": [0.8, 0], "feel": "quick"},
+    {"for": 0.9, "eyes": "happy", "look": [0, 0]}
+  ]
+}

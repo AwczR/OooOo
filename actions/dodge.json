@@ -1,0 +1,13 @@
+{
+  "ooo": 1,
+  "name": "dodge",
+  "title": "躲开",
+  "about": "被戳烦了，跳到一边，眯眼盯着你，过一会儿再挪回来",
+  "when": {"events": ["poked-lots"]},
+  "steps": [
+    {"until": "landed", "hop": 0.35, "body": {"x": "$pokex*-1.4", "tilt": 0}, "hands": "up", "eyes": "wide", "look": ["$pokex*0.8", 0], "feel": "quick", "hold": true},
+    {"for": 1.1, "body": {"x": "$pokex*-1.4", "tilt": "$pokex*-0.08"}, "hands": "rest", "eyes": "angry", "look": ["$pokex*0.7", 0], "feel": "easy"},
+    {"for": 0.8, "body": {"x": "$pokex*-1.4"}, "eyes": "squint", "look": ["$pokex*-0.7", 0.2]},
+    {"for": 1.0, "body": {"x": 0, "tilt": 0}, "eyes": "open", "look": [0, 0], "feel": "limp"}
+  ]
+}

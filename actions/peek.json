@@ -1,0 +1,24 @@
+{
+  "ooo": 1,
+  "name": "peek",
+  "title": "探头",
+  "about": "跳到屏幕外面，露出半个脸，看见你就缩回去，再慢慢出来",
+  "offstage": true,
+  "tags": ["fidget"],
+  "weight": 0.35,
+  "steps": [
+    {"until": "landed", "hop": 0.22, "body": {"x": "$edge*0.35"}, "eyes": "open", "look": [0.8, 0], "feel": "easy"},
+    {"until": "landed", "hop": 0.22, "body": {"x": "$edge*0.72"}, "eyes": "open", "look": [0.8, 0], "feel": "easy"},
+    {"until": "landed", "hop": 0.22, "body": {"x": "$edge+1.5"}, "eyes": "open", "look": [0.8, 0], "feel": "easy"},
+    {"for": 0.7, "body": {"x": "$edge+1.6"}},
+    {"for": 1.1, "body": {"x": "$edge+0.35", "tilt": -0.22}, "left": {"on": "side", "x": 0.95, "y": -0.35, "size": 0.24}, "eyes": "open", "look": [-0.7, 0], "feel": "soft"},
+    {"for": 0.35, "body": {"x": "$edge+0.35", "tilt": -0.22}, "left": {"on": "side", "x": 0.95, "y": -0.35, "size": 0.24}, "eyes": "wide", "look": [-0.6, 0.1], "feel": "quick"},
+    {"for": 0.8, "body": {"x": "$edge+1.6", "tilt": 0}, "eyes": "wide", "look": [-0.6, 0], "feel": "quick"},
+    {"for": 1.4, "body": {"x": "$edge+0.6", "tilt": -0.18}, "left": {"on": "side", "x": 0.95, "y": -0.35, "size": 0.24}, "eyes": "open", "look": [-0.7, 0], "feel": "limp"},
+    {"for": 0.8, "body": {"x": "$edge+0.1", "tilt": -0.12}, "left": {"on": "side", "x": 0.95, "y": -0.35, "size": 0.24}, "eyes": "happy", "look": [-0.5, 0], "feel": "soft"},
+    {"until": "landed", "hop": 0.22, "body": {"x": "$edge*0.65"}, "eyes": "open", "look": [-0.6, 0], "feel": "easy", "hands": "rest"},
+    {"until": "landed", "hop": 0.22, "body": {"x": "$edge*0.3"}, "eyes": "open", "look": [-0.6, 0], "feel": "easy"},
+    {"until": "landed", "hop": 0.22, "body": {"x": 0}, "eyes": "open", "look": [-0.3, 0], "feel": "easy"},
+    {"for": 0.5, "eyes": "happy", "look": [0, 0]}
+  ]
+}

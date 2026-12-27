@@ -35,15 +35,20 @@
 | `hands` / `left` / `right` | 手势名，或 `{pose, on, x, y, size}`。手永远是圆的 |
 | `eyes` | 眼神名，或 `{pose, x, y, size, squash, tilt, curve, left: {…}, right: {…}}`，见下面 |
 | `look` | 看哪：`[x, y]`（-1 到 1）、`"free"` 自己东张西望、`"$pointer"` 跟指针 |
-| `wave` | 在目标上叠加来回动：`{"right.x": {amp, hz, shape, phase, alt, sync}}`。`shape` 有 `sine` `tap`（敲）`bob` `noise`；能动的有 `body.*`、`hands/left/right` 的 `x` `y` `size`、`look.x` `look.y`；`fade: true` 在这一步里越晃越小；`sync: "beat"` 跟拍子，`hz` 变成每拍几次 |
+| `wave` | 在目标上叠加来回动：`{"right.x": {amp, hz, shape, phase, alt, sync}}`。`shape` 有 `sine` `tap`（敲）`bob` `noise` `scan`（慢慢扫过去、快速回头，像读一行字）；能动的有 `body.*`、`hands/left/right` 的 `x` `y` `size`、`look.x` `look.y`；`fade: true` 在这一步里越晃越小；`sync: "beat"` 跟拍子，`hz` 变成每拍几次 |
 | `hop` | 跳多高。蹲、起、落、压扁都自动 |
 | `emit` | 放出小东西，见下面。`burst` 一次几个，`rate` 每秒几个 |
 | `shed` | 把头上堆着的雪全甩掉，数字是力度 |
+| `props` | 动道具，见“道具” |
+| `mouth` | 张嘴，0 是闭上，打哈欠约 0.27 |
+| `dark` | `[x, y]` 关灯：黑白对调，从这一点漫开；`false` 开灯。动作结束自动开灯 |
 | `hide` | 收起哪些道具 |
 | `blink` | 眨一下眼 |
 | `hold` | 这一步里不许被打断 |
 
-另有两种组合：`{"repeat": 3, "steps": […]}`、`{"pick": [[…], […]]}`（每次随机走一条）。
+另有三种组合：`{"repeat": 3, "steps": […]}`；`{"pick": [[…], […]]}` 每次随机走一条；`{"if": "$tap", "steps": […], "else": […]}` 看信号走哪条。
+
+`for` 和 `until` 可以一起写：等到条件成立，最多等 `for` 秒。
 
 ## 眼睛（eyes）
 现成眼神：`open` 睁着、`wide` 睁大、`happy` 笑、`shut` 闭上、`sleepy` 困、`squint` 眯、`sad` 难过、`angry` 生气。
@@ -61,18 +66,26 @@
 每种都有自己的样子和物理，不要用圆点代替。
 - `snow` 雪花：飘下来，落在头上堆成雪帽子，落在地上积起来。身体拧得够快才会一块一块甩掉。
 - `firework` 烟花：`{"burst": 1, "at": [x, y]}`，从地面拖着尾巴升到那里再炸开，前后约 1.5 秒。
+- `rain` 雨：打在伞、身体和地面上会溅开。`mini` 小号的自己：从身后蹦出来，跳着跑出画面。`pop` 手上迸出的短线，击掌用。
 - `gust` 气流：从嘴边吹出去，`burst` 用 3。`drop` 水滴：落地溅开。`dust` 跳起时脚边的尘土，`burst` 用 2。
 - `z` `heart` `note` `bang` `ask`：睡着、爱心、音符、感叹号、问号。
 
 ## 数字
 任何数字都可以写成 `[2, 4]`（每次随机取）或 `"$loud*0.5+0.1"`（跟着实时信号走）。
 
+现成的信号：`edge` 画面右边缘的 x（要出画面的动作用它，并写上 `"offstage": true`）；`pokex` `pokey` 用户点在身体的哪里；`tap` 等击掌时点中了手；`px` `py` 指针；`loud` 音量；`bpm` 拍速。
+
 ## 道具
 `"props": {"laptop": {"at": [1.35, -1], "shapes": [{"line": [[-0.55, 0.05], [0.5, 0.05]], "w": 0.1}]}}`
-形状有 `dot [x,y,r]`、`bar [x,y,宽,高,圆角]`、`line`、`poly`、`ring [x,y,r]`，加 `"cut": true` 是挖掉。道具也是剪影，重叠的地方反色。
+
+- `on` 是放在哪：不写是固定在世界里；`face` 贴着身体；`head` 戴在头顶；`left` `right` 拿在手里，跟着手走。`at` 是相对那里的位置。
+- 还可以写 `tilt` `size` `sx`（左右压扁，伞收着是 0.13）`v`，以及 `"hidden": true`（一开始不出现）。
+- 形状有 `dot [x,y,r]`、`bar [x,y,宽,高,圆角]`、`line`、`poly`、`ring [x,y,r]`、`path`（SVG 路径，y 向上）、`sand`（沙漏，`v` 是漏了多少），加 `"cut": true` 是挖掉。道具之间连成一片，和身体、手重叠的地方反色。
+- `roof: {x, y, r, h}` 能挡雨，雨水从两边滴下来。
+- 步骤里用 `"props": {"glass": {"v": 0.5, "tilt": 3.14}}` 去动它，也有手感；`v` 在这一步里匀速走到；`"show": 1` 出现、`0` 收起；`"now": true` 立刻到位。
 
 ## 什么时候出现（when）
-- `events`：系统里发生的事。现有 `greet` `ok` `done` `fail` `think` `idea` `working` `search` `notify` `listen` `confused` `praise` `music` `wake` `sleep` `snow` `clear` `festival` `pointer`。同一个事件可以有很多动作，每次挑一个，刚放过的少挑。
+- `events`：系统里发生的事。现有 `greet` `ok` `done` `fail` `think` `idea` `working` `search` `notify` `listen` `confused` `praise` `music` `wake` `sleep` `snow` `clear` `festival` `pointer` `reading` `waiting` `delegate` `rain` `bedtime` `high-five` `poked` `poked-lots`。同一个事件可以有很多动作，每次挑一个，刚放过的少挑。
 - `dates`：`"12-31..01-02"` 或 `"10-01"`。到了日子，它发呆时会自己演。
 - `hours`：`[0, 6]`。
 

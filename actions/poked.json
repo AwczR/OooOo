@@ -1,0 +1,12 @@
+{
+  "ooo": 1,
+  "name": "poked",
+  "title": "被戳到",
+  "about": "往另一边一歪，看看是谁戳的",
+  "when": {"events": ["poked"]},
+  "steps": [
+    {"for": 0.22, "body": {"tilt": "$pokex*-0.3", "x": "$pokex*-0.22"}, "eyes": "shut", "look": ["$pokex*0.5", "$pokey*0.5"], "feel": "stiff"},
+    {"for": 0.75, "body": {"tilt": "$pokex*-0.05", "x": 0}, "eyes": "wide", "look": ["$pokex*0.9", "$pokey*0.8"], "feel": "bouncy"},
+    {"for": 0.5, "body": {"tilt": 0}, "eyes": "open", "look": [0, 0]}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "ooo": 1,
+  "name": "bedtime",
+  "title": "催你睡觉",
+  "about": "戴上睡帽，打个哈欠，看看你，伸手把灯拉灭，在黑暗里睡着",
+  "props": {"cap": {"on": "head", "hidden": true, "shapes": [{"path": "M-.6 -.09 C-.33 .19 .33 .19 .6 -.09", "w": 0.15}, {"path": "M.5 .17 C.42 .6 .22 .95 -.1 .95 C-.5 .95 -.85 .75 -1.0 .42 C-.8 .55 -.6 .58 -.45 .5 C-.5 .4 -.52 .3 -.5 .17 C-.2 .32 .2 .32 .5 .17Z"}, {"dot": [-1.02, 0.32, 0.15]}]}, "lamp": {"at": [1.35, 5], "shapes": [{"line": [[0, 0.3], [0, 3.5]], "w": 0.06}, {"path": "M-.2 .35 L.2 .35 L.58 -.1 L-.58 -.1Z"}, {"dot": [0, -0.13, 0.17]}]}, "chain": {"at": [1.72, 4.85], "shapes": [{"line": [[0, 0], [0, -0.78]], "w": 0.035}, {"dot": [0, -0.82, 0.07]}]}},
+  "when": {"events": ["bedtime"], "hours": [22, 24]},
+  "steps": [
+    {"for": 0.6, "eyes": "sleepy", "look": [0, 0.1], "feel": "soft"},
+    {"for": 0.45, "hands": "up", "eyes": "open", "look": [0, 0.7]},
+    {"for": 0.4, "hands": {"on": "side", "x": 0.6, "y": 1.05, "size": 0.24}, "eyes": "open", "look": [0, 0.7], "props": {"cap": {"show": 1}}, "feel": "quick"},
+    {"for": 0.5, "hands": "rest", "eyes": "happy", "look": [0, 0]},
+    {"for": 1.4, "body": {"tilt": -0.1, "size": 1.05}, "hands": "out", "eyes": "shut", "look": [0, 0.3], "mouth": 0.27, "feel": "soft"},
+    {"for": 0.7, "body": {"tilt": 0, "size": 1}, "hands": "rest", "eyes": "sleepy", "look": [0, 0], "mouth": 0},
+    {"for": 0.7, "right": {"on": "chain", "x": 0, "y": -0.82, "size": 0.24}, "eyes": "sleepy", "look": [0.6, 0.6], "props": {"lamp": {"y": 2.35}, "chain": {"y": 2.2}}, "feel": "easy"},
+    {"for": 0.18, "right": {"on": "chain", "x": 0, "y": -0.82, "size": 0.24}, "eyes": "open", "look": [0.5, 0.5], "props": {"chain": {"y": 1.85}}, "feel": "stiff"},
+    {"for": 0.5, "right": {"on": "chain", "x": 0, "y": -0.82, "size": 0.24}, "eyes": "sleepy", "look": [0, 0], "dark": [1.35, 2.2], "props": {"chain": {"y": 2.2}}, "feel": "easy"},
+    {"for": 0.8, "body": {"tilt": 0.1}, "hands": "rest", "eyes": "sleepy", "look": [0, -0.2], "props": {"lamp": {"y": 5}, "chain": {"y": 4.85}}, "feel": "soft"},
+    {"repeat": 2, "steps": [{"for": 1.2, "body": {"tilt": 0.18, "size": 1.03}, "eyes": "shut", "look": [0.1, -0.3], "feel": "limp", "emit": {"z": {"burst": 1, "x": 0.8}}}, {"for": 1.2, "body": {"tilt": 0.18, "size": 0.98}, "eyes": "shut", "look": [0.1, -0.3], "feel": "limp"}]}
+  ]
+}

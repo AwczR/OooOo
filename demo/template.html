@@ -21,15 +21,15 @@ const ACTIONS=/*ACTIONS*/[],$=s=>document.getElementById(s),o=new Ooo({actions:A
 const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;$('acts').append(b);return b},B={};
 let cur='wake';const show=n=>{cur=n;const a=o.actions.get(n);if(a&&$('src')!==document.activeElement)$('src').value=fmt(a)};
 const fmt=a=>{const k=Object.keys(a);return '{\n'+k.map(x=>x==='steps'?'  "steps": [\n'+a.steps.map(s=>'    '+JSON.stringify(s)).join(',\n')+'\n  ]':'  "'+x+'": '+JSON.stringify(a[x])).join(',\n')+'\n}'};
-btn('随便串五个',()=>{const l=ACTIONS.filter(a=>!['idle','sleep','follow','listen'].includes(a.name)).map(a=>[Math.random(),a.name]).sort((x,y)=>x[0]-y[0]).slice(0,5);o.play(l.map(x=>x[1]))}).className='on';
+btn('随便串五个',()=>{const l=ACTIONS.filter(a=>!['idle','sleep','follow','listen','poked','dodge'].includes(a.name)).map(a=>[Math.random(),a.name]).sort((x,y)=>x[0]-y[0]).slice(0,5);o.play(l.map(x=>x[1]))}).className='on';
 for(const a of ACTIONS)if(a.name!=='idle')B[a.name]=btn(a.title,()=>{o.play(a.name);show(a.name)});
 o.on(e=>{if(e.type!=='action')return;$('now').textContent=e.title||'';for(const n in B)B[n].classList.toggle('on',n===e.name)});
 $('stage').onpointermove=e=>{const r=$('stage').getBoundingClientRect();o.signal('px',((e.clientX-r.left)/r.width*2-1)*1.4).signal('py',(1-(e.clientY-r.top)/r.height*2)*1.2)};
-$('big').onclick=()=>o.play(['aha','shy','wave','puzzled','sneeze'][Math.random()*5|0]);
+$('big').onclick=e=>{const c=$('big'),b=c.getBoundingClientRect();o.poke(...toWorld(b.width,b.height,e.clientX-b.left,e.clientY-b.top))||o.play(['aha','shy','wave','puzzled','sneeze'][Math.random()*5|0])};
 $('theme').onclick=()=>document.documentElement.classList.toggle('dark');if(matchMedia('(prefers-color-scheme:dark)').matches)$('theme').click();
 $('code').onclick=()=>{$('file').classList.toggle('open');$('code').classList.toggle('on');show(cur)};
 $('try').onclick=()=>{try{const a=JSON.parse($('src').value);if(!a.steps?.length)throw Error('要有 steps');new Ooo({actions:[a,{name:'idle',steps:[{for:1}]}],autonomy:false,seed:1}).play(a.name).update(.1).update(.1).update(.1);o.add(a).play(a.name);$('err').textContent='在放了'}catch(e){$('err').textContent='不对：'+e.message}};
 const D=()=>Math.min(3,devicePixelRatio||1);function paint(c,opt){const d=D(),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}if(w&&h)draw(c.getContext('2d'),w,h,o.frame(),{color:getComputedStyle(document.body).color,...opt})}
-let last=performance.now();function loop(t){o.signal('loud',Math.max(0,Math.sin(t/170)*Math.sin(t/610)));o.update(Math.min(.05,(t-last)/1000));last=t;paint($('big'));paint($('mini'),{view:[3.4,2.6],cy:.12});requestAnimationFrame(loop)}
+let last=performance.now();function loop(t){const c=$('big');o.signal('edge',c.clientWidth/2/Math.min(c.clientWidth/6.6,c.clientHeight/5)||3.3);o.signal('loud',Math.max(0,Math.sin(t/170)*Math.sin(t/610)));o.update(Math.min(.05,(t-last)/1000));last=t;paint($('big'));paint($('mini'),{view:[3.4,2.6],cy:.12});requestAnimationFrame(loop)}
 o.play('wake');show('wake');requestAnimationFrame(loop);window.__o={o,Ooo,draw,ACTIONS};
 </script></body></html>

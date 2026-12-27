@@ -1,0 +1,14 @@
+{
+  "ooo": 1,
+  "name": "read",
+  "title": "翻书",
+  "about": "捧着书一行行看，看完翻一页，偶尔看到妙处",
+  "props": {"page": {"on": "face", "at": [0, -0.5], "shapes": [{"path": "M.03 -.34 L.03 .22 C.2 .32 .42 .32 .6 .27 L.6 -.29 C.42 -.24 .2 -.24 .03 -.34Z"}]}, "book": {"on": "face", "at": [0, -0.5], "shapes": [{"path": "M-.03 -.4 L-.03 .24 C-.2 .36 -.45 .36 -.66 .3 L-.66 -.34 C-.45 -.28 -.2 -.28 -.03 -.4Z M.03 -.4 L.03 .24 C.2 .36 .45 .36 .66 .3 L.66 -.34 C.45 -.28 .2 -.28 .03 -.4Z"}]}},
+  "when": {"events": ["reading"]},
+  "tags": ["work"],
+  "steps": [
+    {"for": 0.5, "left": {"on": "book", "x": -0.7, "y": -0.08, "size": 0.2}, "right": {"on": "book", "x": 0.7, "y": -0.08, "size": 0.2}, "eyes": "open", "look": [0, -0.3]},
+    {"repeat": [2, 3], "steps": [{"for": [1.5, 2.6], "body": {"tilt": 0.03}, "left": {"on": "book", "x": -0.7, "y": -0.08, "size": 0.2}, "right": {"on": "book", "x": 0.7, "y": -0.08, "size": 0.2}, "eyes": {"pose": "open", "y": 0.22}, "look": [0, -0.25], "wave": {"look.x": {"amp": 0.55, "hz": 0.75, "shape": "scan"}}, "feel": "easy"}, {"for": 0.18, "left": {"on": "book", "x": -0.7, "y": -0.08, "size": 0.2}, "right": {"on": "book", "x": 0.5, "y": 0.3, "size": 0.2}, "props": {"page": {"sx": 0.6, "y": -0.3}}, "look": [0.3, -0.25], "feel": "quick"}, {"for": 0.2, "left": {"on": "book", "x": -0.7, "y": -0.08, "size": 0.2}, "right": {"on": "book", "x": -0.2, "y": 0.3, "size": 0.2}, "props": {"page": {"sx": -0.5, "y": -0.28}}, "look": [-0.1, -0.25], "feel": "quick"}, {"for": 0.24, "left": {"on": "book", "x": -0.7, "y": -0.08, "size": 0.2}, "right": {"on": "book", "x": 0.7, "y": -0.08, "size": 0.2}, "props": {"page": {"sx": -1, "y": -0.5}}, "look": [-0.5, -0.25], "feel": "quick"}, {"for": 0.05, "props": {"page": {"sx": 1, "now": true}}}, {"pick": [[{"for": 0.8, "body": {"tilt": 0.03}, "left": {"on": "book", "x": -0.7, "y": -0.08, "size": 0.2}, "right": {"on": "book", "x": 0.7, "y": -0.08, "size": 0.2}, "eyes": {"pose": "open", "y": 0.22}, "look": [0, -0.25], "wave": {"look.x": {"amp": 0.55, "hz": 0.75, "shape": "scan"}}, "feel": "easy"}], [{"for": 0.8, "left": {"on": "book", "x": -0.7, "y": -0.08, "size": 0.2}, "right": {"on": "book", "x": 0.7, "y": -0.08, "size": 0.2}, "eyes": "wide", "look": [0, -0.1], "feel": "bouncy"}], [{"for": 0.7, "body": {"tilt": -0.05}, "left": {"on": "book", "x": -0.7, "y": -0.08, "size": 0.2}, "right": {"on": "book", "x": 0.7, "y": -0.08, "size": 0.2}, "eyes": "squint", "look": [0, -0.3]}]]}]},
+    {"for": 0.6, "left": {"on": "book", "x": -0.7, "y": -0.08, "size": 0.2}, "right": {"on": "book", "x": 0.7, "y": -0.08, "size": 0.2}, "eyes": "happy", "look": [0, 0]}
+  ]
+}

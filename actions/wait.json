@@ -1,0 +1,20 @@
+{
+  "ooo": 1,
+  "name": "wait",
+  "title": "等结果",
+  "about": "守着沙漏，手指敲地，凑近看一眼，漏完了翻过来接着等",
+  "props": {"glass": {"at": [1.95, -0.39], "shapes": [{"sand": true}]}},
+  "when": {"events": ["waiting"]},
+  "tags": ["work"],
+  "steps": [
+    {"for": 1.6, "body": {"tilt": 0.05, "x": -0.35}, "left": {"on": "world", "x": -1.55, "y": -0.6, "size": 0.24}, "eyes": "open", "look": [0.6, -0.2], "wave": {"left.y": {"amp": 0.16, "hz": 3.1, "shape": "tap"}}, "props": {"glass": {"v": 0.25}}},
+    {"for": 1.0, "body": {"x": -0.05, "tilt": 0.16}, "eyes": "squint", "look": [0.9, -0.2], "props": {"glass": {"v": 0.42}}, "feel": "soft"},
+    {"for": 0.9, "body": {"x": -0.35, "tilt": -0.06}, "eyes": "sleepy", "look": [-0.4, 0.5], "props": {"glass": {"v": 0.58}}, "feel": "soft"},
+    {"for": 1.5, "body": {"tilt": 0.05, "x": -0.35}, "left": {"on": "world", "x": -1.55, "y": -0.6, "size": 0.24}, "eyes": "open", "look": [0.2, -0.3], "wave": {"left.y": {"amp": 0.16, "hz": 3.1, "shape": "tap"}}, "props": {"glass": {"v": 0.85}}},
+    {"for": 0.9, "body": {"x": -0.2, "tilt": 0.1}, "eyes": "wide", "look": [0.9, -0.2], "props": {"glass": {"v": 1}}},
+    {"for": 0.3, "right": {"on": "glass", "x": 0, "y": 0.66, "size": 0.24}, "eyes": "open", "look": [0.9, 0]},
+    {"for": 0.65, "right": {"on": "glass", "x": 0, "y": 0.66, "size": 0.24}, "eyes": "open", "look": [0.9, 0], "props": {"glass": {"tilt": 3.1416}}, "feel": "easy"},
+    {"for": 0.05, "props": {"glass": {"tilt": 0, "v": 0, "now": true}}},
+    {"for": 0.9, "body": {"x": -0.35, "tilt": 0}, "hands": "rest", "eyes": "open", "look": [0.5, -0.1], "props": {"glass": {"v": 0.14}}}
+  ]
+}
