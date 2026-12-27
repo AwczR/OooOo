@@ -26,3 +26,8 @@ o.feed('{"play":"wave"}');            // 流式：一行一个 JSON
 | `docs/format.md` | 动作文件格式 |
 | `AGENTS.md` | agent 怎么加一个新动作 |
 | `demo/index.html` | 预览页（`node tools/build.mjs` 生成，单个文件，不联网） |
+
+## 给别人玩的网站
+
+地址 `https://aiz.ink/pub/<site/.token 里的串>/`，单个静态页，源文件在 `site/`。Caddy 直接读 `site/dist/`，所以 `node tools/site.mjs` 跑完，线上就是新的。
+加了新动作：在 `site/actions.json` 补一行英文名和按钮剪影取哪一刻（不补也能用），再跑上面那句。改完用 `node tools/site-check.mjs [网址]` 真开浏览器玩一遍，约 45 秒。

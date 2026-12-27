@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>OooOo</title>
+<meta name="description" content="一个大圆点，两个小圆点。戳戳它。 One big dot, two small ones. Give it a poke.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f4ef">
+<meta property="og:type" content="website"><meta property="og:title" content="OooOo">
+<meta property="og:description" content="一个大圆点，两个小圆点。戳戳它。 One big dot, two small ones. Give it a poke.">
+<!--OG-->
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,/*FAVICON*/" type="image/svg+xml"><link rel="icon" href="icon.png" type="image/png" sizes="180x180"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{--bg:#f6f4ef;--ink:#161514;--ui:var(--ink);--un:var(--bg);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#161514;--ink:#f3f0ea;color-scheme:dark}}
+:root.night{--ui:var(--bg);--un:var(--ink)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ui);font:500 17px/1.3 system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none;outline-offset:-6px}
+header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;pointer-events:none;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 20px)}
+h1{font:inherit;font-weight:700;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+#lang{pointer-events:auto;min-width:44px;height:44px;padding:0 10px;font-size:15px}
+footer{position:fixed;left:0;right:0;bottom:0;pointer-events:none;padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+#say{margin:0;height:44px;text-align:center;padding:0 20px}
+#acts{pointer-events:auto;display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:0 calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px)}
+#acts::-webkit-scrollbar{display:none}
+#acts button{flex:none;width:68px;height:68px;border-radius:18px;touch-action:pan-x}
+#acts button.on{background:var(--ui)}
+#acts canvas{display:block;width:100%;height:100%;pointer-events:none}
+:focus-visible{outline:2px solid var(--ui);outline-offset:-2px}
+@media(hover:hover){#acts button:not(.on):hover{box-shadow:inset 0 0 0 2px var(--ui)}}
+@media(max-height:480px){#say{height:30px}#acts button{width:56px;height:56px;border-radius:15px}footer{padding-bottom:6px}}
+@media(min-width:900px) and (min-height:640px){#acts{flex-wrap:wrap;justify-content:center;max-width:1200px;margin:0 auto}#acts button{width:66px;height:66px}footer{padding-bottom:22px}#say{height:48px}}
+</style></head><body>
+<canvas id="stage" role="button" tabindex="0" aria-label="OooOo"></canvas>
+<header><h1>OooOo</h1><button id="lang"></button></header>
+<footer><p id="say"></p><div id="acts"></div></footer>
+<script>
+/*CODE*/
+const ACTIONS=/*ACTIONS*/[],THUMBS=/*THUMBS*/{},EN=/*EN*/{};
+const $=id=>document.getElementById(id),root=document.documentElement,css=n=>getComputedStyle(root).getPropertyValue(n).trim();
+const still=matchMedia('(prefers-reduced-motion:reduce)'),darkMode=matchMedia('(prefers-color-scheme:dark)');
+const o=new Ooo({actions:ACTIONS,autonomy:!still.matches});
+// 指针在动的时候盯着看；停下一会儿就去忙自己的
+o.add({name:'watch',steps:[{for:30,until:'$away',eyes:'open',look:'$pointer',body:{tilt:'$px*0.09',x:'$px*0.14'}}]});
+
+// —— 画面怎么放：角色站在按钮上方那块空地的中间，两边留得下它跳开的距离 ——
+const stage=$('stage');let W,H,V,edge,ceil,ink;
+function layout(){
+  W=innerWidth;H=innerHeight;const h=H-$('acts').parentNode.offsetHeight,k=Math.min(W/5.5,h/4.7),c=Math.min(h-1.25*k,Math.max(h*.55,2.8*k)),d=Math.min(3,devicePixelRatio||1,Math.sqrt(6e6/(W*H)));
+  stage.width=Math.round(W*d);stage.height=Math.round(H*d);V={view:[W/k,H/k],cx:0,cy:(c-H/2)/k};edge=W/2/k;ceil=c/k;o.signal('edge',edge);
+}
+// 引擎里雪和雨从 3.3 高的地方出来，竖屏比这高，要从屏幕顶上落下来；宽屏上雪要铺满，地上的雪往两头变薄
+const put=o.put,drift=o.drift,up=()=>Math.max(3.3,ceil+.3);
+o.put=function(p){if(p.rain){const y=up();p.x+=(y-p.y)*p.vx/p.vy;p.y=y}else if(p.shape==='flake'&&p.sway){p.y=up();p.x*=Math.max(1,(edge+.3)/3.6)}put.call(this,p)};
+o.drift=function(x,a){const q=Math.min(1,Math.max(0,4.1-Math.abs(x)));drift.call(this,x,a*q*q*(3-2*q))};
+
+// —— 文字。选过的语言记在网址的 # 后面，不在对方机器上存东西 ——
+const T={zh:{poke:'戳戳它',drag:'按住屏幕，它会盯着你的手指',hand:'拍它的手',followTouch:'手指在屏幕上拖一拖',followMouse:'动动鼠标',other:'EN',otherLabel:'Switch to English',stage:'戳戳它'},
+  en:{poke:'Give it a poke',drag:'Touch and hold. It watches your finger',hand:'Tap its hand',followTouch:'Drag your finger around',followMouse:'Move your mouse',other:'中文',otherLabel:'切换到中文',stage:'Give it a poke'}};
+let lang=location.hash.slice(1);if(!T[lang])lang=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'zh':'en';
+const titles=new Map(ACTIONS.map(a=>[a.name,a.title])),name=n=>lang==='zh'?titles.get(n):EN[n]||n[0].toUpperCase()+n.slice(1).replace(/-/g,' ');
+let cur='',hover=null,touch=matchMedia('(pointer:coarse)').matches;const did={};
+function words(){
+  const t=T[lang];if(hover&&hover!==cur)return name(hover);
+  if(cur==='high-five'&&o.step?.until==='$tap')return t.hand;
+  if(cur==='follow')return touch?t.followTouch:t.followMouse;
+  if(cur&&cur!=='idle'&&cur!=='watch')return name(cur);
+  return !did.poke?t.poke:touch&&!did.drag&&!still.matches?t.drag:'';
+}
+let said;const say=()=>{const s=words();if(s!==said)$('say').textContent=said=s};
+function translate(){
+  root.lang=lang==='zh'?'zh-CN':'en';$('lang').textContent=T[lang].other;$('lang').setAttribute('aria-label',T[lang].otherLabel);$('lang').lang=lang==='zh'?'en':'zh-CN';
+  stage.setAttribute('aria-label',T[lang].stage);for(const [n,b] of B)b.setAttribute('aria-label',name(n));say();
+}
+$('lang').onclick=()=>{lang=lang==='zh'?'en':'zh';try{history.replaceState(null,'','#'+lang)}catch{}translate()};
+
+// —— 一排动作：每个按钮是它做那件事时的剪影 ——
+const B=new Map();
+for(const n in THUMBS){const b=document.createElement('button');b.append(document.createElement('canvas'));b.onclick=()=>{o.play(n);run()};
+  b.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=n;say()}};b.onpointerleave=()=>{hover=null;say()};$('acts').append(b);B.set(n,b)}
+function thumb(n){const b=B.get(n);if(!b)return;const c=b.firstChild,t=THUMBS[n],s=Math.round(c.clientWidth*Math.min(3,devicePixelRatio||1)),on=n===cur;b.classList.toggle('on',on);if(c.width!==s)c.width=c.height=s;
+  draw(c.getContext('2d'),s,s,t.f,{color:css(on?'--un':'--ui'),view:[t.w,t.w],cx:t.cx,cy:t.cy})}
+$('acts').addEventListener('wheel',e=>{const a=$('acts');if(a.scrollWidth>a.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){a.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+
+// —— 颜色：跟着系统；它关灯时整个画面反色，按钮和文字也跟着反 ——
+let night=false;
+function colors(){ink=css('--ink');document.querySelector('meta[name=theme-color]').content=css('--un');for(const n of B.keys())thumb(n)}
+const lights=v=>{if(v!==night){night=v;root.classList.toggle('night',v);colors()}};
+o.on(e=>{if(e.type!=='action')return;const was=cur;cur=e.name;if(was!==cur){thumb(was);thumb(cur)}});
+
+// —— 指针 ——
+let seen=-1e9,down=false;
+function aim(e){const [x,y]=toWorld(W,H,e.clientX,e.clientY,V),b=o.frame().body,q=v=>Math.max(-1.1,Math.min(1.1,v/1.9));o.signal('px',q(x-b.x)).signal('py',q(y-b.y));seen=performance.now();touch=e.pointerType!=='mouse';return [x,y]}
+addEventListener('pointermove',e=>{aim(e);if(down&&touch)did.drag=true});
+stage.onpointerdown=e=>{if(e.button)return;down=true;try{stage.setPointerCapture(e.pointerId)}catch{}if(o.poke(...aim(e)))did.poke=true;run()};
+addEventListener('pointerup',()=>{down=false});addEventListener('pointercancel',()=>{down=false});
+document.addEventListener('mouseleave',()=>{seen=-1e9});
+stage.onkeydown=e=>{if(e.repeat||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const f=o.frame(),h=f.hands.reduce((a,b)=>b.rx>a.rx?b:a),tap=o.step?.until==='$tap';o.poke(tap?h.x:f.body.x+.5,tap?h.y:f.body.y+.2);did.poke=true;run()};
+
+// —— 每一帧。切到后台就停；系统要求减少动态时，没人碰它就静止 ——
+let raf=0,last=0,rest=0;
+function frame(t){
+  raf=0;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+  o.signal('loud',Math.max(0,Math.sin(t/170)*Math.sin(t/610)));o.signal('away',!down&&performance.now()-seen>(touch?900:2500)?1:0);
+  o.update(dt);if(cur==='idle'&&!o.signals.away&&!still.matches)o.play('watch');
+  const f=o.frame();lights(f.dark.v>.35);draw(stage.getContext('2d'),stage.width,stage.height,f,{color:ink,...V});say();
+  rest=still.matches&&cur==='idle'?rest+dt:0;if(!document.hidden&&rest<1.2)raf=requestAnimationFrame(frame);
+}
+function run(){rest=0;if(!raf&&!document.hidden){last=0;raf=requestAnimationFrame(frame)}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0}else run()});
+const fit=()=>{layout();for(const n of B.keys())thumb(n);run()};addEventListener('resize',fit);
+darkMode.addEventListener('change',()=>{colors();run()});still.addEventListener('change',()=>{o.autonomy=!still.matches;run()});
+layout();colors();translate();if(!still.matches)o.play(['wake','wave']);run();
+</script></body></html>
