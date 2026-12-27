@@ -1,0 +1,15 @@
+{
+  "ooo": 1,
+  "name": "computer",
+  "title": "玩电脑",
+  "about": "两只手敲键盘；要看屏幕时，抽一只手回脸上当眼睛",
+  "props": {"laptop": {"at": [1.35, -1], "shapes": [{"line": [[-0.55, 0.05], [0.5, 0.05]], "w": 0.1}, {"line": [[0.5, 0.05], [0.86, 1.12]], "w": 0.1}]}},
+  "when": {"events": ["working"]},
+  "tags": ["work"],
+  "steps": [
+    {"for": 0.45, "body": {"x": -0.75}, "hands": "eyes", "look": [0.9, -0.4]},
+    {"repeat": [2, 3], "steps": [{"for": [1.0, 1.9], "body": {"x": -0.75, "tilt": 0.15, "squash": 0.06}, "left": {"on": "laptop", "size": 0.2, "x": -0.36, "y": 0.33}, "right": {"on": "laptop", "size": 0.2, "x": 0.1, "y": 0.33}, "wave": {"left.y": {"amp": 0.2, "hz": 4.7, "shape": "tap"}, "right.y": {"amp": 0.2, "hz": 5.3, "shape": "tap", "phase": 0.4}, "body.squash": {"amp": 0.02, "hz": 2.5}}, "feel": "quick"}, {"pick": [[{"for": [0.7, 1.1], "body": {"x": -0.75, "tilt": 0.24}, "left": {"on": "laptop", "size": 0.2, "x": -0.36, "y": 0.25}, "right": {"on": "face", "x": 0.3, "y": 0.2, "size": 0.2}, "look": [0.8, -0.05], "feel": "quick"}], [{"for": [0.7, 1.1], "body": {"x": -0.75, "tilt": 0.24}, "left": {"on": "laptop", "size": 0.2, "x": -0.36, "y": 0.25}, "right": {"on": "face", "x": 0.3, "y": 0.2, "size": 0.2}, "look": [0.5, -0.05], "feel": "quick"}, {"for": [0.7, 1.1], "body": {"x": -0.75, "tilt": 0.24}, "left": {"on": "laptop", "size": 0.2, "x": -0.36, "y": 0.25}, "right": {"on": "face", "x": 0.3, "y": 0.2, "size": 0.2}, "look": [1, -0.05], "feel": "quick"}], [{"for": 0.35, "body": {"x": -0.75, "tilt": 0.15, "squash": 0.06}, "left": {"on": "laptop", "size": 0.2, "x": -0.36, "y": 0.33}, "right": {"on": "laptop", "size": 0.2, "x": 0.1, "y": 0.33}, "wave": {}, "feel": "quick"}, {"for": 0.5, "body": {"x": -0.75, "squash": -0.06}, "hands": "wide", "look": [0.8, 0.1], "feel": "bouncy"}]]}]},
+    {"for": 0.8, "body": {"x": -0.75, "tilt": 0.15, "squash": 0.06}, "left": {"on": "laptop", "size": 0.2, "x": -0.36, "y": 0.33}, "right": {"on": "laptop", "size": 0.2, "x": 0.1, "y": 0.33}, "wave": {"left.y": {"amp": 0.2, "hz": 4.7, "shape": "tap"}, "right.y": {"amp": 0.2, "hz": 5.3, "shape": "tap", "phase": 0.4}, "body.squash": {"amp": 0.02, "hz": 2.5}}, "feel": "quick"},
+    {"for": 0.5, "body": {"x": -0.75}, "hands": "happy", "look": [0.3, 0]}
+  ]
+}

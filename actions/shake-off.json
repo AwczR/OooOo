@@ -1,0 +1,16 @@
+{
+  "ooo": 1,
+  "name": "shake-off",
+  "title": "抖一抖",
+  "about": "像小狗甩水：先蹲稳，再从慢到快拧身体，越甩越小，最后抖一下收尾。身上有雪就真的会甩掉",
+  "when": {"events": ["clear"]},
+  "tags": ["weather"],
+  "steps": [
+    {"for": 0.35, "body": {"squash": 0.2}, "hands": {"pose": "happy", "squash": 0.8}, "look": [0, -0.2], "feel": "soft"},
+    {"for": 0.35, "body": {"squash": 0.14}, "hands": {"on": "side", "x": 1.12, "y": -0.25, "size": 0.24}, "wave": {"body.tilt": {"amp": 0.35, "hz": 3.2}}, "feel": "quick", "hold": true},
+    {"for": [0.75, 1.0], "body": {"squash": 0.06}, "hands": {"on": "side", "x": 1.22, "y": 0.0, "size": 0.24}, "wave": {"body.tilt": {"amp": 0.6, "hz": 4.8}, "body.squash": {"amp": 0.07, "hz": 10}, "body.x": {"amp": 0.07, "hz": 5, "phase": 0.25}}, "emit": {"drop": {"rate": 55}}, "feel": "stiff", "hold": true},
+    {"for": 0.3, "body": {"squash": 0.08}, "hands": {"on": "side", "x": 1.2, "y": -0.2, "size": 0.26}, "wave": {"body.tilt": {"amp": 0.18, "hz": 6}}, "feel": "easy"},
+    {"for": 0.3, "body": {"squash": -0.08}, "hands": "eyes", "blink": true, "shed": 0.8, "feel": "bouncy"},
+    {"for": 0.4, "hands": "happy"}
+  ]
+}

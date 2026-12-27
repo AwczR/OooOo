@@ -1,0 +1,9 @@
+{
+  "name": "ooooo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A big dot, two small dots, one ink. A living character driven by motion files instead of keyframes.",
+  "exports": { ".": "./src/ooo.js", "./draw": "./src/draw.js", "./actions": "./actions/index.json" },
+  "scripts": { "check": "node tools/check.mjs", "build": "node tools/build.mjs", "strip": "node tools/strip.mjs" }
+}

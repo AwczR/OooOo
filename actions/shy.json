@@ -1,0 +1,14 @@
+{
+  "ooo": 1,
+  "name": "shy",
+  "title": "害羞",
+  "about": "两只手捂住脸，从指缝里偷看",
+  "when": {"events": ["praise"]},
+  "tags": ["social"],
+  "steps": [
+    {"for": 0.3, "body": {"tilt": -0.15, "squash": 0.08}, "hands": "eyes", "look": [-0.7, -0.2]},
+    {"for": 0.9, "body": {"tilt": -0.2, "squash": 0.16}, "hands": {"on": "face", "x": 0.2, "y": 0, "size": 0.34}, "look": [0, 0], "wave": {"body.tilt": {"amp": 0.04, "hz": 3}}, "feel": "easy"},
+    {"for": 0.6, "body": {"tilt": -0.12, "squash": 0.12}, "left": {"on": "face", "x": 0.2, "y": 0, "size": 0.32}, "right": {"on": "face", "x": 0.4, "y": 0.1, "size": 0.18}, "look": [0.3, 0.1]},
+    {"for": 0.4, "hands": "happy"}
+  ]
+}

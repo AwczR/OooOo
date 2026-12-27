@@ -1,0 +1,12 @@
+{
+  "ooo": 1,
+  "name": "nod",
+  "title": "点头",
+  "about": "好的",
+  "when": {"events": ["ok"]},
+  "tags": ["social"],
+  "steps": [
+    {"repeat": 2, "steps": [{"for": 0.17, "body": {"squash": 0.16}, "hands": "eyes", "look": [0, -0.9], "feel": "quick"}, {"for": 0.19, "body": {"squash": -0.03}, "hands": "eyes", "look": [0, 0.25], "feel": "quick"}]},
+    {"for": 0.3, "hands": "happy"}
+  ]
+}

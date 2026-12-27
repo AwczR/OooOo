@@ -1,0 +1,12 @@
+{
+  "ooo": 1,
+  "name": "juggle",
+  "title": "玩自己的手",
+  "about": "两只手绕着身体转圈",
+  "tags": ["fidget"],
+  "steps": [
+    {"for": 0.3, "hands": "sides", "body": {"squash": 0.1}},
+    {"for": [1.8, 2.6], "left": {"on": "side", "x": 0, "y": 1.55, "size": 0.24}, "right": {"on": "side", "x": 0, "y": 1.55, "size": 0.24}, "wave": {"left.x": {"amp": -0.55, "hz": 1.5}, "left.y": {"amp": 0.38, "hz": 1.5, "phase": 0.25}, "right.x": {"amp": 0.55, "hz": 1.5, "phase": 0.5}, "right.y": {"amp": 0.38, "hz": 1.5, "phase": 0.75}, "body.x": {"amp": 0.05, "hz": 1.5}, "body.squash": {"amp": 0.03, "hz": 3}}, "feel": "quick"},
+    {"for": 0.4, "hands": "wide", "feel": "bouncy"}
+  ]
+}

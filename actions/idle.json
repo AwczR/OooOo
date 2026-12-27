@@ -1,0 +1,9 @@
+{
+  "ooo": 1,
+  "name": "idle",
+  "title": "发呆",
+  "about": "站着呼吸，眨眼，东张西望",
+  "steps": [
+    {"for": [2.5, 5], "hands": "eyes", "look": "free"}
+  ]
+}

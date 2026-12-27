@@ -1,0 +1,10 @@
+{
+  "ooo": 1,
+  "name": "follow",
+  "title": "盯着你的手指",
+  "about": "眼睛和身体跟着指针走",
+  "when": {"events": ["pointer"]},
+  "steps": [
+    {"for": 4, "body": {"tilt": "$px*0.22", "x": "$px*0.25"}, "hands": "wide", "look": "$pointer", "feel": "easy"}
+  ]
+}

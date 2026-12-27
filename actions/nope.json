@@ -1,0 +1,12 @@
+{
+  "ooo": 1,
+  "name": "nope",
+  "title": "摇头",
+  "about": "不行",
+  "when": {"events": ["fail"]},
+  "tags": ["social"],
+  "steps": [
+    {"for": 1.0, "hands": {"pose": "eyes", "squash": 0.3}, "look": [0, 0], "wave": {"body.tilt": {"amp": 0.12, "hz": 2.2}, "hands.x": {"amp": 0}, "left.x": {"amp": -0.3, "hz": 2.2}, "right.x": {"amp": 0.3, "hz": 2.2}}, "feel": "quick"},
+    {"for": 0.4, "hands": "sad", "look": [0, -0.3]}
+  ]
+}

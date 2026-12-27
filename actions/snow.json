@@ -1,0 +1,13 @@
+{
+  "ooo": 1,
+  "name": "snow",
+  "title": "下雪",
+  "about": "雪慢慢落在头顶，抬头看，伸手接一片",
+  "when": {"dates": ["12-20..12-26"], "events": ["snow"]},
+  "tags": ["weather", "festival"],
+  "steps": [
+    {"for": 1.6, "hands": "wide", "look": [0, 0.9], "emit": {"snow": {"rate": 9}}, "feel": "soft"},
+    {"for": 2.2, "body": {"tilt": 0.08}, "left": {"on": "face", "x": -0.02, "y": 0.2, "size": 0.2}, "right": {"on": "side", "x": 1.5, "y": 0.25, "size": 0.28, "squash": 0.3}, "look": [0.8, 0.5], "emit": {"snow": {"rate": 12}}, "feel": "soft"},
+    {"for": 1.6, "hands": "happy", "body": {"squash": 0.05}, "look": [0, 0.2], "emit": {"snow": {"rate": 10}}}
+  ]
+}

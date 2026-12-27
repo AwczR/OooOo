@@ -1,0 +1,13 @@
+{
+  "ooo": 1,
+  "name": "look-around",
+  "title": "找东西",
+  "about": "把手搭在额头上左右张望",
+  "when": {"events": ["search"]},
+  "tags": ["fidget", "work"],
+  "steps": [
+    {"for": 0.8, "body": {"tilt": -0.18, "x": -0.12}, "left": {"on": "face", "x": -0.05, "y": 0.12, "size": 0.2}, "right": {"on": "side", "x": 0.42, "y": 0.86, "size": 0.26, "squash": 0.45}, "look": [-1, 0], "feel": "easy"},
+    {"for": 0.9, "body": {"tilt": 0.2, "x": 0.12}, "left": {"on": "face", "x": 0.05, "y": 0.12, "size": 0.2}, "right": {"on": "side", "x": 0.3, "y": 0.9, "size": 0.26, "squash": 0.45}, "look": [1, 0], "feel": "easy"},
+    {"for": 0.3, "hands": "eyes", "blink": true}
+  ]
+}

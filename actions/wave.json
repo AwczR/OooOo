@@ -1,0 +1,13 @@
+{
+  "ooo": 1,
+  "name": "wave",
+  "title": "打招呼",
+  "about": "一只手留在脸上当眼睛，另一只手举起来挥",
+  "when": {"events": ["greet"]},
+  "tags": ["social"],
+  "steps": [
+    {"for": 0.25, "body": {"tilt": -0.12, "squash": 0.08}, "hands": "eyes", "look": [0.3, 0.2]},
+    {"for": [1.1, 1.5], "body": {"tilt": 0.14, "squash": -0.05}, "left": {"on": "face", "x": -0.06, "y": 0.16, "size": 0.2}, "right": {"on": "side", "x": 1.25, "y": 1.0, "size": 0.3}, "look": [0.2, 0.1], "wave": {"right.x": {"amp": 0.28, "hz": 2.6}}, "feel": "bouncy"},
+    {"for": 0.3, "hands": "happy"}
+  ]
+}

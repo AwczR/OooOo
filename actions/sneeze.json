@@ -1,0 +1,14 @@
+{
+  "ooo": 1,
+  "name": "sneeze",
+  "title": "打喷嚏",
+  "about": "憋气，再憋，喷出去",
+  "tags": ["fidget"],
+  "weight": 0.5,
+  "steps": [
+    {"for": 0.45, "body": {"squash": -0.08, "size": 1.05}, "hands": {"pose": "eyes", "squash": 0.5}, "look": [0, 0.5], "feel": "soft"},
+    {"for": 0.4, "body": {"squash": -0.16, "size": 1.12, "tilt": -0.18}, "hands": {"pose": "eyes", "squash": 0.75, "size": 0.2}, "look": [-0.2, 0.8], "feel": "soft"},
+    {"for": 0.28, "body": {"squash": 0.32, "tilt": 0.38, "x": 0.1, "size": 0.95}, "hands": {"pose": "happy", "squash": 0.88}, "emit": {"drop": {"from": "mouth", "burst": 16, "speed": 4}}, "look": [0.6, -0.4], "shed": 0.6, "feel": "stiff", "hold": true},
+    {"for": 0.7, "body": {"tilt": 0, "squash": 0, "size": 1, "x": 0}, "hands": "wide", "look": [0, 0], "feel": "bouncy", "blink": true}
+  ]
+}

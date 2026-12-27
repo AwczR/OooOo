@@ -1,0 +1,13 @@
+{
+  "ooo": 1,
+  "name": "knock",
+  "title": "敲屏幕",
+  "about": "有事找你：凑近，用手敲两下玻璃",
+  "when": {"events": ["notify"]},
+  "tags": ["social"],
+  "steps": [
+    {"for": 0.35, "body": {"size": 1.22, "tilt": 0.08}, "hands": "wide", "look": [0, 0]},
+    {"repeat": 2, "steps": [{"for": 0.42, "body": {"size": 1.22, "tilt": 0.08}, "left": {"on": "face", "x": 0.12, "y": 0.18, "size": 0.2}, "right": {"on": "side", "x": 0.62, "y": -0.1, "size": 0.4}, "wave": {"right.size": {"amp": 0.13, "hz": 4.8}}, "look": [0, 0], "feel": "quick"}, {"for": 0.4, "body": {"size": 1.22, "tilt": 0.04}, "left": {"on": "face", "x": 0.12, "y": 0.18, "size": 0.22}, "right": {"on": "side", "x": 1.1, "y": 0.2, "size": 0.3}, "look": [0, 0]}]},
+    {"for": 0.5, "body": {"size": 1.1}, "hands": "wide"}
+  ]
+}

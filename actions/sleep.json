@@ -1,0 +1,11 @@
+{
+  "ooo": 1,
+  "name": "sleep",
+  "title": "睡觉",
+  "about": "瘫下去打呼噜",
+  "when": {"events": ["sleep"], "hours": [0, 6]},
+  "steps": [
+    {"for": 0.9, "hands": "sleepy", "body": {"squash": 0.12}, "feel": "soft", "look": [0, -0.4]},
+    {"repeat": [3, 4], "steps": [{"for": 1.3, "body": {"squash": 0.2, "size": 1.05}, "hands": "sleepy", "look": [0, -0.4], "feel": "limp"}, {"for": 1.3, "body": {"squash": 0.33, "size": 0.98}, "hands": "sleepy", "look": [0, -0.5], "feel": "limp", "emit": {"z": {"burst": 1}}}]}
+  ]
+}

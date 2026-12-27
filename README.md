@@ -1,0 +1,27 @@
+# OooOo
+
+一个大圆点，两个小圆点，一种墨。它是 me 的化身。
+
+- **没有画好的眼睛。** 只有一条画法：两个东西重叠的地方翻转成底色。手放到脸上，就成了眼睛；手去干活，它就暂时没有眼睛，或者只剩一只。
+- **没有关键帧。** 动作文件只写“想去哪、什么手感”，位置、速度、大小由弹簧和重力当场算出来。所以任何动作在任何时刻都能被打断，接上下一个。
+- **动作会留下后果。** 雪落在头上会堆着，等它抖身体时才甩掉。
+
+```js
+import { Ooo } from './src/ooo.js'; import { draw } from './src/draw.js';
+const o = new Ooo({ actions: await (await fetch('./actions/index.json')).json() });
+o.play('wave');                       // 放一个
+o.play(['computer', 'aha', 'cheer']); // 连着放
+o.event('done');                      // 告诉它发生了什么，它自己挑动作
+o.signal('loud', .4);                 // 实时信号，动作里用 $loud 读
+o.feed('{"play":"wave"}');            // 流式：一行一个 JSON
+// 每帧：o.update(秒); draw(ctx, 宽, 高, o.frame(), { color })
+```
+
+| 文件 | 内容 |
+|---|---|
+| `actions/*.json` | 动作，一个文件一个 |
+| `src/ooo.js` | 身体：只算不画，浏览器和 node 都能跑，没有依赖 |
+| `src/draw.js` | 画法 |
+| `docs/format.md` | 动作文件格式 |
+| `AGENTS.md` | agent 怎么加一个新动作 |
+| `demo/index.html` | 预览页（`node tools/build.mjs` 生成，单个文件，不联网） |

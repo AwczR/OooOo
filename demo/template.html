@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OooOo</title>
+<style>
+:root{--bg:#f6f4ef;--ink:#161514;--dim:#8d877c;--line:#dcd7cc}
+:root.dark{--bg:#161514;--ink:#f3f0ea;--dim:#8b857b;--line:#34312d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"PingFang SC","Noto Sans SC",sans-serif;display:flex;flex-direction:column;overflow:hidden;transition:background .3s}
+#stage{flex:1;min-height:0;position:relative;cursor:pointer;touch-action:manipulation}#big{position:absolute;inset:0;width:100%;height:100%}
+#top{position:absolute;left:14px;top:10px;right:14px;display:flex;align-items:center;gap:8px;pointer-events:none}#top>*{pointer-events:auto}#mini{width:34px;height:26px}#now{color:var(--dim)}#top button{margin-left:auto}#top button+button{margin-left:0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:16px;min-height:32px;padding:4px 12px;cursor:pointer;white-space:nowrap}button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#acts{display:flex;flex-wrap:wrap;gap:7px;padding:10px 12px 12px;max-height:38%;overflow:auto;flex:none}
+#file{display:none;flex:none;height:44%;border-top:1px solid var(--line);flex-direction:column}#file.open{display:flex}#file textarea{flex:1;min-height:0;border:0;outline:0;resize:none;background:none;color:inherit;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:10px 14px;white-space:pre;overflow:auto}
+#file div{display:flex;gap:8px;align-items:center;padding:6px 12px 10px}#err{color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+</style></head><body>
+<div id="stage"><canvas id="big"></canvas><div id="top"><canvas id="mini"></canvas><span id="now"></span><button id="code">动作文件</button><button id="theme">换底色</button></div></div>
+<div id="file"><textarea id="src" spellcheck="false"></textarea><div><button id="try" class="on">试一下</button><span id="err"></span></div></div>
+<div id="acts"></div>
+<script>
+/*CODE*/
+const ACTIONS=/*ACTIONS*/[],$=s=>document.getElementById(s),o=new Ooo({actions:ACTIONS});
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;$('acts').append(b);return b},B={};
+let cur='wake';const show=n=>{cur=n;const a=o.actions.get(n);if(a&&$('src')!==document.activeElement)$('src').value=fmt(a)};
+const fmt=a=>{const k=Object.keys(a);return '{\n'+k.map(x=>x==='steps'?'  "steps": [\n'+a.steps.map(s=>'    '+JSON.stringify(s)).join(',\n')+'\n  ]':'  "'+x+'": '+JSON.stringify(a[x])).join(',\n')+'\n}'};
+btn('随便串五个',()=>{const l=ACTIONS.filter(a=>!['idle','sleep','follow','listen'].includes(a.name)).sort(()=>Math.random()-.5).slice(0,5);o.play(l.map(a=>a.name))}).className='on';
+for(const a of ACTIONS)if(a.name!=='idle')B[a.name]=btn(a.title,()=>{o.play(a.name);show(a.name)});
+o.on(e=>{if(e.type!=='action')return;$('now').textContent=e.title||'';for(const n in B)B[n].classList.toggle('on',n===e.name)});
+$('stage').onpointermove=e=>{const r=$('stage').getBoundingClientRect();o.signal('px',((e.clientX-r.left)/r.width*2-1)*1.4).signal('py',(1-(e.clientY-r.top)/r.height*2)*1.2)};
+$('big').onclick=()=>o.play(['aha','shy','wave','puzzled','sneeze'][Math.random()*5|0]);
+$('theme').onclick=()=>document.documentElement.classList.toggle('dark');if(matchMedia('(prefers-color-scheme:dark)').matches)$('theme').click();
+$('code').onclick=()=>{$('file').classList.toggle('open');$('code').classList.toggle('on');show(cur)};
+$('try').onclick=()=>{try{const a=JSON.parse($('src').value);if(!a.steps?.length)throw Error('要有 steps');new Ooo({actions:[a,{name:'idle',steps:[{for:1}]}],autonomy:false,seed:1}).play(a.name).update(.1).update(.1).update(.1);o.add(a).play(a.name);$('err').textContent='在放了'}catch(e){$('err').textContent='不对：'+e.message}};
+const D=()=>Math.min(3,devicePixelRatio||1);function paint(c,opt){const d=D(),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}if(w&&h)draw(c.getContext('2d'),w,h,o.frame(),{color:getComputedStyle(document.body).color,...opt})}
+let last=performance.now();function loop(t){o.signal('loud',Math.max(0,Math.sin(t/170)*Math.sin(t/610)));o.update(Math.min(.05,(t-last)/1000));last=t;paint($('big'));paint($('mini'),{view:[3.4,2.6],cy:.12});requestAnimationFrame(loop)}
+o.play('wake');show('wake');requestAnimationFrame(loop);window.__o={o,Ooo,draw,ACTIONS};
+</script></body></html>
