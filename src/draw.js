@@ -1,4 +1,4 @@
-// 画法：全部用同一种墨，没有描边。东西叠在一起就连成一片剪影；只有眼睛是身体上的洞。
+// 画法：全部用同一种墨，没有描边。前后两样东西重叠的地方反色；眼睛是身体上的洞。
 const TURN = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, ease = (x, a = 0, b = 1) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, frac = x => x - Math.floor(x);
 let pad;
 function scratch(w, h) { pad ||= typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas'); if (pad.width < w || pad.height < h) { pad.width = Math.max(pad.width, w); pad.height = Math.max(pad.height, h); } const c = pad.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); return c; }
@@ -46,9 +46,11 @@ function prop(c, p) {
 export function draw(ctx, W, H, f, { color = '#111', view = [6.6, 5], cx = 0, cy = .55 } = {}) {
   const k = Math.min(W / view[0], H / view[1]), set = c => { c.setTransform(k, 0, 0, -k, W / 2 - cx * k, H / 2 + cy * k); c.fillStyle = c.strokeStyle = color; c.lineCap = c.lineJoin = 'round'; };
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; set(ctx);
-  for (const p of f.parts) thing(ctx, p, 1 / k); mound(ctx, f.snow.ground, 0); mound(ctx, f.snow.head, Math.max(.045, 1.2 / k));
-  blob(ctx, f.body); ctx.globalCompositeOperation = 'destination-out'; for (const e of f.eyes) eye(ctx, e); ctx.globalCompositeOperation = 'source-over';
-  for (const p of f.props) if (p.s > .01) { const c = scratch(W, H); set(c); prop(c, p); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(c.canvas, 0, 0, W, H, 0, 0, W, H); set(ctx); }
-  for (const h of f.hands) blob(ctx, h);
+  // 每一层先各自连成一片，再和已经画好的反色叠起来；同一层里的东西互相不反色
+  const layer = fn => { const c = scratch(W, H); set(c); fn(c); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'xor'; ctx.drawImage(c.canvas, 0, 0, W, H, 0, 0, W, H); set(ctx); };
+  blob(ctx, f.body); ctx.globalCompositeOperation = 'destination-out'; for (const e of f.eyes) eye(ctx, e);
+  if (f.parts.length || f.snow.head.some(p => p[4] > .012) || f.snow.ground.some(p => p[4] > .012)) layer(c => { for (const p of f.parts) thing(c, p, 1 / k); mound(c, f.snow.ground, 0); mound(c, f.snow.head, Math.max(.045, 1.2 / k)); });
+  for (const p of f.props) if (p.s > .01) layer(c => prop(c, p));
+  layer(c => { for (const h of f.hands) blob(c, h); });
   ctx.restore();
 }

@@ -50,7 +50,7 @@
 `squash` 越大眼睛越扁；`curve` 正数是笑眼，负数是闭着的眼；`x` 往外为正。眨眼是自动的。两只眼可以不一样：`{"pose": "open", "left": {"size": 0.2}, "right": {"size": 0.13}}`。
 
 ## 手放在哪（on）
-- `face`：贴在身体上，跟着歪头、压扁走。手和身体是同一片黑，所以要压着身体的轮廓放，露出半个来；整只手落在身体里面就看不见了。
+- `face`：贴在身体上，跟着歪头、压扁走。手和身体重叠的地方反色。手尽量压着身体的轮廓放，露出半个来；整只手落在身体里面会像多了一只眼睛。
 - `side`：身体旁边，会被身体甩得慢半拍。
 - `world`：固定在地面坐标里。
 - 道具名：固定在道具上，比如键盘。
@@ -69,7 +69,7 @@
 
 ## 道具
 `"props": {"laptop": {"at": [1.35, -1], "shapes": [{"line": [[-0.55, 0.05], [0.5, 0.05]], "w": 0.1}]}}`
-形状有 `dot [x,y,r]`、`bar [x,y,宽,高,圆角]`、`line`、`poly`、`ring [x,y,r]`，加 `"cut": true` 是挖掉。道具也是剪影，和身体叠在一起就连成一片。
+形状有 `dot [x,y,r]`、`bar [x,y,宽,高,圆角]`、`line`、`poly`、`ring [x,y,r]`，加 `"cut": true` 是挖掉。道具也是剪影，重叠的地方反色。
 
 ## 什么时候出现（when）
 - `events`：系统里发生的事。现有 `greet` `ok` `done` `fail` `think` `idea` `working` `search` `notify` `listen` `confused` `praise` `music` `wake` `sleep` `snow` `clear` `festival` `pointer`。同一个事件可以有很多动作，每次挑一个，刚放过的少挑。
