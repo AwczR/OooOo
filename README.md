@@ -130,4 +130,4 @@ This layer is newer than the rest and its API may change.
 
 ## License
 
-License: to be decided.
+Released under the [MIT License](LICENSE).

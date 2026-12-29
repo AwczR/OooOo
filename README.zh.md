@@ -130,4 +130,4 @@ roam.run(async () => {
 
 ## 许可证
 
-许可证：待定。
+本项目采用 [MIT 许可证](LICENSE)。
